@@ -704,7 +704,7 @@ describe("translate", () => {
           await removeOrShowPageTranslation("translationOnly", true)
 
           expect(translateTextForPage).toHaveBeenCalledTimes(1)
-          expect(translateTextForPage).toHaveBeenCalledWith(sourceText, "html")
+          expect(translateTextForPage).toHaveBeenCalledWith(sourceText, "plain")
           expectInPlaceTranslation(sourceSpan, translatedText)
           expect(sourceSpan.firstChild).toBe(sourceTextNode)
           expect([...tweet.children]).toEqual([sourceSpan, ...emojiImages])
@@ -2491,6 +2491,22 @@ describe("translate", () => {
       ).toBe(true)
     })
 
+    it("keeps text-only translationOnly runs on the cache-compatible plain-text path", async () => {
+      vi.mocked(translateTextForPage).mockResolvedValueOnce("小于 < 大于 >")
+      render(<div data-testid="plain-translation-only">Less than and greater than</div>)
+
+      const node = screen.getByTestId("plain-translation-only")
+      await removeOrShowPageTranslation("translationOnly", true)
+
+      expect(translateTextForPage).toHaveBeenCalledWith(
+        "Less than and greater than",
+        "plain",
+      )
+      expect(node.textContent).toBe("小于 < 大于 >")
+      expect(node.innerHTML).toContain("&lt;")
+      expect(node.innerHTML).toContain("&gt;")
+    })
+
     it("sends a compact HTML skeleton and swaps translated text into the untouched source elements", async () => {
       const longClassName = `place ${"utility-class-".repeat(40)}`
       vi.mocked(translateTextForPage).mockImplementation(async (text) => {
@@ -3841,8 +3857,8 @@ describe("translate", () => {
         await removeOrShowPageTranslation("translationOnly", true)
 
         expect(translateTextForPage).toHaveBeenCalledTimes(2)
-        expect(translateTextForPage).toHaveBeenNthCalledWith(1, MOCK_ORIGINAL_TEXT, "html")
-        expect(translateTextForPage).toHaveBeenNthCalledWith(2, MOCK_ORIGINAL_TEXT, "html")
+        expect(translateTextForPage).toHaveBeenNthCalledWith(1, MOCK_ORIGINAL_TEXT, "plain")
+        expect(translateTextForPage).toHaveBeenNthCalledWith(2, MOCK_ORIGINAL_TEXT, "plain")
       })
     })
   })

@@ -21,6 +21,7 @@ import type {
   EdgeTTSSynthesizeWireResponse,
 } from "@/types/edge-tts"
 import type { ProxyRequest, ProxyResponse } from "@/types/proxy-fetch"
+import type { TranslationState } from "@/types/translation-state"
 import type {
   TTSPlaybackStartRequest,
   TTSPlaybackStartResponse,
@@ -48,7 +49,9 @@ interface ProtocolMap {
   getInitialConfig: () => Config | null
   // translation state
   getEnablePageTranslationByTabId: (data: { tabId: number }) => boolean | undefined
+  getPageTranslationStateByTabId: (data: { tabId: number }) => TranslationState | null
   getEnablePageTranslationFromContentScript: () => Promise<boolean>
+  getPageTranslationStateFromContentScript: () => Promise<TranslationState | null>
   tryToSetEnablePageTranslationByTabId: (data: {
     tabId: number
     enabled: boolean
@@ -63,7 +66,11 @@ interface ProtocolMap {
     url?: string
     userInitiated?: boolean
   }) => void
-  notifyTranslationStateChanged: (data: { enabled: boolean }) => void
+  notifyTranslationStateChanged: (data: TranslationState) => void
+  retryFailedPageTranslations: () => Promise<{ attempted: number }>
+  reportPageTranslationProgress: (
+    data: Pick<TranslationState, "status" | "progress" | "error" | "updatedAt">,
+  ) => void
   ensureIframeHostContentInjected: (data: { tabId?: number }) => void
   injectCurrentIframesAfterTopFrameNodeTranslation: () => void
   reportDetectedPageLanguage: (data: {

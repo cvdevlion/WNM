@@ -23,6 +23,7 @@ describe("ProviderURLField", () => {
 
     expect(screen.getByText("options.apiProviders.form.fields.url")).toBeInTheDocument()
     expect(screen.getByRole("textbox")).toHaveAttribute("id", "url")
+    expect(screen.getByRole("textbox")).toHaveAttribute("type", "url")
     expect(screen.getByRole("textbox")).toHaveAttribute(
       "placeholder",
       "https://api.example.com/v1/responses",
@@ -41,6 +42,7 @@ describe("ProviderURLField", () => {
       ),
     ).not.toBeInTheDocument()
     expect(screen.getByRole("textbox")).toHaveAttribute("id", "baseURL")
+    expect(screen.getByRole("textbox")).toHaveAttribute("type", "url")
   })
 
   it("renders an optional Base URL for dedicated SDK providers", () => {

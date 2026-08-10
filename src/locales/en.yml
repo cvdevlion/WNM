@@ -1,6 +1,6 @@
-name: Read Frog
-extName: "Read Frog - Translate & Learn"
-extDescription: Read Frog is an open source browser extension designed to help you learn languages deeply from any website.
+name: Wang Zhong Wang
+extName: "Wang Zhong Wang - Web Translator"
+extDescription: An open-source multilingual browser extension for clear, comfortable web translation.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: Log in
@@ -11,23 +11,49 @@ dataTypes:
   string: Text
   number: Number
 contextMenu:
-  translate: Translate
+  translate: Translate to $1
+  withShortcut: $1 ($2)
   translateSelection: Translate "%s"
   readAloudSelection: Read aloud "%s"
-  showOriginal: Show Original
+  showOriginal: Show original
+  alwaysTranslateSite: Always translate this site
+  stopAlwaysTranslateSite: Stop always translating this site
 sidePanel:
-  firefoxUserActionHint: In Firefox, open Read Frog from the browser sidebar.
+  firefoxUserActionHint: In Firefox, open the extension from the browser sidebar.
   firefoxUserActionHelpText: Learn how to open the Firefox sidebar
   firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: Theme
+  tagline: Read the web with ease
+  languageDirection: Translation languages
   autoLang: Auto
   sourceLang: Source
   targetLang: Target
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
+    title: Web translation service
+    description: Use a translation or AI service you configure
     open: Open provider settings
+    ready: Ready
+    needsSetup: Setup needed
+  readingMode:
+    title: Reading mode
+    description: Switch between original, bilingual, and translation
+    original: Original
+    bilingual: Bilingual
+    translationOnly: Translation
+    ready: Ready
+    translating: On
+    status:
+      idle: Ready to translate
+      scanning: Scanning page
+      translating: Translating
+      completed: Translation complete
+      partial: Partially complete
+      error: Translation failed
+    progress: $1 of $2 paragraphs complete
+    progressWaiting: Progress appears when paragraph translation begins
+    failed: $1 paragraphs failed and can be retried on the page
+    dragControl: Drag to reposition
   translate: Translate
   showOriginal: Show Original
   enabledFloatingButton: Enable floating button
@@ -36,6 +62,7 @@ popup:
   addToWhitelist: Enable extension on this site
   addToBlacklist: Disable extension on this site
   options: Options
+  pageRules: Page rules
   hover: Hover
   translateParagraph: to translate paragraph
   translationModeToggle:
@@ -51,7 +78,7 @@ popup:
   discord:
     tooltip: Join Discord to connect with developers and get early access to new features
   blog:
-    notification: What's new in Read Frog
+    notification: What's new
   aiSmartContext: AI Smart Context
   aiSmartContextDescription: Uses webpage context to improve translation quality. Requires LLM translation provider.
   more:
@@ -66,6 +93,20 @@ popup:
     joinWechat: Join WeChat Group
     starGithub: Star on Github
     rateUs: Rate Us
+translationError:
+  title: Translation error
+  retry: Retry this paragraph
+  retryAll: Retry failed paragraphs
+  retrying: Retrying failed paragraphs
+  statusCode: Status code
+  kind:
+    configuration: Check the endpoint and model in provider settings.
+    authentication: Authentication failed. Check your API key.
+    quota: The provider quota or balance is insufficient.
+    rateLimit: Too many requests. Wait briefly and retry.
+    network: The provider could not be reached. Check your network.
+    provider: The translation provider returned an error.
+    unknown: Translation failed for an unknown reason.
 errorRecovery:
   title: Something went wrong
   description: Recovery mode is active. You can export your current settings as a backup, then reset settings and try again.
@@ -84,10 +125,21 @@ errorRecovery:
     confirm: Reset
     cancel: Cancel
 options:
+  loading: Loading settings…
+  skipToContent: Skip to main content
+  home:
+    navTitle: Overview
+    title: Wang Zhong Wang
+    description: Review your current translation setup or adjust common settings.
+    heroTitle: True friendship knows no distance; ten thousand miles feel as near.
+    providersDescription: Add your translation or AI service and keep API keys in this browser.
+    translationDescription: Choose the reading mode, translation scope, style, prompts, and request limits.
+    preferenceDescription: Adjust appearance, language, website access, and local configuration backups.
+    sidebarTagline: Web translation
   batchSavings:
     savedCost: Saved approx. $1% on API costs
   commandPalette:
-    placeholder: Search settings...
+    placeholder: Search settings…
     noResults: No settings found
   sidebar:
     settings: Settings
@@ -99,12 +151,12 @@ options:
     roadmap: Roadmap
   helpAndCommunity:
     title: Help & Community
-    pageDescription: Learn how to use Read Frog, get help from the team, or join other users in the community.
+    pageDescription: Read the guide, report a problem, or join the community discussion.
     help:
       title: Help
     tutorial:
       title: Tutorial
-      description: Read the docs and learn how to use Read Frog
+      description: Learn how each feature works and how to configure it
     email:
       title: Email us
       description: Reach the team directly at contact@readfrog.app
@@ -125,8 +177,32 @@ options:
       qrCodeAlt: WeChat QR code
   apiProviders:
     title: API Providers
-    pageDescription: Connect the AI services Read Frog calls, then choose which one runs each feature.
-    description: Add the providers Read Frog can call. Over 20 are built in, with custom support for Chat Completions-compatible and Open Responses APIs.
+    pageDescription: Configure the service used for web translation. API keys stay in this browser.
+    description: Add your own translation service, including popular AI providers, OpenAI-compatible APIs, and local models.
+    setupGuide:
+      eyebrow: First-time setup
+      title: Add a translation service
+      description: Choose a service, enter its connection details, test it, and use it for webpage translation.
+      localOnly: Credentials are stored only in this browser
+      choose: Choose a service
+      configure: Enter settings
+      activate: Test and use
+      select: Select
+      selected: Selected · continue below
+      configured: Added
+      active: In use
+      needsConfiguration: Complete the connection
+      configurationDescription: Enter the API key, endpoint, and model below, then test the connection.
+      readyTitle: Configuration complete
+      readyDescription: Test the connection to confirm that the key, endpoint, and model work.
+      configureAction: Open configuration
+      activateAction: Use for web translation
+      reviewAction: Review configuration
+      providers:
+        deepseek: A practical choice for Chinese and multilingual pages.
+        openai: Strong general-purpose translation and context handling.
+        compatible: Bring any OpenAI-compatible endpoint and model.
+        ollama: Run a local model without sending text to a cloud API.
     configTitle: Provider config
     addProvider: Add provider
     builtInProvider: Built-in provider
@@ -141,13 +217,13 @@ options:
       groups:
         builtInProviders:
           title: Built-in LLM providers
-          description: Built-in large language model providers, no need to fill in most configurations like Base URL
+          description: The endpoint is preset, so you usually only need an API key and model.
         compatibleProviders:
           title: Compatible API providers
-          description: Use Custom Chat Complete for Chat Completions-compatible APIs, or Custom Responses for Open Responses APIs.
+          description: Connect a custom API compatible with OpenAI Chat Completions or Responses.
         pureTranslationProviders:
           title: Pure translation providers
-          description: Providers focused on translation features without large language model capabilities
+          description: Text translation services that do not support LLM features such as AI actions.
     form:
       fields:
         name: Name
@@ -251,10 +327,43 @@ options:
     howToConfigure: How to configure?
     testConnection:
       button: Test connection
+      retest: Test again
       testing: Testing...
       success: Success
       failed: Failed
-      slow: Slow (try adjusting thinking mode)
+      slow: Slow response
+      readyTitle: Ready for a real connection test
+      readyDescription: Sends one short translation request to verify the endpoint and model.
+      testingTitle: Connecting to the translation service
+      testingDescription: Sending a test request now.
+      successTitle: Connection successful
+      slowTitle: Connected, with a longer response time
+      duration: The test request took $1. Real page speed also depends on text length.
+      errorDetails: Show original error
+      readiness:
+        missingApiKeyTitle: API key required
+        missingApiKeyDescription: Add the key issued by this provider before testing the connection.
+        missingEndpointTitle: Endpoint required
+        missingEndpointDescription: Enter a complete HTTP or HTTPS endpoint, such as a compatible URL ending in /v1.
+        invalidEndpointTitle: Endpoint format is invalid
+        invalidEndpointDescription: Check the protocol, host, and path. Only HTTP and HTTPS URLs are supported.
+        placeholderEndpointTitle: Replace the example endpoint
+        placeholderEndpointDescription: The field still contains a sample URL. Enter the endpoint issued by your provider.
+        missingModelTitle: Model required
+        missingModelDescription: Select a model or enter an exact model ID supported by the provider.
+      failures:
+        authenticationTitle: Authentication failed
+        authenticationDescription: Check that the API key is valid and allowed to call this model.
+        endpointTitle: Endpoint could not be reached
+        endpointDescription: Check the Base URL, service availability, and whether the browser can access it.
+        modelTitle: Model unavailable
+        modelDescription: Check the exact model ID and whether this key has access to it.
+        rateLimitTitle: Request temporarily rejected
+        rateLimitDescription: A rate or quota limit may have been reached. Check the account and try again later.
+        timeoutTitle: Request timed out
+        timeoutDescription: The service did not respond in time. Retry later or check its status.
+        unknownTitle: Connection test failed
+        unknownDescription: The provider returned an unrecognized error. Expand the original error for details.
     featureProviders:
       title: Feature providers
       description: Choose which provider to use for each feature
@@ -283,31 +392,43 @@ options:
         llmEnabled: LLM detection enabled
     aiContentAware:
       title: AI smart context translation
-      description: Give the AI context from the page or video so it translates more accurately
+      description: Give the AI context from the page so it translates more accurately
       enable: Enable
-      enableDescription: The AI reads a summary of the page or video before translating, so wording fits the context. Applies to every translation feature running on an LLM provider. Adds latency on the first request and increases API costs.
+      enableDescription: The AI reads a summary of the page before translating, so wording fits the context. This requires an LLM web translation provider, adds latency to the first request, and increases API costs.
       llmProviderConfigured: LLM provider selected for $1
       llmProviderNotConfigured: No LLM provider selected for $1
   patterns:
     duplicate: This pattern is already in the list
   preference:
     title: Preferences
-    pageDescription: Set how Read Frog looks, where it runs, and how your config is synced and backed up.
+    pageDescription: Set how Wang Zhong Wang looks, where it runs, and how your local config is backed up.
     appearanceAndLanguage:
       title: Appearance & language
       theme:
         title: Theme
-        description: Choose a theme for Read Frog.
+        description: Choose the interface brightness mode.
         system: System
         light: Light
         dark: Dark
+      themePreset:
+        title: Interface style
+        description: Choose the interface palette and texture without changing translation colors on webpages.
+        paper:
+          title: Paper & Pine
+          description: Warm paper, pine green, and an editorial Eastern character.
+        moon:
+          title: Moon & Celadon
+          description: Cool whites and misty blue for a lighter reading surface.
+        mono:
+          title: Quiet Monochrome
+          description: Neutral grayscale and restrained lines that keep content first.
       interfaceLanguage:
         title: Interface language
         description: Choose the language for the extension's interface, independent of your browser language.
         auto: Auto (follow browser)
     extensionActivation:
       title: Extension activation
-      description: Whether Read Frog runs everywhere except the sites you list, or only on the sites you list
+      description: Choose whether the extension runs everywhere except listed sites, or only on listed sites.
       manageSites: Manage sites
       mode:
         title: Activation mode
@@ -323,7 +444,7 @@ options:
         title: Google Drive cloud sync
         description: Downloads config when remote is newer, uploads config when local is newer
         sync: Sync to Google Drive
-        syncing: Syncing...
+        syncing: Syncing…
         syncSuccess:
           uploaded: Local config uploaded to cloud
           downloaded: Remote config applied
@@ -368,7 +489,7 @@ options:
           moreErrors: ...and $1 more errors
       manualSync:
         title: Manual config sync
-        description: Manually import and export your configuration settings
+        description: Export your current settings to a file or import settings from a file.
         import: Import
         export: Export
         importSuccess: Config imported successfully
@@ -376,7 +497,7 @@ options:
         importError: Import failed
         exportOptions:
           title: Select export options
-          description: Please choose whether to include API Keys in the exported config. Including API Keys may leak sensitive information, so it's recommended to use only in secure environments.
+          description: Choose whether to export API keys. Store files containing keys only on trusted devices.
           includeAPIKeys: Include API keys
           excludeAPIKeys: Exclude API keys
           cancel: Cancel
@@ -386,9 +507,10 @@ options:
         description: View the raw JSON of your current configuration
       backup:
         title: Config backup
-        description: Automatic backups are created every hour if the config is changed. You can restore previous configurations here. (Maximum $1 backups)
-        loading: Loading backups...
+        description: The extension creates an hourly backup after settings change and keeps up to $1 backups.
+        loading: Loading backups…
         backupNow: Backup now
+        backingUp: Backing up…
         backupSuccess: Backup created successfully
         restoreSuccess: Config restored successfully
         empty:
@@ -402,23 +524,26 @@ options:
           delete: Delete
         restore:
           title: Restore config backup?
-          description: Your current config will be automatically backed up if it is different from the latest backup. The oldest backup may be removed if the number of backups exceeds the limit.
+          description: Your current settings are backed up first. The oldest backup is removed when the limit is exceeded.
           cancel: Cancel
           confirm: Restore
         delete:
           title: Delete backup?
-          description: Are you sure you want to delete this backup? This action cannot be undone.
+          description: This backup will be permanently deleted and cannot be recovered.
           cancel: Cancel
           confirm: Delete
       reset:
         title: Reset config
-        description: Reset all config to default value
+        description: Remove all custom settings and restore the defaults.
+        resetting: Restoring…
+        success: Default settings restored
+        failed: Could not restore default settings. Try again.
         dialog:
           title: Reset config
           trigger: Reset config
           confirm: Confirm
           cancel: Cancel
-          description: This operation will clear all your custom configurations and reset them to default values. Please confirm.
+          description: All custom settings will be removed. This action cannot be undone.
     userExperience:
       title: User experience
       beta:
@@ -426,8 +551,8 @@ options:
         description: Turn on experimental features that may still be unstable
       analytics:
         title: Help improve user experience
-        tooltip: When enabled, Read Frog sends anonymous product usage signals so we can catch bugs, verify feature reliability, improve performance and UX polish, and prioritize future work.
-        description: Improve Read Frog by helping us locate bugs, refine layouts, and more
+        tooltip: When enabled, the extension sends anonymous usage data to help identify problems and improve reliability, performance, and interactions. Page text, translations, and API keys are never included.
+        description: Share anonymous usage data to help improve reliability and usability.
   shortcuts:
     title: Shortcuts
     pageDescription: Set the keys that trigger translation while you read.
@@ -450,16 +575,32 @@ options:
   overlayTools:
     title: Overlay Tools
   inputTranslation:
-    title: Input Translation
-    pageDescription: Translate what you type in input boxes before you send it.
+    title: Input Field Translation
+    pageDescription: Press Space three times in a webpage input field to translate all of its text.
+    guide:
+      title: How it works
+      steps:
+        write:
+          title: Finish writing
+          description: Type the complete message in a regular chat, comment, or email field.
+        trigger:
+          title: Press Space three times
+          description: Three quick presses translate the entire input field.
+        review:
+          title: Review and send
+          description: Wait for the translation to replace your text, review it, then send it yourself.
+      note: Check the language direction below before first use. Nothing is sent automatically. Use Ctrl+Z to restore text in standard fields. Passwords, verification and payment fields, and code editors are excluded.
+    feedback:
+      noResult: No translation was returned. Check whether the input and target languages are the same.
+      failed: Input translation failed. Check the translation service and try again.
     trigger:
-      title: Trigger
+      title: Enable and trigger
       enable:
-        title: Enable
-        description: Press the space bar three times quickly in any input box to translate what you typed there.
+        title: Enable input field translation
+        description: Once enabled, press Space three times quickly in a regular input field to translate all of its text.
       threshold:
-        title: Trigger threshold
-        description: How long the presses may be apart, in milliseconds. Raise it if the trigger keeps missing, lower it if it fires while you are still typing.
+        title: Triple-press interval
+        description: Set the longest interval allowed between presses. Increase it if triggering is difficult; decrease it if it triggers accidentally.
         error: Enter a value between $1 and $2
     languages:
       title: Translation languages
@@ -477,7 +618,7 @@ options:
     demoImageAlt: Floating button demo
     enable:
       title: Enable floating button
-      description: Display the floating button on web pages for quick access to Read Frog features
+      description: Show a floating button on webpages for quick access to extension features.
     display:
       title: Display
       side:
@@ -506,6 +647,7 @@ options:
       settings: Settings
       feedback: Send feedback
   selectionToolbar:
+    focusedDescription: Choose whether selection translation runs, which service it uses, and where it stays hidden.
     title: Selection Toolbar
     pageDescription: Set which actions appear when you select text, and where the toolbar shows up.
     demoImageAlt: Selection toolbar demo
@@ -779,19 +921,19 @@ options:
         duplicateFieldKey: Field names must be unique
   contextMenu:
     title: Context Menu
-    pageDescription: Control the Read Frog entries in the browser's right-click menu.
+    pageDescription: Control the webpage translation entry in the browser's context menu.
     demoImageAlt: Context menu demo
     enable:
       title: Enable context menu translate
-      description: Add translate options to the browser right-click menu for quick page and selection translation
+      description: Show “Translate to target language” in the browser's context menu.
   translation:
     title: Page Translation
-    pageDescription: Control how pages get translated — mode, range, prompts, and request limits.
+    pageDescription: Set the display mode, translation range, and request strategy for webpages.
     preference:
       title: Basics
       translationMode:
         title: Translation mode
-        description: "Choose how the translated text is displayed: bilingual or translation only."
+        description: Choose whether to show original and translated text together, or only the translation.
         mode:
           bilingual: Bilingual
           translationOnly: Translation only
@@ -812,18 +954,48 @@ options:
         description: Hover translation skips the cache — it re-translates even if the text is already cached, and overwrites the cached result.
     translationStyle:
       title: Translation display style
-      description: Set any style you want to distinguish translation results from original text
-      useCustomStyle: Use custom CSS style
-      useCustomStyleDescription: Supports any CSS, including fonts, animations, and language-specific styles
+      description: Adjust the translation color and style so it is easy to distinguish from the original.
+      useCustomStyle: Advanced custom style
+      useCustomStyleDescription: Use CSS for precise typography, spacing, animation, or language-specific styling.
+      textColor: Translation text color
+      textColorDescription: Choose the text color used for translations on webpages. Changes apply to the current page immediately.
+      fontFamily: Chinese translation typeface
+      fontFamilyDescription: Set the typeface used for Chinese translations without changing source text or other languages.
+      colorPicker: Custom color
+      resetColor: Reset
+      readingControl: Translation status control
+      readingControlDescription: Show translation progress and reading-mode controls at the bottom right. Hiding it does not stop translation.
       presetStyle: Preset style
       cssEditor: CSS editor
       cssEditorDescription: Write your own CSS and preview how translated text looks.
       preview: Preview
+      previewOriginal: Original
+      previewTranslation: Translation
+      colors:
+        black: Black
+        pine: Pine
+        indigo: Indigo
+        cinnabar: Cinnabar
+        purple: Purple
+        moon: Moon white
+      fonts:
+        inherit:
+          title: Follow webpage
+        sans:
+          title: Sans
+        serif:
+          title: Song serif
+        kai:
+          title: Kai
+        fangsong:
+          title: FangSong
+        lisu:
+          title: Clerical script
       stylePreviewLanguage: Language
       stylePreviewDirection: Direction
       stylePreviewTranslatedText: Translated text
       style:
-        default: None
+        default: Clean
         blur: Blur effect
         blockquote: Blockquote
         weakened: Weakened
@@ -852,7 +1024,7 @@ options:
             saved: All changes saved
     personalizedPrompts:
       title: Customize page prompts
-      description: Customizing different types of Prompts allows you to adjust the Prompt type yourself during translation. A Prompt represents the text that the user sends to the LLM.
+      description: Create prompts for AI translation and choose one when translating a webpage.
       managePrompts: Manage prompts
       communityPrompts: Get or share prompts from community
       communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/821
@@ -886,16 +1058,16 @@ options:
         cancel: Cancel
     translationControl:
       title: Translation control
-      description: What starts translating on its own, what never does, and what gets skipped
+      description: Configure automatic translation, skip rules, and text filters.
       manageControls: Manage controls
       autoTranslateWebsite:
         title: Auto translate based on website
-        description: Sites that start translating as soon as they open
+        description: Start translating automatically when a matching site opens.
         urlPattern: URL pattern
         enterUrlPattern: Enter URL pattern
       neverAutoTranslateWebsite:
         title: Never auto translate based on website
-        description: Sites that never translate on their own, even when a language rule matches
+        description: Never translate matching sites automatically, even when a language rule also matches.
         urlPattern: URL pattern
         enterUrlPattern: Enter URL pattern
       autoTranslateLanguages:
@@ -909,7 +1081,7 @@ options:
         selectLanguages: Select languages
       smallParagraphFilter:
         title: Small paragraph filter
-        description: These global defaults skip translating text nodes with fewer characters or words than the thresholds. Matching site rules can override them (0 = disabled)
+        description: Skip text below the character or word threshold. Site rules can override these defaults; use 0 for no limit.
         minCharacters:
           description: "Minimum characters: shorter text stays untranslated. Use 0 to translate everything"
         minWords:
@@ -917,7 +1089,7 @@ options:
         error: Value must be between $1 and $2
     translationQueue:
       title: Translation queue
-      description: How fast requests go out, how much text each carries, and how far ahead of the reader they run
+      description: Control request speed, text per request, and how far ahead content is translated.
       manageQueue: Manage queue
       requestQueueConfig:
         title: Translation rate
@@ -927,16 +1099,16 @@ options:
           description: "Requests per second: the steady pace after a burst. Decimals work, so 0.25 sends one request every 4 seconds"
       batchQueueConfig:
         title: Batch translation
-        description: Configure character limits and maximum paragraph count for batch translation (only effective for LLM translation)
+        description: Combine multiple paragraphs into one request. This works with AI services and translation services that support batching.
         maxCharactersPerBatch:
-          description: "Maximum characters: how much text one AI request carries"
+          description: "Maximum characters: how much text one request can contain."
         maxItemsPerBatch:
-          description: "Maximum paragraphs: how many paragraphs share one request. Providers that are not AI ignore both"
+          description: "Maximum paragraphs: how many paragraphs one request can contain."
       preloadConfig:
         title: Pre-translate range
-        description: Control how much content below the viewport gets pre-translated to save API costs
+        description: Control how much content below the reading position is translated in advance.
         margin:
-          description: "Preload distance: how far below the screen to translate ahead, in pixels. Less saves API cost"
+          description: "Preload distance: translate content within this many pixels below the viewport. Lower values send fewer requests."
         threshold:
           description: "Visibility threshold: how much of a paragraph must be on screen before it is translated, from 0 to 1"
     cache:
@@ -944,7 +1116,9 @@ options:
       clearCache:
         title: Clear cache
         description: Clear all translation cache in your browser
-        clearing: Clearing...
+        clearing: Clearing…
+        success: Translation cache cleared
+        failed: Could not clear the translation cache. Try again.
         dialog:
           title: Clear cache
           trigger: Clear cache
@@ -985,9 +1159,9 @@ options:
       noVoicesFound: No voices found
       language:
         title: Language voice
-        description: Pick a language, then the voice that reads it aloud. Reset puts back the voice Read Frog picks for that language.
+        description: Choose a language and its reading voice. Reset restores the default voice for that language.
         reset: Reset
-        previewSample: Hello from Read Frog! This is how I will sound when reading aloud.
+        previewSample: Hello. This is how the current voice sounds when reading aloud.
       fallback:
         title: Fallback voice
         description: The voice for any language you have not given one of its own.
@@ -1093,7 +1267,7 @@ options:
   rateUs:
     title: Rate Us
   configMigration:
-    versionTooNew: The imported config version is newer, please upgrade Read Frog to the latest version
+    versionTooNew: The imported configuration is newer. Update the extension before importing it.
     validationError: Config validation failed
 side:
   sourceLang: Source Language
@@ -1139,6 +1313,8 @@ speak:
 action:
   copy: Copy
   copied: Copied
+  copyBilingual: Copy original and translation
+  copyFailed: Copy failed
   regenerate: Regenerate
   viewContextDetails: Context
   customizeCustomAction: Customize $1 action
@@ -1161,13 +1337,13 @@ action:
   saveToNotebaseConnectExisting: Connect existing Notebase
   saveToNotebaseGoConfigure: Configure
   saveToNotebaseLoginConnectedTitle: Log in to save?
-  saveToNotebaseLoginConnectedDescription: This Custom Action is connected to the account below. After login, Read Frog will save to the existing Notebase when possible, or create a new Notebase for the logged-in account.
+  saveToNotebaseLoginConnectedDescription: This custom action is connected to the account below. After login, the extension will use the existing Notebase when possible or create one for the current account.
   saveToNotebaseConnectionUnavailableTitle: Notebase connection unavailable
   saveToNotebaseMissingNotebaseDescription: The old Notebase no longer exists or cannot be opened by this account. Create a new Notebase and save this result, or connect an existing Notebase in Custom AI Actions.
   saveToNotebaseAccountUnavailableDescription: The logged-in account does not match the connected account below. Creating and saving will replace the previous connection and field mappings. You can also connect an existing Notebase in Custom AI Actions.
   saveToNotebasePendingLogin: Log in to finish saving
-  saveToNotebasePendingLoginDescription: After login, Read Frog will create the Notebase and save this result automatically.
-  saveToNotebasePendingConnectedLoginDescription: After login, Read Frog will save to the connected Notebase when possible. If this account cannot use it, Read Frog will create a new Notebase and save this result.
+  saveToNotebasePendingLoginDescription: After login, the extension will create a Notebase and save this result automatically.
+  saveToNotebasePendingConnectedLoginDescription: After login, the extension will use the connected Notebase when possible. If the current account cannot use it, a new Notebase will be created for this result.
   upgrade: Upgrade
   openCustomActions: Open Custom AI Actions
   openNotebase: Open Notebase
@@ -1204,7 +1380,7 @@ subtitles:
     downloadTranslatedComplete: Translated subtitles downloaded
     downloadSource: Download source subtitles
   state:
-    loading: Read Frog loading captions
+    loading: Loading captions
     translating: Translating…
     error: Error occurred
   errors:

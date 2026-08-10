@@ -7,8 +7,8 @@ export const PROMPT_EXPERIMENT_COHORT_STORAGE_KEY = "promptExperimentCohortV1"
 export const PROMPT_EXPERIMENT_FLAG_KEY = "new-user-default-translate-prompt-v1"
 export const PROMPT_EXPERIMENT_FLAG_WAIT_MS = 500
 
-export function getDefaultAnalyticsEnabled(browser = import.meta.env.BROWSER): boolean {
-  return browser !== "firefox"
+export function getDefaultAnalyticsEnabled(_browser = import.meta.env.BROWSER): boolean {
+  return false
 }
 
 export const DEFAULT_ANALYTICS_ENABLED = getDefaultAnalyticsEnabled()

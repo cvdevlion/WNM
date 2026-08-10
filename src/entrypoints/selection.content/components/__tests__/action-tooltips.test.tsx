@@ -107,6 +107,22 @@ describe("selection action tooltips", () => {
     expect(writeTextMock).toHaveBeenCalledWith("Copied text")
   })
 
+  it("reports clipboard failures without showing a false success state", async () => {
+    writeTextMock.mockRejectedValueOnce(new Error("Clipboard permission denied"))
+    const { container } = renderWithProviders(<CopyButton text="Copied text" />)
+    const trigger = container.querySelector("[data-slot='tooltip-trigger']")
+
+    expect(trigger).toBeTruthy()
+    fireEvent.click(trigger!)
+
+    await waitFor(() => {
+      expect(document.querySelector("[data-slot='tooltip-content']")).toHaveTextContent(
+        "action.copyFailed",
+      )
+    })
+    expect(trigger).toHaveAttribute("aria-label", "action.copyFailed")
+  })
+
   it("renders the speak tooltip above selection popovers", async () => {
     const { container } = renderWithProviders(<SpeakButton text="Speak text" />)
     const trigger = container.querySelector("[data-slot='tooltip-trigger']")

@@ -8,7 +8,11 @@ import { StructuredObjectRenderer } from "../custom-action-button/structured-obj
 import { TranslationContent } from "../translate-button/translation-content"
 
 vi.mock("../../components/copy-button", () => ({
-  CopyButton: () => <button type="button">Copy</button>,
+  CopyButton: ({ label = "Copy", text }: { label?: string; text?: string }) => (
+    <button type="button" data-copy-text={text}>
+      {label}
+    </button>
+  ),
 }))
 
 vi.mock("../../components/speak-button", () => ({
@@ -47,6 +51,24 @@ describe("selection toolbar text wrapping", () => {
     })
     expect(translatedNode).toHaveClass("break-words")
     expect(translatedNode.className).toContain("[overflow-wrap:anywhere]")
+  })
+
+  it("offers a bilingual copy action with original and translated text", () => {
+    render(
+      <TooltipProvider>
+        <TranslationContent
+          selectionContent="Hello world"
+          translatedText="你好，世界"
+          isTranslating={false}
+          thinking={null}
+        />
+      </TooltipProvider>,
+    )
+
+    expect(screen.getByRole("button", { name: "action.copyBilingual" })).toHaveAttribute(
+      "data-copy-text",
+      "Hello world\n\n你好，世界",
+    )
   })
 
   it("applies working wrap utilities to structured object field values", () => {

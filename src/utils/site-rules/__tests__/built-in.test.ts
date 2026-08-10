@@ -86,6 +86,20 @@ describe("built-in site rules", () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it("keeps the GitHub Docs Markdown toolbar out of bilingual content", () => {
+    const resolved = resolveSiteRule(
+      "https://docs.github.com/en/get-started/onboarding/getting-started-with-your-github-account",
+      BUILT_IN_SITE_RULES,
+      [],
+      [],
+    )
+
+    expect(resolved.matchedRuleIds).toContain("wangzhongwang-github-docs-controls")
+    expect(resolved.excludeSelector).toContain(
+      'button[class*="ViewMarkdownButton_button__"]',
+    )
+  })
+
   // siteRuleSchema is deliberately non-strict (unknown keys are stripped so a
   // stored config never fails to parse), which means a typo'd delta key in a
   // built-in rule — e.g. "dontWalkButTranslateTags.removee" — would pass the

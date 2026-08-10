@@ -2,13 +2,7 @@ import type { APIProviderTypes } from "@/types/config/provider"
 import ProviderIcon from "@/components/provider-icon"
 import { useTheme } from "@/components/providers/theme-provider"
 import { Button } from "@/components/ui/base-ui/button"
-import { env } from "@/env"
-import {
-  PROVIDER_GROUPS,
-  PROVIDER_ITEMS,
-  SPECIFIC_TUTORIAL_PROVIDER_TYPES,
-  getProviderItemName,
-} from "@/utils/constants/providers"
+import { PROVIDER_ITEMS, getProviderItemName } from "@/utils/constants/providers"
 import { i18n } from "@/utils/i18n"
 
 export function ConfigHeader({
@@ -18,7 +12,6 @@ export function ConfigHeader({
   providerType: APIProviderTypes
   apiKey?: string
 }) {
-  const tutorialUrl = getHowToConfigureURL(providerType)
   const { theme } = useTheme()
   const providerItem = PROVIDER_ITEMS[providerType]
   const sponsorReferUrl = providerItem.sponsor?.sponsoring
@@ -44,7 +37,7 @@ export function ConfigHeader({
           textClassName="font-medium group-hover:text-link"
         />
       </a>
-      {shouldShowSponsorCTA ? (
+      {shouldShowSponsorCTA && (
         <Button
           variant="brand"
           size="sm"
@@ -52,37 +45,7 @@ export function ConfigHeader({
         >
           {i18n.t("options.apiProviders.sponsorCta")}
         </Button>
-      ) : (
-        tutorialUrl && (
-          <a
-            href={tutorialUrl}
-            className="text-xs text-link hover:opacity-90"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {i18n.t("options.apiProviders.howToConfigure")}
-          </a>
-        )
       )}
     </div>
   )
-}
-
-function getHowToConfigureURL(providerType: APIProviderTypes): string | undefined {
-  if (SPECIFIC_TUTORIAL_PROVIDER_TYPES.includes(providerType)) {
-    return `${env.WXT_WEBSITE_URL}/docs/providers/${providerType}`
-  }
-  const groupSlug = getProviderGroupSlug(providerType)
-  if (!groupSlug) return undefined
-
-  return `${env.WXT_WEBSITE_URL}/docs/providers/${groupSlug}`
-}
-
-function getProviderGroupSlug(providerType: APIProviderTypes): string | undefined {
-  for (const group of Object.values(PROVIDER_GROUPS)) {
-    if ((group.types as readonly APIProviderTypes[]).includes(providerType)) {
-      return group.tutorialSlug
-    }
-  }
-  return undefined
 }

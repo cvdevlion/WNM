@@ -65,6 +65,14 @@ describe("dEFAULT_CONFIG", () => {
       "microsoft-translate-default",
     )
     expect(DEFAULT_CONFIG.inputTranslation.providerId).toBe("microsoft-translate-default")
+    expect(DEFAULT_CONFIG.inputTranslation).toEqual(
+      expect.objectContaining({
+        fromLang: "sourceCode",
+        toLang: "targetCode",
+      }),
+    )
+    expect(DEFAULT_CONFIG.translate.translationNodeStyle.color).toBe("#176e69")
+    expect(DEFAULT_CONFIG.translate.readingControl.enabled).toBe(true)
     expect(DEFAULT_CONFIG.videoSubtitles.providerId).toBe("microsoft-translate-default")
     expect(
       DEFAULT_CONFIG.providersConfig.find((provider) => provider.id === "deepseek-default"),

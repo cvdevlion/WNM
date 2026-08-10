@@ -3,7 +3,6 @@ import { useSelector } from "@tanstack/react-store"
 import { isDedicatedLLMProvider, isOpenResponsesLLMProviderConfig } from "@/types/config/provider"
 import { PROVIDER_URL_PLACEHOLDERS } from "@/utils/constants/providers"
 import { i18n } from "@/utils/i18n"
-import { ConnectionTestButton } from "./components/connection-button"
 import { withForm } from "./form"
 
 export const ProviderURLField = withForm({
@@ -24,6 +23,7 @@ export const ProviderURLField = withForm({
               formForSubmit={form}
               label={i18n.t("options.apiProviders.form.fields.url")}
               placeholder={PROVIDER_URL_PLACEHOLDERS[providerType]}
+              type="url"
             />
           )}
         </form.AppField>
@@ -42,9 +42,7 @@ export const ProviderURLField = withForm({
             formForSubmit={form}
             label={labelText}
             placeholder={PROVIDER_URL_PLACEHOLDERS[providerType]}
-            labelExtra={
-              providerType === "ollama" && <ConnectionTestButton providerConfig={providerConfig} />
-            }
+            type="url"
           />
         )}
       </form.AppField>

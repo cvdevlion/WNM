@@ -1,6 +1,10 @@
 :root {
   --read-frog-primary: oklch(0.205 0 0);
   --read-frog-brand: oklch(76.034% 0.12361 82.191);
+  --read-frog-translation: #176e69;
+  --read-frog-translation-accent: #c95f45;
+  --read-frog-translation-surface: rgb(224 179 94 / 9%);
+  --read-frog-translation-line: rgb(23 110 105 / 28%);
   --read-frog-foreground: oklch(0.985 0 0);
   --read-frog-muted: oklch(0.97 0 0);
   --read-frog-muted-foreground: oklch(0.556 0 0);
@@ -10,6 +14,10 @@
   :root {
     --read-frog-primary: oklch(0.922 0 0);
     --read-frog-brand: oklch(76.034% 0.12361 82.191);
+    --read-frog-translation: #9dcec2;
+    --read-frog-translation-accent: #e47b61;
+    --read-frog-translation-surface: rgb(224 179 94 / 8%);
+    --read-frog-translation-line: rgb(185 216 200 / 28%);
     --read-frog-foreground: oklch(0.205 0 0);
     --read-frog-muted: oklch(0.269 0 0);
     --read-frog-muted-foreground: oklch(0.708 0 0);

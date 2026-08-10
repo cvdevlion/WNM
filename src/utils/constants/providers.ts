@@ -14,7 +14,6 @@ import customResponsesLogo from "@/assets/providers/custom-responses.svg?url&no-
 import deeplxLogoDark from "@/assets/providers/deeplx-dark.svg?url&no-inline"
 import deeplxLogoLight from "@/assets/providers/deeplx-light.svg?url&no-inline"
 import tensdaqLogoColor from "@/assets/providers/tensdaq-color.svg?url&no-inline"
-import { env } from "@/env"
 import {
   API_PROVIDER_TYPES,
   DEDICATED_LLM_PROVIDER_TYPES,
@@ -206,21 +205,17 @@ export const PROVIDER_ITEMS: Record<
   atlascloud: {
     logo: getLobeIconsCDNUrlFn("atlascloud"),
     name: "Atlas Cloud",
-    website: "https://readfrog.s.gy/altas",
-    sponsor: {
-      sponsoring: true,
-      referUrl: "https://readfrog.s.gy/altas",
-    },
+    website: "https://www.atlascloud.ai/",
   },
   "openai-compatible": {
     logo: () => customProviderLogo,
     name: "Custom Chat Complete",
-    website: `${env.WXT_WEBSITE_URL}/docs/providers/openai-compatible-providers`,
+    website: "https://platform.openai.com/docs/api-reference/chat",
   },
   "open-responses": {
     logo: () => customResponsesLogo,
     name: "Custom Responses",
-    website: `${env.WXT_WEBSITE_URL}/docs/providers/openai-compatible-providers`,
+    website: "https://platform.openai.com/docs/api-reference/responses",
   },
   openrouter: {
     logo: getLobeIconsCDNUrlFn("openrouter"),

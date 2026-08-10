@@ -1,6 +1,6 @@
-name: Read Frog
-extName: Read Frog - Dịch và học
-extDescription: Read Frog là tiện ích mở rộng trình duyệt mã nguồn mở được thiết kế để giúp bạn học ngôn ngữ sâu từ bất kỳ trang web nào.
+name: Wang Zhong Wang
+extName: Wang Zhong Wang - Dịch trang web
+extDescription: Tiện ích mã nguồn mở hỗ trợ dịch trang web đa ngôn ngữ với trải nghiệm đọc rõ ràng và thoải mái.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: Đăng nhập
@@ -11,23 +11,36 @@ dataTypes:
   string: Văn bản
   number: Số
 contextMenu:
-  translate: Dịch
+  translate: Dịch sang $1
   translateSelection: Dịch "%s"
   readAloudSelection: Đọc to "%s"
   showOriginal: Hiển thị bản gốc
+  alwaysTranslateSite: Luôn dịch trang web này
+  stopAlwaysTranslateSite: Dừng tự động dịch trang web này
 sidePanel:
   firefoxUserActionHint: Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt.
   firefoxUserActionHelpText: Xem cách mở thanh bên Firefox
   firefoxUserActionHelpUrl: https://support.mozilla.org/vi/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
+  pageRules: Quy tắc trang
   theme: Chủ đề
+  tagline: Đọc web dễ dàng hơn
+  languageDirection: Ngôn ngữ dịch
   autoLang: Tự động
   sourceLang: Nguồn
   targetLang: Đích
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: Dịch vụ dịch trang web
+    description: Dùng dịch vụ dịch hoặc AI do bạn tự cấu hình
+    open: Mở cài đặt nhà cung cấp
+  readingMode:
+    title: Chế độ đọc
+    description: Chuyển giữa nguyên bản, song ngữ và bản dịch
+    original: Nguyên bản
+    bilingual: Song ngữ
+    translationOnly: Bản dịch
+    ready: Sẵn sàng
+    translating: Đã bật
   translate: Dịch
   showOriginal: Hiển thị bản gốc
   enabledFloatingButton: Bật nút nổi
@@ -84,6 +97,15 @@ errorRecovery:
     confirm: Đặt lại
     cancel: Hủy
 options:
+  home:
+    navTitle: Tổng quan
+    title: Chào mừng đến Wang Zhong Wang
+    description: Mở những cài đặt thường dùng cho dịch trang web.
+    heroTitle: Tri kỷ chẳng ngại xa gần, muôn dặm vẫn tựa láng giềng.
+    providersDescription: Thêm dịch vụ dịch hoặc AI; khóa API chỉ được lưu trong trình duyệt này.
+    translationDescription: Chọn chế độ đọc, phạm vi, kiểu hiển thị, prompt và giới hạn yêu cầu.
+    preferenceDescription: Điều chỉnh giao diện, ngôn ngữ, quyền trên trang web và sao lưu cục bộ.
+    sidebarTagline: Dịch trang web
   batchSavings:
     savedCost: Tiết kiệm khoảng $1% chi phí API
   commandPalette:
@@ -125,8 +147,8 @@ options:
       qrCodeAlt: Mã QR WeChat
   apiProviders:
     title: Nhà cung cấp API
-    pageDescription: Kết nối các dịch vụ AI mà Read Frog sử dụng và chọn dịch vụ cho từng tính năng.
-    description: Thêm các nhà cung cấp mà Read Frog có thể gọi. Hơn 20 nhà cung cấp được tích hợp sẵn; bạn cũng có thể thêm API tùy chỉnh tương thích Chat Completions và API Open Responses.
+    pageDescription: Thiết lập dịch vụ dùng cho dịch trang web. Khóa API chỉ được lưu trong trình duyệt này.
+    description: Thêm dịch vụ của bạn, gồm nhà cung cấp AI phổ biến và API tùy chỉnh tương thích OpenAI hoặc Open Responses.
     configTitle: Cấu hình nhà cung cấp
     addProvider: Thêm nhà cung cấp
     builtInProvider: Nhà cung cấp tích hợp
@@ -282,21 +304,21 @@ options:
         llmEnabled: Phát hiện LLM đã bật
     aiContentAware:
       title: Dịch ngữ cảnh thông minh AI
-      description: Cung cấp cho AI ngữ cảnh của trang hoặc video để dịch chính xác hơn
+      description: Cung cấp cho AI ngữ cảnh của trang để dịch chính xác hơn
       enable: Bật
-      enableDescription: AI đọc bản tóm tắt của trang hoặc video trước khi dịch, để cách dùng từ hợp ngữ cảnh. Áp dụng cho mọi tính năng dịch chạy trên nhà cung cấp LLM. Yêu cầu đầu tiên sẽ chậm hơn và làm tăng chi phí API.
+      enableDescription: AI đọc bản tóm tắt của trang trước khi dịch. Cần nhà cung cấp LLM cho dịch web, yêu cầu đầu tiên sẽ chậm hơn và chi phí API tăng.
       llmProviderConfigured: Đã chọn nhà cung cấp LLM cho $1
       llmProviderNotConfigured: Chưa chọn nhà cung cấp LLM cho $1
   patterns:
     duplicate: Mẫu này đã có trong danh sách
   preference:
     title: Tùy chọn
-    pageDescription: Đặt giao diện của Read Frog, nơi tiện ích hoạt động và cách cấu hình được đồng bộ, sao lưu.
+    pageDescription: Đặt giao diện của Wang Zhong Wang, nơi tiện ích hoạt động và cách sao lưu cấu hình cục bộ.
     appearanceAndLanguage:
       title: Giao diện & ngôn ngữ
       theme:
         title: Chủ đề
-        description: Chọn chủ đề cho Read Frog.
+        description: Chọn chủ đề cho Wang Zhong Wang.
         system: Hệ thống
         light: Sáng
         dark: Tối
@@ -449,15 +471,31 @@ options:
   overlayTools:
     title: Công cụ nổi
   inputTranslation:
-    title: Dịch đầu vào
-    pageDescription: Dịch nội dung bạn gõ trong ô nhập trước khi gửi đi.
+    title: Dịch trong ô nhập
+    pageDescription: Viết xong rồi nhấn nhanh phím cách ba lần để dịch toàn bộ nội dung trong ô.
+    guide:
+      title: Cách sử dụng
+      steps:
+        write:
+          title: Viết xong nội dung
+          description: Nhập đầy đủ tin nhắn trong ô trò chuyện, bình luận hoặc email thông thường.
+        trigger:
+          title: Nhấn phím cách ba lần
+          description: Ba lần nhấn nhanh sẽ dịch toàn bộ ô nhập.
+        review:
+          title: Kiểm tra rồi gửi
+          description: Đợi bản dịch thay thế nội dung, kiểm tra và tự gửi đi.
+      note: Hãy kiểm tra hướng ngôn ngữ bên dưới trước lần dùng đầu tiên. Nội dung không được gửi tự động. Dùng Ctrl+Z để khôi phục văn bản trong ô thông thường. Mật khẩu, xác minh, thanh toán và trình sửa mã đều bị loại trừ.
+    feedback:
+      noResult: Không nhận được bản dịch. Hãy kiểm tra xem ngôn ngữ nhập và đích có trùng nhau không.
+      failed: Dịch ô nhập thất bại. Hãy kiểm tra dịch vụ dịch và thử lại.
     trigger:
-      title: Kích hoạt
+      title: Bật và kích hoạt
       enable:
-        title: Bật
-        description: Nhấn phím cách nhanh ba lần trong bất kỳ ô nhập nào để dịch nội dung bạn vừa gõ.
+        title: Bật dịch trong ô nhập
+        description: Sau khi bật, nhấn nhanh phím cách ba lần trong ô thông thường để dịch toàn bộ nội dung.
       threshold:
-        title: Ngưỡng kích hoạt
+        title: Khoảng cách ba lần nhấn
         description: Khoảng cách tối đa giữa các lần nhấn, tính bằng mili giây. Tăng lên nếu không kích hoạt được, giảm xuống nếu bị kích hoạt khi đang gõ.
         error: Nhập giá trị từ $1 đến $2
     languages:
@@ -505,6 +543,7 @@ options:
       settings: Cài đặt
       feedback: Gửi phản hồi
   selectionToolbar:
+    focusedDescription: Chọn bật dịch văn bản đã chọn, dịch vụ sử dụng và các trang cần ẩn.
     title: Thanh công cụ chọn
     pageDescription: Đặt các thao tác xuất hiện khi bạn chọn văn bản và nơi hiển thị thanh công cụ.
     demoImageAlt: Demo thanh công cụ chọn văn bản
@@ -663,11 +702,11 @@ options:
         duplicateFieldKey: Tên trường phải là duy nhất
   contextMenu:
     title: Menu ngữ cảnh
-    pageDescription: Kiểm soát các mục Read Frog trong menu chuột phải của trình duyệt.
+    pageDescription: Kiểm soát mục Wang Zhong Wang trong menu chuột phải của trình duyệt.
     demoImageAlt: Demo menu ngữ cảnh
     enable:
       title: Bật dịch menu ngữ cảnh
-      description: Thêm các tùy chọn dịch vào menu chuột phải của trình duyệt để dịch nhanh trang hoặc văn bản đã chọn
+      description: Thêm Wang Zhong Wang vào menu chuột phải để dịch trang hiện tại hoặc khôi phục nguyên bản.
   translation:
     title: Dịch trang
     pageDescription: Kiểm soát cách dịch trang — chế độ, phạm vi, prompt và giới hạn yêu cầu.
@@ -699,6 +738,12 @@ options:
       description: Đặt bất kỳ kiểu nào bạn muốn để phân biệt kết quả dịch với văn bản gốc
       useCustomStyle: Sử dụng kiểu CSS tùy chỉnh
       useCustomStyleDescription: Hỗ trợ bất kỳ CSS nào, bao gồm phông chữ, hoạt ảnh và kiểu dành riêng cho ngôn ngữ
+      textColor: Màu văn bản dịch
+      textColorDescription: Chọn màu bản dịch trên trang web. Thay đổi được áp dụng ngay lập tức.
+      colorPicker: Chọn màu
+      resetColor: Đặt lại
+      readingControl: Khung trạng thái dịch
+      readingControlDescription: Hiển thị tiến trình và chế độ đọc ở góc dưới bên phải. Ẩn khung không dừng dịch.
       presetStyle: Kiểu có sẵn
       cssEditor: Trình chỉnh sửa CSS
       cssEditorDescription: Viết CSS của riêng bạn và xem trước văn bản dịch trông thế nào.
@@ -1023,6 +1068,8 @@ speak:
 action:
   copy: Sao chép
   copied: Đã sao chép
+  copyBilingual: Sao chép bản gốc và bản dịch
+  copyFailed: Sao chép thất bại
   regenerate: Tạo lại
   viewContextDetails: Ngữ cảnh
   customizeCustomAction: Tùy chỉnh hành động $1

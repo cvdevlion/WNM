@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai"
 import { useCallback, useEffect, useRef } from "react"
+import { toastManager } from "@/components/ui/base-ui/toast"
 import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
 import { createFeatureUsageContext, trackFeatureAttempt } from "@/utils/analytics"
 import { classifyProviderConfig } from "@/utils/analytics-provider"
@@ -7,11 +8,48 @@ import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { getProviderConfigById } from "@/utils/config/helpers"
 import { INPUT_REPLACE_REQUEST_TYPE } from "@/utils/constants/input-injector"
 import { translateTextForInput } from "@/utils/host/translate/translate-variants"
+import { i18n } from "@/utils/i18n"
 
 const SPACE_KEY = " "
 const TRIGGER_COUNT = 3
 const LAST_CYCLE_SWAPPED_KEY = "read-frog-input-translation-last-cycle-swapped"
 const SPINNER_ID = "read-frog-input-translation-spinner"
+const SENSITIVE_AUTOCOMPLETE_TOKENS = new Set([
+  "current-password",
+  "new-password",
+  "one-time-code",
+  "cc-number",
+  "cc-csc",
+  "cc-exp",
+  "cc-exp-month",
+  "cc-exp-year",
+])
+const CODE_EDITOR_SELECTOR = [
+  ".monaco-editor",
+  ".CodeMirror",
+  ".cm-editor",
+  ".ace_editor",
+  '[role="code"]',
+  "pre",
+  "code",
+].join(",")
+
+/** Prevent user-triggered translation from sending credentials or source code
+ * to a remote provider. Ordinary text inputs, textareas and rich-text editors
+ * remain supported. */
+export function isInputTranslationBlocked(element: HTMLElement): boolean {
+  if (element instanceof HTMLInputElement && element.type === "password") return true
+
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+    const autocomplete = element.autocomplete
+      .split(/\s+/)
+      .map((token) => token.toLowerCase())
+      .filter(Boolean)
+    if (autocomplete.some((token) => SENSITIVE_AUTOCOMPLETE_TOKENS.has(token))) return true
+  }
+
+  return element.matches(CODE_EDITOR_SELECTOR) || element.closest(CODE_EDITOR_SELECTOR) !== null
+}
 
 function getLastCycleSwapped(): boolean {
   try {
@@ -131,10 +169,7 @@ export function useInputTranslation() {
     async (element: HTMLInputElement | HTMLTextAreaElement | HTMLElement) => {
       if (isTranslatingRef.current) return
 
-      // Security: skip password fields to prevent exposing sensitive data
-      if (element instanceof HTMLInputElement && element.type === "password") {
-        return
-      }
+      if (isInputTranslationBlocked(element)) return
 
       // Get the text content based on element type
       let text: string
@@ -209,11 +244,22 @@ export function useInputTranslation() {
         }
 
         // Only apply translation if content hasn't changed during async operation
-        if (currentText.trim() === originalText && translatedText) {
-          setTextWithUndo(element, translatedText)
+        if (currentText.trim() === originalText) {
+          if (translatedText) {
+            setTextWithUndo(element, translatedText)
+          } else {
+            toastManager.add({
+              type: "warning",
+              title: i18n.t("options.inputTranslation.feedback.noResult"),
+            })
+          }
         }
       } catch (error) {
         console.error("Input translation error:", error)
+        toastManager.add({
+          type: "error",
+          title: i18n.t("options.inputTranslation.feedback.failed"),
+        })
       } finally {
         hideSpinner()
         isTranslatingRef.current = false
@@ -247,6 +293,10 @@ export function useInputTranslation() {
         (activeElement instanceof HTMLElement && activeElement.isContentEditable)
 
       if (!isInputField || !activeElement) {
+        spaceTimestampsRef.current = []
+        return
+      }
+      if (isInputTranslationBlocked(activeElement)) {
         spaceTimestampsRef.current = []
         return
       }

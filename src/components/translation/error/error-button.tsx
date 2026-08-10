@@ -1,11 +1,22 @@
-import type { APICallError } from "ai"
+import type { TranslationErrorInfo } from "@/types/translation-state"
 import { IconAlertCircle } from "@tabler/icons-react"
 import { use } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/base-ui/alert"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/base-ui/hover-card"
 import { ShadowWrapperContext } from "@/utils/react-shadow-host/create-shadow-host"
+import { i18n } from "@/utils/i18n"
 
-export function ErrorButton({ error }: { error: APICallError }) {
+const ERROR_KIND_LABELS = {
+  configuration: "translationError.kind.configuration",
+  authentication: "translationError.kind.authentication",
+  quota: "translationError.kind.quota",
+  rateLimit: "translationError.kind.rateLimit",
+  network: "translationError.kind.network",
+  provider: "translationError.kind.provider",
+  unknown: "translationError.kind.unknown",
+} as const
+
+export function ErrorButton({ error }: { error: TranslationErrorInfo }) {
   const shadowWrapper = use(ShadowWrapperContext)
 
   return (
@@ -19,11 +30,11 @@ export function ErrorButton({ error }: { error: APICallError }) {
       />
       <HoverCardContent container={shadowWrapper} className="notranslate w-64" render={<Alert />}>
         <IconAlertCircle className="size-4 text-red-500!" />
-        <AlertTitle>Translation Error</AlertTitle>
+        <AlertTitle>{i18n.t("translationError.title")}</AlertTitle>
         <AlertDescription className="break-all">
-          <StatusCode statusCode={error.statusCode ?? 500} />
+          {error.statusCode ? <StatusCode statusCode={error.statusCode} /> : null}
           <p className="text-zinc-900 dark:text-zinc-100">
-            {error.message || "Something went wrong"}
+            {i18n.t(ERROR_KIND_LABELS[error.kind])}
           </p>
         </AlertDescription>
       </HoverCardContent>
@@ -52,7 +63,7 @@ function StatusCode({ statusCode }: { statusCode: number }) {
     <div className="mb-2 flex items-center gap-2">
       <div className={`h-2 w-2 rounded-full ${getStatusCodeColor(statusCode)}`} />
       <span className="text-sm font-medium">
-        Status Code:
+        {i18n.t("translationError.statusCode")}:
         {statusCode}
       </span>
     </div>

@@ -1,7 +1,10 @@
 import type { ContentScriptContext } from "#imports"
 import type { Config } from "@/types/config/config"
+import { storageAdapter } from "@/utils/atoms/storage-adapter"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
+import { CONFIG_STORAGE_KEY } from "@/utils/constants/config"
 import { detectPageLanguageLightweight } from "@/utils/content/page-language"
+import { retryAllFailedTranslationUnits } from "@/utils/host/translate/retry-failed-translations"
 import { ensurePresetStyles } from "@/utils/host/translate/ui/style-injector"
 import { logger } from "@/utils/logger"
 import { onMessage, sendMessage } from "@/utils/message"
@@ -9,8 +12,10 @@ import { clearEffectiveSiteControlUrl } from "@/utils/site-control"
 import { areSamePageTranslationOrigin } from "@/utils/url"
 import { setupUrlChangeListener } from "./listen"
 import { mountHostToast } from "./mount-host-toast"
+import { mountReadingControl } from "./reading-control/mount-reading-control"
 import { bindTranslationModeShortcutKey } from "./translation-control/bind-translation-mode-shortcut"
 import { bindTranslationShortcutKey } from "./translation-control/bind-translation-shortcut"
+import { handleTranslationModeChange } from "./translation-control/handle-config-change"
 import { registerNodeTranslationTriggers } from "./translation-control/node-translation"
 import { PageTranslationManager } from "./translation-control/page-translation"
 
@@ -39,6 +44,24 @@ export async function bootstrapHostContent(
   const cleanupTranslationShortcut = await bindTranslationShortcutKey(manager)
 
   const cleanupTranslationModeShortcut = await bindTranslationModeShortcutKey()
+
+  // Popup, options and the mode shortcut all persist through the same config
+  // key. Watching it here keeps every injected frame in sync and avoids a
+  // separate, frame-routing-specific message protocol for display changes.
+  let currentConfig = initialConfig
+  const cleanupConfigListener = storageAdapter.watch<Config>(CONFIG_STORAGE_KEY, (nextConfig) => {
+    handleTranslationModeChange(nextConfig, currentConfig, manager)
+    currentConfig = nextConfig
+  })
+
+  const removeReadingControl =
+    window === window.top
+      ? mountReadingControl({
+          onShowOriginal: () => manager.stop({ userInitiated: true }),
+          onResumeTranslation: () => manager.start(),
+          onRetryFailed: retryAllFailedTranslationUnits,
+        })
+      : () => {}
 
   const detectAndReportPageLanguage = async (url: string) => {
     const { detectedCodeOrUnd } = await detectPageLanguageLightweight()
@@ -100,6 +123,13 @@ export async function bootstrapHostContent(
     }
   })
 
+  const cleanupRetryFailedTranslationsListener =
+    window === window.top
+      ? onMessage("retryFailedPageTranslations", async () => ({
+          attempted: await retryAllFailedTranslationUnits(),
+        }))
+      : () => {}
+
   const cleanupFrameTranslationStateListener =
     window === window.top
       ? () => {}
@@ -122,12 +152,15 @@ export async function bootstrapHostContent(
 
   ctx.onInvalidated(() => {
     removeHostToast()
+    removeReadingControl()
     cleanupUrlListener()
     teardownNodeTranslation()
     cleanupPageTranslationTriggers()
     cleanupTranslationShortcut()
     cleanupTranslationModeShortcut()
+    cleanupConfigListener()
     cleanupTranslationStateListener()
+    cleanupRetryFailedTranslationsListener()
     cleanupFrameTranslationStateListener()
     cleanupDetectedLanguageRefreshListener()
     window.removeEventListener("extension:URLChange", handleExtensionUrlChange)

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { cn } from "@/utils/styles/utils"
 
 export interface ConfigSectionProps {
@@ -18,10 +18,17 @@ export function ConfigSection({
   contentClassName,
   titleClassName,
 }: ConfigSectionProps) {
+  const generatedId = useId()
+  const titleId = `${generatedId}-title`
+
   return (
-    <section id={id} className={cn("w-full", className)}>
+    <section id={id} className={cn("options-section w-full", className)} aria-labelledby={titleId}>
       <h2
-        className={cn("mb-4 border-b pb-3 text-base font-medium text-foreground", titleClassName)}
+        id={titleId}
+        className={cn(
+          "options-section-title mb-4 border-b pb-3 text-base font-medium text-foreground",
+          titleClassName,
+        )}
       >
         {title}
       </h2>

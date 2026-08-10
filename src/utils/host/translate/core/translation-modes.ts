@@ -168,6 +168,12 @@ function getDisplayTranslation(
     : translatedText
 }
 
+function escapePlainTextForHtml(text: string, ownerDoc: Document): string {
+  const container = ownerDoc.createElement("div")
+  container.textContent = text
+  return container.innerHTML
+}
+
 function createBilingualWrapper(
   ownerDoc: Document,
   walkId: string,
@@ -824,8 +830,15 @@ export async function translateNodeTranslationOnlyMode(
 
     const ownerDoc = getOwnerDocument(targetNode)
     const protectedHtml = protectTranslationHtmlAttributes(transNodes, ownerDoc)
-    const textContent = protectedHtml.sourceHtml
-    if (!textContent) return
+    const htmlTextContent = protectedHtml.sourceHtml
+    if (!htmlTextContent) return
+    // A text-only run is semantically identical to bilingual mode's plain
+    // request. Keep it on that path so changing only the display mode can
+    // reuse the existing provider/cache result. Runs containing elements stay
+    // on the HTML pipeline because their structure must round-trip intact.
+    const usesPlainTextRequest = transNodes.every((node) => isTextNode(node))
+    const requestText = usesPlainTextRequest ? innerTextContent : htmlTextContent
+    const requestFormat = usesPlainTextRequest ? "plain" : "html"
 
     // Taken before the provider request; the response handler compares against
     // it to detect host mutations that happened while the request was in
@@ -866,6 +879,9 @@ export async function translateNodeTranslationOnlyMode(
       return translatedHtml ? protectedHtml.restoreLegacy(translatedHtml) : translatedHtml
     }
     const translateRequest = async () => {
+      if (usesPlainTextRequest) {
+        return translateTextForAction(requestText, "plain", actionContext)
+      }
       if (!protectedHtml.hasPlaceholders) return translateLegacyHtml()
 
       let ownedDeepLXProbe: DeepLXHtmlAttributeProbe | undefined
@@ -914,20 +930,26 @@ export async function translateNodeTranslationOnlyMode(
 
     const realTranslatedText = await getTranslatedTextAndRemoveSpinner(
       nodes,
-      textContent,
+      requestText,
       spinner,
       translatedWrapperNode,
       () => true,
-      "html",
+      requestFormat,
       translateRequest,
     )
-    const translatedText = realTranslatedText
-      ? getDisplayTranslation(
-          protectedHtml.comparisonSourceHtml,
-          realTranslatedText,
-          protectedHtml.normalizeForComparison(realTranslatedText),
-        )
+    const displayTranslation = realTranslatedText
+      ? usesPlainTextRequest
+        ? getDisplayTranslation(innerTextContent, realTranslatedText)
+        : getDisplayTranslation(
+            protectedHtml.comparisonSourceHtml,
+            realTranslatedText,
+            protectedHtml.normalizeForComparison(realTranslatedText),
+          )
       : realTranslatedText
+    const translatedText =
+      usesPlainTextRequest && displayTranslation
+        ? escapePlainTextForHtml(displayTranslation, ownerDoc)
+        : displayTranslation
 
     if (!translatedText) {
       // Keep the wrapper when translation failed so the injected error UI remains visible.

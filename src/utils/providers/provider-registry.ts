@@ -6,13 +6,14 @@ import type {
   ProviderSelectorItem,
   ProviderSelectorOption,
 } from "@/utils/providers/provider-display"
-import readFrogLogo from "@/assets/providers/read-frog-provider.png?url&no-inline"
 import { isLLMProviderConfig, isTranslateProviderConfig } from "@/types/config/provider"
 import { BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
 import { i18n } from "@/utils/i18n"
 
 export { BUILT_IN_AI_PROVIDER_ID } from "@/utils/constants/provider-ids"
-export const BUILT_IN_AI_PROVIDER_LOGO = readFrogLogo
+// Retained only for legacy configuration/editor compatibility. It is not
+// registered as an available system provider and does not bundle upstream art.
+export const BUILT_IN_AI_PROVIDER_LOGO = ""
 
 const BUILT_IN_AI_PROVIDER_NAME_KEY = "options.apiProviders.providers.name.builtInAi"
 const BUILT_IN_AI_PROVIDER_FALLBACK_NAME = "Built-in AI"
@@ -48,7 +49,7 @@ export type ResolvedProviderRef<T extends ProviderConfig = ProviderConfig> =
   | LocalProviderRef<T>
   | SystemProviderRef
 
-const SYSTEM_PROVIDER_DEFS = {
+const SYSTEM_PROVIDER_DEFS: Record<string, SystemProviderDef> = {
   [BUILT_IN_AI_PROVIDER_ID]: {
     id: BUILT_IN_AI_PROVIDER_ID,
     nameKey: BUILT_IN_AI_PROVIDER_NAME_KEY,
@@ -56,7 +57,7 @@ const SYSTEM_PROVIDER_DEFS = {
     capabilities: ["selectionToolbar.customAction"],
     logo: () => BUILT_IN_AI_PROVIDER_LOGO,
   },
-} as const satisfies Record<string, SystemProviderDef>
+}
 
 const LOCAL_PROVIDER_CAPABILITY_PREDICATES = {
   translate: isTranslateProviderConfig,

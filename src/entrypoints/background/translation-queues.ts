@@ -1,7 +1,11 @@
 import type { PromptExperimentVariant, TranslationActionContext } from "@/types/analytics"
 import type { Config } from "@/types/config/config"
 import type { LLMProviderConfig, ProviderConfig } from "@/types/config/provider"
-import type { BatchQueueConfig, RequestQueueConfig } from "@/types/config/translate"
+import type {
+  BatchQueueConfig,
+  RequestQueueConfig,
+  TranslationTextFormat,
+} from "@/types/config/translate"
 import type { SubtitlePromptContext, WebPagePromptContext } from "@/types/content"
 import type { PromptResolver } from "@/utils/host/translate/api/ai"
 import { browser, storage } from "#imports"
@@ -19,7 +23,10 @@ import { cleanText } from "@/utils/content/utils"
 import { db } from "@/utils/db/dexie/db"
 import { Sha256Hex } from "@/utils/hash"
 import { microsoftTranslate } from "@/utils/host/translate/api/microsoft"
-import { executeTranslate } from "@/utils/host/translate/execute-translate"
+import {
+  executeGoogleTranslateBatch,
+  executeTranslate,
+} from "@/utils/host/translate/execute-translate"
 import {
   assertHtmlAttributeMarkerIntegrity,
   hasHtmlAttributeMarkerProtocol,
@@ -39,7 +46,7 @@ import {
   clearPromptExperimentActionsByPrefix,
   exposePromptExperiment,
   resolvePromptExperimentVariant,
-} from "./analytics"
+} from "./analytics-disabled"
 import { ensureInitializedConfig } from "./config"
 
 export function parseBatchResult(result: string): string[] {
@@ -51,6 +58,10 @@ export function parseBatchResult(result: string): string[] {
 
 export function shouldUseBatchQueue(providerConfig: ProviderConfig): boolean {
   return isLLMProviderConfig(providerConfig)
+}
+
+export function shouldUseWebPageBatchQueue(providerConfig: ProviderConfig): boolean {
+  return shouldUseBatchQueue(providerConfig) || providerConfig.provider === "google-translate"
 }
 
 class PromptExperimentDispatchChangedError extends Error {
@@ -213,6 +224,8 @@ export interface TranslateBatchData<TContext = unknown> {
   promptExperimentVariant?: PromptExperimentVariant
   translationActionContext?: TranslationActionContext
   actionDedupeKey?: string
+  textFormat?: TranslationTextFormat
+  preserveLineBreaks?: boolean
 }
 
 /**
@@ -281,6 +294,7 @@ async function createTranslationQueues<TContext>(config: TranslationQueueSetupCo
     getBatchKey: (data) => {
       return Sha256Hex(
         `${data.langConfig.sourceCode}-${data.langConfig.targetCode}-${data.providerConfig.id}`,
+        `${data.textFormat ?? "plain"}-${data.preserveLineBreaks === true}`,
         data.context ? JSON.stringify(data.context) : "",
       )
     },
@@ -301,18 +315,38 @@ async function createTranslationQueues<TContext>(config: TranslationQueueSetupCo
       const batchThunk = async (signal?: AbortSignal): Promise<string[]> => {
         await putBatchRequestRecord({ originalRequestCount: dataList.length, providerConfig })
         await beforeDispatch?.(dataList)
+        if (providerConfig.provider === "google-translate") {
+          return executeGoogleTranslateBatch(
+            dataList.map((data) => data.text),
+            dataList[0]!.langConfig,
+            providerConfig,
+            { textFormat: dataList[0]!.textFormat, signal },
+          )
+        }
         return await executeBatchTranslation(dataList, promptResolver, signal)
       }
 
       return requestQueue.enqueue(batchThunk, earliestScheduleAt, hash, meta.scopes, { timeoutMs })
     },
     executeIndividual: async (data) => {
-      const { text, langConfig, providerConfig, hash, scheduleAt, context, scope } = data
+      const {
+        text,
+        langConfig,
+        providerConfig,
+        hash,
+        scheduleAt,
+        context,
+        scope,
+        textFormat,
+        preserveLineBreaks,
+      } = data
       const thunk = async (signal?: AbortSignal) => {
         await putBatchRequestRecord({ originalRequestCount: 1, providerConfig })
         await beforeDispatch?.([data])
         return executeTranslate(text, langConfig, providerConfig, promptResolver, {
           context,
+          textFormat,
+          preserveLineBreaks,
           signal,
         })
       }
@@ -529,7 +563,7 @@ export function setUpWebPageTranslationQueue(): void {
       promptExperimentVariant: effectivePromptExperimentVariant,
     }
 
-    if (shouldUseBatchQueue(providerConfig)) {
+    if (shouldUseWebPageBatchQueue(providerConfig) && preserveLineBreaks !== true) {
       const data = {
         text,
         langConfig,
@@ -544,6 +578,8 @@ export function setUpWebPageTranslationQueue(): void {
           translationActionContext?.feature === "page_translation"
             ? (scope ?? translationActionContext.actionId)
             : translationActionContext?.actionId,
+        textFormat,
+        preserveLineBreaks,
       }
       try {
         result = await batchQueue.enqueue(data)

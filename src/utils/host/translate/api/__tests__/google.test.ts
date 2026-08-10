@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { googleTranslate } from "../google"
+import { googleTranslate, googleTranslateBatch } from "../google"
 
 const fetchMock = vi.fn<(...args: any[]) => any>()
 
@@ -72,6 +72,31 @@ describe("google translate adapter", () => {
     mockTranslateResponse("It&#39;s")
 
     await expect(googleTranslate("это", "ru", "en")).resolves.toBe("It&#39;s")
+  })
+
+  it("translates multiple source items in one native request", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      json: vi.fn<(...args: any[]) => any>().mockResolvedValue([["你好", "世界"]]),
+      text: vi.fn<(...args: any[]) => any>().mockResolvedValue(""),
+    })
+
+    await expect(googleTranslateBatch(["Hello", "World"], "en", "zh")).resolves.toEqual([
+      "你好",
+      "世界",
+    ])
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)[0][0]).toEqual(["Hello", "World"])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("rejects a batch response with a mismatched item count", async () => {
+    mockTranslateResponse("only one")
+
+    await expect(googleTranslateBatch(["one", "two"], "en", "zh")).rejects.toThrow(
+      "Unexpected response format",
+    )
   })
 
   it("throws on a non-ok response", async () => {

@@ -42,6 +42,7 @@ import {
 import { cn } from "@/utils/styles/utils"
 import { APIKeyField } from "./provider-config-form/api-key-field"
 import { AdvancedOptionsSection } from "./provider-config-form/components/advanced-options-section"
+import { ConnectionTestButton } from "./provider-config-form/components/connection-button"
 import { ConfigHeader as ProviderConfigHeader } from "./provider-config-form/config-header"
 import { formOpts, useAppForm } from "./provider-config-form/form"
 import { ProviderHeadersField } from "./provider-config-form/provider-headers-field"
@@ -313,10 +314,12 @@ function DescriptionField() {
 
 function ConnectionFields() {
   const form = useApiProviderForm()
+  const providerConfig = useSelector(form.store, (state) => state.values)
   return (
     <>
       <APIKeyField form={form} />
       <ProviderURLField form={form} />
+      <ConnectionTestButton providerConfig={providerConfig} />
     </>
   )
 }

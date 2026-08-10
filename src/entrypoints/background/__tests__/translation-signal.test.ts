@@ -129,6 +129,38 @@ describe("translationMessage", () => {
     expect(injectHostContentIntoTabIframesMock).toHaveBeenCalledWith(42)
   })
 
+  it("clears a stale provider error after all failed paragraphs recover", async () => {
+    await setupSubject()
+    storageGetItemMock.mockResolvedValue({
+      enabled: true,
+      status: "partial",
+      progress: { total: 3, completed: 3, failed: 3, active: 0 },
+      error: { kind: "authentication", statusCode: 401 },
+    })
+
+    await getHandler("reportPageTranslationProgress")({
+      data: {
+        status: "completed",
+        progress: { total: 3, completed: 3, failed: 0, active: 0 },
+        updatedAt: 123,
+      },
+      sender: { tab: { id: 42 }, frameId: 0 },
+    })
+
+    const recoveredState = {
+      enabled: true,
+      status: "completed",
+      progress: { total: 3, completed: 3, failed: 0, active: 0 },
+      updatedAt: 123,
+    }
+    expect(storageSetItemMock).toHaveBeenCalledWith(getTranslationStateKey(42), recoveredState)
+    expect(sendMessageMock).toHaveBeenCalledWith(
+      "notifyTranslationStateChanged",
+      recoveredState,
+      42,
+    )
+  })
+
   it("does not overwrite tab state or reinject every iframe when an iframe manager echoes enabled state", async () => {
     await setupSubject()
     storageGetItemMock.mockResolvedValue({ enabled: true, origin: "https://example.com" })
@@ -141,7 +173,7 @@ describe("translationMessage", () => {
     expect(storageSetItemMock).not.toHaveBeenCalled()
     expect(sendMessageMock).toHaveBeenCalledWith(
       "notifyTranslationStateChanged",
-      { enabled: true },
+      { enabled: true, origin: "https://example.com" },
       42,
     )
     expect(injectHostContentIntoTabIframesMock).not.toHaveBeenCalled()

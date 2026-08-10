@@ -21,7 +21,7 @@ export function SettingsNav() {
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link to="/api-providers" />}
-              isActive={pathname === "/api-providers" || pathname === "/"}
+              isActive={pathname === "/api-providers"}
               tooltip={i18n.t("options.apiProviders.title")}
             >
               <Icon icon="tabler:api" />

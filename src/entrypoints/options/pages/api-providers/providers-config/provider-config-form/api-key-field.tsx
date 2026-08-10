@@ -3,7 +3,6 @@ import { useSelector } from "@tanstack/react-store"
 import { useState } from "react"
 import { Checkbox } from "@/components/ui/base-ui/checkbox"
 import { i18n } from "@/utils/i18n"
-import { ConnectionTestButton } from "./components/connection-button"
 import { withForm } from "./form"
 
 export const APIKeyField = withForm({
@@ -24,8 +23,7 @@ export const APIKeyField = withForm({
           <div className="flex flex-col gap-2">
             <field.InputFieldAutoSave
               formForSubmit={form}
-              label="API Key"
-              labelExtra={<ConnectionTestButton providerConfig={providerConfig} />}
+              label={i18n.t("options.apiProviders.form.fields.apiKey")}
               type={showAPIKey ? "text" : "password"}
             />
             <div className="mt-0.5 flex items-center space-x-2">

@@ -16,7 +16,7 @@ type SearchItemDefinition = Omit<SearchItem, "titleKey" | "descriptionKey" | "pa
   pageKey: I18nKey
 }
 
-export const SEARCH_ITEMS: SearchItem[] = [
+const ALL_SEARCH_ITEMS: SearchItem[] = [
   // Preference page
   {
     // Titled with the section, so "appearance" still finds a row that reads "Theme".
@@ -39,13 +39,6 @@ export const SEARCH_ITEMS: SearchItem[] = [
     route: "/preference/extension-activation",
     titleKey: "options.preference.extensionActivation.mode.title",
     descriptionKey: "options.preference.extensionActivation.mode.description",
-    pageKey: "options.preference.title",
-  },
-  {
-    sectionId: "google-drive-sync",
-    route: "/preference",
-    titleKey: "options.preference.config.googleDrive.title",
-    descriptionKey: "options.preference.config.googleDrive.description",
     pageKey: "options.preference.title",
   },
   {
@@ -75,13 +68,6 @@ export const SEARCH_ITEMS: SearchItem[] = [
     route: "/preference",
     titleKey: "options.preference.userExperience.beta.title",
     descriptionKey: "options.preference.userExperience.beta.description",
-    pageKey: "options.preference.title",
-  },
-  {
-    sectionId: "analytics",
-    route: "/preference",
-    titleKey: "options.preference.userExperience.analytics.title",
-    descriptionKey: "options.preference.userExperience.analytics.description",
     pageKey: "options.preference.title",
   },
 
@@ -328,19 +314,11 @@ export const SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.selectionToolbar.title",
   },
   {
-    // Titled with the section, so "translate" and "speak" both find the rows that switch
-    // them on without either row's one-word title standing alone in the results.
+    // The focused Wang Zhong Wang toolbar exposes translation only.
     sectionId: "selection-toolbar-actions",
     route: "/selection-toolbar",
     titleKey: "options.selectionToolbar.actions.title",
     descriptionKey: "options.selectionToolbar.actions.translate.description",
-    pageKey: "options.selectionToolbar.title",
-  },
-  {
-    sectionId: "selection-toolbar-save-suggestion",
-    route: "/selection-toolbar",
-    titleKey: "options.selectionToolbar.actions.saveSuggestion.title",
-    descriptionKey: "options.selectionToolbar.actions.saveSuggestion.description",
     pageKey: "options.selectionToolbar.title",
   },
   {
@@ -502,3 +480,14 @@ export const SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.tts.title",
   },
 ] satisfies SearchItemDefinition[]
+
+const FIRST_RELEASE_ROUTE_PREFIXES = [
+  "/api-providers",
+  "/preference",
+  "/shortcuts",
+  "/page-translation",
+] as const
+
+export const SEARCH_ITEMS = ALL_SEARCH_ITEMS.filter((item) =>
+  FIRST_RELEASE_ROUTE_PREFIXES.some((prefix) => item.route.startsWith(prefix)),
+)

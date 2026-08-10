@@ -1,13 +1,15 @@
+import type { Config } from "@/types/config/config"
 import type { ProviderConfig } from "@/types/config/provider"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { NO_TRANSLATION_SENTINEL } from "@/utils/constants/prompt"
 
-type BackgroundAnalyticsModule = typeof import("../analytics")
+type BackgroundAnalyticsModule = typeof import("../analytics-disabled")
 
 const onMessageMock = vi.fn<(...args: any[]) => any>()
 const ensureInitializedConfigMock = vi.fn<(...args: any[]) => any>()
 const executeTranslateMock = vi.fn<(...args: any[]) => any>()
+const executeGoogleTranslateBatchMock = vi.fn<(...args: any[]) => any>()
 const generateArticleSummaryMock = vi.fn<(...args: any[]) => any>()
 const putBatchRequestRecordMock = vi.fn<(...args: any[]) => any>()
 const articleSummaryCacheGetMock = vi.fn<(...args: any[]) => any>()
@@ -32,6 +34,7 @@ vi.mock("../config", () => ({
 }))
 
 vi.mock("@/utils/host/translate/execute-translate", () => ({
+  executeGoogleTranslateBatch: executeGoogleTranslateBatchMock,
   executeTranslate: executeTranslateMock,
 }))
 
@@ -57,7 +60,7 @@ vi.mock("@/utils/db/dexie/db", () => ({
   },
 }))
 
-vi.mock("../analytics", () => ({
+vi.mock("../analytics-disabled", () => ({
   clearPromptExperimentAction: clearPromptExperimentActionMock,
   clearPromptExperimentActionsByPrefix: clearPromptExperimentActionsByPrefixMock,
   exposePromptExperiment: exposePromptExperimentMock,
@@ -129,6 +132,19 @@ describe("translation queue helpers", () => {
     })
 
     executeTranslateMock.mockResolvedValue("translated subtitle")
+    executeGoogleTranslateBatchMock.mockImplementation(
+      async (
+        texts: string[],
+        langConfig: Config["language"],
+        providerConfig: ProviderConfig,
+        options: Record<string, unknown>,
+      ) =>
+        await Promise.all(
+          texts.map((text) =>
+            executeTranslateMock(text, langConfig, providerConfig, vi.fn(), options),
+          ),
+        ),
+    )
     generateArticleSummaryMock.mockResolvedValue("Generated summary")
     putBatchRequestRecordMock.mockResolvedValue(undefined)
     articleSummaryCacheGetMock.mockResolvedValue(undefined)
@@ -140,8 +156,10 @@ describe("translation queue helpers", () => {
     exposePromptExperimentMock.mockResolvedValue(true)
   })
 
-  it("routes only llm providers through the batch queue", async () => {
-    const { shouldUseBatchQueue } = await import("../translation-queues")
+  it("routes LLM and Google providers through the batch queue", async () => {
+    const { shouldUseBatchQueue, shouldUseWebPageBatchQueue } = await import(
+      "../translation-queues"
+    )
 
     const deeplProvider: ProviderConfig = {
       id: "deepl",
@@ -162,7 +180,92 @@ describe("translation queue helpers", () => {
     expect(shouldUseBatchQueue(deeplProvider)).toBe(false)
     expect(shouldUseBatchQueue(deeplxProvider)).toBe(false)
     expect(shouldUseBatchQueue(llmProvider)).toBe(true)
+    expect(shouldUseBatchQueue(googleProvider)).toBe(false)
+    expect(shouldUseWebPageBatchQueue(googleProvider)).toBe(true)
   }, 15_000)
+
+  it("coalesces Google page paragraphs into one native multi-item request", async () => {
+    executeGoogleTranslateBatchMock.mockResolvedValueOnce(["批量一", "批量二"])
+    ensureInitializedConfigMock.mockResolvedValue({
+      ...DEFAULT_CONFIG,
+      translate: {
+        ...DEFAULT_CONFIG.translate,
+        providerId: googleProvider.id,
+        batchQueueConfig: {
+          maxCharactersPerBatch: 1000,
+          maxItemsPerBatch: 4,
+        },
+      },
+    })
+
+    const { setUpWebPageTranslationQueue } = await import("../translation-queues")
+    setUpWebPageTranslationQueue()
+    const handler = getRegisteredMessageHandler("enqueueTranslateRequest")
+
+    await expect(
+      Promise.all([
+        handler({
+          data: {
+            text: "first paragraph",
+            langConfig: DEFAULT_CONFIG.language,
+            providerConfig: googleProvider,
+            scheduleAt: Date.now(),
+            hash: "google-batch-one",
+            textFormat: "plain",
+          },
+        }),
+        handler({
+          data: {
+            text: "second paragraph",
+            langConfig: DEFAULT_CONFIG.language,
+            providerConfig: googleProvider,
+            scheduleAt: Date.now(),
+            hash: "google-batch-two",
+            textFormat: "plain",
+          },
+        }),
+      ]),
+    ).resolves.toEqual(["批量一", "批量二"])
+
+    expect(executeGoogleTranslateBatchMock).toHaveBeenCalledTimes(1)
+    expect(executeGoogleTranslateBatchMock).toHaveBeenCalledWith(
+      ["first paragraph", "second paragraph"],
+      DEFAULT_CONFIG.language,
+      googleProvider,
+      expect.objectContaining({ textFormat: "plain" }),
+    )
+    expect(executeTranslateMock).not.toHaveBeenCalled()
+  })
+
+  it("keeps newline-preserving Google content on the single-item path", async () => {
+    executeTranslateMock.mockResolvedValueOnce("- 第一行\n- 第二行")
+    const { setUpWebPageTranslationQueue } = await import("../translation-queues")
+    setUpWebPageTranslationQueue()
+    const handler = getRegisteredMessageHandler("enqueueTranslateRequest")
+
+    await expect(
+      handler({
+        data: {
+          text: "- first\n- second",
+          langConfig: DEFAULT_CONFIG.language,
+          providerConfig: googleProvider,
+          scheduleAt: Date.now(),
+          hash: "google-preserved-lines",
+          textFormat: "plain",
+          preserveLineBreaks: true,
+        },
+      }),
+    ).resolves.toBe("- 第一行\n- 第二行")
+
+    expect(executeGoogleTranslateBatchMock).not.toHaveBeenCalled()
+    expect(executeTranslateMock).toHaveBeenCalledWith(
+      "- first\n- second",
+      DEFAULT_CONFIG.language,
+      googleProvider,
+      expect.any(Function),
+      expect.objectContaining({ preserveLineBreaks: true }),
+    )
+  })
 
   it("keeps request-local marker zero isolated across LLM batch items", async () => {
     ensureInitializedConfigMock.mockResolvedValue({

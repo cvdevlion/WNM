@@ -1,0 +1,121 @@
+:root {
+  --wang-paper: #f4eddf;
+  --wang-paper-raised: #fffaf0;
+  --wang-ink: #172f2e;
+  --wang-ink-soft: #526765;
+  --wang-forest: #173f3c;
+  --wang-forest-bright: #245a55;
+  --wang-jade: #176e69;
+  --wang-amber: #e0b35e;
+  --wang-amber-bright: #f1c66f;
+  --wang-coral: #c95f45;
+  --wang-mint: #b9d8c8;
+  --wang-line: #d9cdb9;
+  --wang-shadow-color: rgb(23 63 60 / 14%);
+  --wang-nav: #173f3c;
+  --wang-nav-raised: #1b4945;
+  --wang-nav-ink: #fffaf0;
+  --wang-nav-muted: #bed1c8;
+  --wang-radius-card: 18px;
+  --wang-radius-control: 11px;
+}
+
+.dark {
+  --wang-paper: #17201f;
+  --wang-paper-raised: #202b29;
+  --wang-ink: #f5eddd;
+  --wang-ink-soft: #aebdb7;
+  --wang-forest: #b9d8c8;
+  --wang-forest-bright: #d6eadf;
+  --wang-jade: #72c8bd;
+  --wang-amber: #e4b65f;
+  --wang-amber-bright: #f1c975;
+  --wang-coral: #e47b61;
+  --wang-mint: #315a50;
+  --wang-line: #3b4945;
+  --wang-shadow-color: rgb(0 0 0 / 28%);
+  --wang-nav: #0f302d;
+  --wang-nav-raised: #173b37;
+  --wang-nav-ink: #f5eddd;
+  --wang-nav-muted: #aebdb7;
+}
+
+[data-wang-theme="moon"] {
+  --wang-paper: #eef2f1;
+  --wang-paper-raised: #fbfdfc;
+  --wang-ink: #1d3038;
+  --wang-ink-soft: #617078;
+  --wang-forest: #315a68;
+  --wang-forest-bright: #477889;
+  --wang-jade: #3f7881;
+  --wang-amber: #b7a36c;
+  --wang-amber-bright: #d0bd80;
+  --wang-coral: #b66752;
+  --wang-mint: #c9dcda;
+  --wang-line: #ced9d7;
+  --wang-shadow-color: rgb(37 72 82 / 12%);
+  --wang-nav: #315a68;
+  --wang-nav-raised: #3b6876;
+  --wang-nav-ink: #f7fbfa;
+  --wang-nav-muted: #c4d7d9;
+}
+
+.dark[data-wang-theme="moon"] {
+  --wang-paper: #152126;
+  --wang-paper-raised: #1d2b31;
+  --wang-ink: #edf4f2;
+  --wang-ink-soft: #a8b9bc;
+  --wang-forest: #b8d6dc;
+  --wang-forest-bright: #d4e7e9;
+  --wang-jade: #7fc0c5;
+  --wang-amber: #cbb77b;
+  --wang-amber-bright: #dfca8b;
+  --wang-coral: #d17d68;
+  --wang-mint: #29464b;
+  --wang-line: #384b50;
+  --wang-shadow-color: rgb(0 0 0 / 30%);
+  --wang-nav: #17313b;
+  --wang-nav-raised: #203e48;
+  --wang-nav-ink: #edf4f2;
+  --wang-nav-muted: #a8b9bc;
+}
+
+[data-wang-theme="mono"] {
+  --wang-paper: #f1f1ee;
+  --wang-paper-raised: #fcfcf9;
+  --wang-ink: #202321;
+  --wang-ink-soft: #646965;
+  --wang-forest: #313633;
+  --wang-forest-bright: #4c524e;
+  --wang-jade: #303633;
+  --wang-amber: #c9c4b5;
+  --wang-amber-bright: #ded9ca;
+  --wang-coral: #8b5c50;
+  --wang-mint: #d6d9d5;
+  --wang-line: #d4d5cf;
+  --wang-shadow-color: rgb(27 31 28 / 10%);
+  --wang-nav: #303330;
+  --wang-nav-raised: #3b3f3b;
+  --wang-nav-ink: #f8f7f1;
+  --wang-nav-muted: #caccc7;
+}
+
+.dark[data-wang-theme="mono"] {
+  --wang-paper: #171918;
+  --wang-paper-raised: #202321;
+  --wang-ink: #f0f0ea;
+  --wang-ink-soft: #afb3ae;
+  --wang-forest: #d5d8d3;
+  --wang-forest-bright: #eceee9;
+  --wang-jade: #c4c9c4;
+  --wang-amber: #bab6aa;
+  --wang-amber-bright: #d2cec1;
+  --wang-coral: #c17a68;
+  --wang-mint: #343936;
+  --wang-line: #3c403d;
+  --wang-shadow-color: rgb(0 0 0 / 32%);
+  --wang-nav: #232624;
+  --wang-nav-raised: #2d312e;
+  --wang-nav-ink: #f0f0ea;
+  --wang-nav-muted: #afb3ae;
+}

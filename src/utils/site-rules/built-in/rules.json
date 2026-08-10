@@ -4434,6 +4434,12 @@
     "forceBlockStyleSelectors": ["task-lists"]
   },
   {
+    "id": "wangzhongwang-github-docs-controls",
+    "description": "Keep the GitHub Docs Markdown toolbar compact during bilingual page translation",
+    "matches": "docs.github.com",
+    "excludeSelectors": ["button[class*=\"ViewMarkdownButton_button__\"]"]
+  },
+  {
     "id": "ieeexplore",
     "matches": "ieeexplore.ieee.org",
     "preserveTextSelectors": ["a[ref-type]", ".inline-formula", ".display-formula"]

@@ -13,7 +13,10 @@ import {
   MIN_TRANSLATE_RATE,
   MIN_WORDS_PER_NODE,
 } from "@/utils/constants/translate"
-import { TRANSLATION_NODE_STYLE } from "@/utils/constants/translation-node-style"
+import {
+  TRANSLATION_FONT_FAMILIES,
+  TRANSLATION_NODE_STYLE,
+} from "@/utils/constants/translation-node-style"
 import {
   isPageTranslationShortcutEmpty,
   isValidConfiguredPageTranslationShortcut,
@@ -46,12 +49,16 @@ export const translationNodeStylePresetSchema = z.enum(TRANSLATION_NODE_STYLE)
 export type TranslationNodeStylePreset = z.infer<typeof translationNodeStylePresetSchema>
 
 export const MAX_CUSTOM_CSS_LENGTH = 8192
+export const translationFontFamilySchema = z.enum(TRANSLATION_FONT_FAMILIES).catch("inherit")
+export type TranslationFontFamily = z.infer<typeof translationFontFamilySchema>
 
 // Translation node style configuration
 export const translationNodeStyleConfigSchema = z.object({
   preset: translationNodeStylePresetSchema,
   isCustom: z.boolean(),
   customCSS: z.string().max(MAX_CUSTOM_CSS_LENGTH, "Custom CSS cannot exceed 8KB").nullable(),
+  color: z.string().default("#176e69"),
+  fontFamily: translationFontFamilySchema.default("inherit"),
 })
 
 export type TranslationNodeStyleConfig = z.infer<typeof translationNodeStyleConfigSchema>
@@ -127,6 +134,11 @@ export const translateConfigSchema = z.object({
   requestQueueConfig: requestQueueConfigSchema,
   batchQueueConfig: batchQueueConfigSchema,
   translationNodeStyle: translationNodeStyleConfigSchema,
+  readingControl: z
+    .object({
+      enabled: z.boolean(),
+    })
+    .default({ enabled: true }),
 })
 
 export type RequestQueueConfig = z.infer<typeof requestQueueConfigSchema>

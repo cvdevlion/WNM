@@ -1,5 +1,5 @@
-import type { APICallError } from "ai"
 import type { TranslationTextFormat } from "@/types/config/translate"
+import type { TranslationErrorInfo } from "@/types/translation-state"
 import * as React from "react"
 import textSmallCSS from "@/assets/styles/text-small.css?inline"
 import themeCSS from "@/assets/styles/theme.css?inline"
@@ -9,6 +9,9 @@ import { isTranslationCancelledError } from "@/utils/request/cancellation"
 import { SPINNER_CLASS, TRANSLATION_ERROR_CONTAINER_CLASS } from "../../../constants/dom-labels"
 import { getContainingShadowRoot, getOwnerDocument } from "../../dom/node"
 import { translateTextForPage } from "../translate-variants"
+import { registerFailedTranslationUnit } from "../failed-translation-registry"
+import { classifyTranslationError } from "../translation-error"
+import { beginTranslationUnit, finishTranslationUnit } from "../translation-progress"
 import { ensurePresetStyles } from "./style-injector"
 
 /**
@@ -127,22 +130,41 @@ export async function getTranslatedTextAndRemoveSpinner(
   translateRequest: () => Promise<string> = () => translateTextForPage(textContent, textFormat),
 ): Promise<string | undefined> {
   let translatedText: string | undefined
+  const progressToken = beginTranslationUnit()
+  let outcome: "success" | "failed" | "cancelled" = "success"
+  let failureError: TranslationErrorInfo | undefined
 
   try {
-    if (!isCurrent()) return undefined
+    if (!isCurrent()) {
+      outcome = "cancelled"
+      return undefined
+    }
     translatedText = await translateRequest()
-    if (!isCurrent()) return undefined
+    if (!isCurrent()) {
+      outcome = "cancelled"
+      return undefined
+    }
   } catch (error) {
     // User-cancelled sessions must fail silently: the wrapper is already
     // detached by stop(), and translationOnly mode passes isCurrent=()=>true,
     // so rendering an error here would mount a React root on a detached
     // wrapper (the #1831 leak class).
-    if (isTranslationCancelledError(error)) return undefined
-    if (!isCurrent()) return undefined
+    if (isTranslationCancelledError(error)) {
+      outcome = "cancelled"
+      return undefined
+    }
+    if (!isCurrent()) {
+      outcome = "cancelled"
+      return undefined
+    }
+    outcome = "failed"
+    failureError = classifyTranslationError(error)
+    const failure = registerFailedTranslationUnit(nodes, failureError)
 
     const errorComponent = React.createElement(TranslationError, {
       nodes,
-      error: error as APICallError,
+      error: failureError,
+      failureId: failure.id,
     })
 
     const container = createReactShadowHost(errorComponent, {
@@ -157,6 +179,7 @@ export async function getTranslatedTextAndRemoveSpinner(
 
     translatedWrapperNode.appendChild(container)
   } finally {
+    finishTranslationUnit(progressToken, outcome, failureError)
     cancelSpinnerAnimation(spinner)
     spinner.remove()
   }

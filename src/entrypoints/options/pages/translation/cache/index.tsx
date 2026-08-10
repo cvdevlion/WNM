@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/base-ui/alert-dialog"
 import { Button } from "@/components/ui/base-ui/button"
+import { toastManager } from "@/components/ui/base-ui/toast"
 import { i18n } from "@/utils/i18n"
 import { sendMessage } from "@/utils/message"
 import { ConfigItem } from "../../../components/config-item"
@@ -26,8 +27,16 @@ export function CacheSection() {
     try {
       setIsClearing(true)
       await sendMessage("clearAllTranslationRelatedCache")
+      toastManager.add({
+        type: "success",
+        title: i18n.t("options.translation.cache.clearCache.success"),
+      })
     } catch (error) {
       console.error("Failed to clear cache:", error)
+      toastManager.add({
+        type: "error",
+        title: i18n.t("options.translation.cache.clearCache.failed"),
+      })
     } finally {
       setIsClearing(false)
       setOpen(false)

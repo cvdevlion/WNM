@@ -1,13 +1,15 @@
-import type { Theme, ThemeMode } from "@/types/config/theme"
+import type { Theme, ThemeMode, ThemePreset } from "@/types/config/theme"
 import { useAtom } from "jotai"
 import { createContext, use, useLayoutEffect, useMemo, useSyncExternalStore } from "react"
-import { themeModeAtom } from "@/utils/atoms/theme"
-import { applyTheme } from "@/utils/theme"
+import { themeModeAtom, themePresetAtom } from "@/utils/atoms/theme"
+import { applyTheme, applyThemePreset } from "@/utils/theme"
 
 interface ThemeContextI {
   theme: Theme
   themeMode: ThemeMode
+  themePreset: ThemePreset
   setThemeMode: (mode: ThemeMode) => void
+  setThemePreset: (preset: ThemePreset) => void
 }
 
 export const ThemeContext = createContext<ThemeContextI | undefined>(undefined)
@@ -22,6 +24,7 @@ export function ThemeProvider({
   forcedTheme?: Theme
 }) {
   const [themeMode, setThemeMode] = useAtom(themeModeAtom)
+  const [themePreset, setThemePreset] = useAtom(themePresetAtom)
 
   const prefersDark = useSyncExternalStore(
     (cb) => {
@@ -43,11 +46,12 @@ export function ThemeProvider({
   useLayoutEffect(() => {
     const target = container ?? document.documentElement
     applyTheme(target, theme)
-  }, [theme, container])
+    applyThemePreset(target, themePreset)
+  }, [theme, themePreset, container])
 
   const contextValue = useMemo(
-    () => ({ theme, themeMode, setThemeMode }),
-    [theme, themeMode, setThemeMode],
+    () => ({ theme, themeMode, themePreset, setThemeMode, setThemePreset }),
+    [theme, themeMode, themePreset, setThemeMode, setThemePreset],
   )
 
   return <ThemeContext value={contextValue}>{children}</ThemeContext>

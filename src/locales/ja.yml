@@ -1,6 +1,6 @@
-name: 読書カエル
-extName: 読書カエル - 翻訳して学ぶ
-extDescription: 読書カエルは、あらゆるウェブサイトから言語を深く学ぶために設計されたオープンソースのブラウザ拡張機能です。
+name: Wang Zhong Wang
+extName: Wang Zhong Wang - ウェブ翻訳
+extDescription: 原文、対訳、翻訳のみの表示に対応した、オープンソースの多言語ウェブ翻訳拡張機能です。
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: ログイン
@@ -11,23 +11,35 @@ dataTypes:
   string: テキスト
   number: 数値
 contextMenu:
-  translate: 翻訳
+  translate: $1に翻訳
   translateSelection: 「%s」を翻訳
   readAloudSelection: 「%s」を読み上げ
   showOriginal: 原文を表示
+  alwaysTranslateSite: このサイトを常に翻訳
+  stopAlwaysTranslateSite: このサイトの自動翻訳を停止
 sidePanel:
   firefoxUserActionHint: Firefox では、ブラウザーのサイドバーから Read Frog を開いてください。
   firefoxUserActionHelpText: Firefox サイドバーの開き方を見る
   firefoxUserActionHelpUrl: https://support.mozilla.org/ja/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: テーマ
+  tagline: ウェブをもっと読みやすく
+  languageDirection: 翻訳する言語
   autoLang: 自動検出
   sourceLang: ソース言語
   targetLang: 翻訳言語
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: ウェブ翻訳サービス
+    description: 自分で設定した翻訳・AIサービスを使用
+    open: プロバイダー設定を開く
+  readingMode:
+    title: 閲覧モード
+    description: 原文・対訳・訳文をすぐ切り替え
+    original: 原文
+    bilingual: 対訳
+    translationOnly: 訳文
+    ready: 待機中
+    translating: 有効
   translate: 翻訳
   showOriginal: 原文を表示
   enabledFloatingButton: フローティングボタンを有効化
@@ -36,6 +48,7 @@ popup:
   addToWhitelist: このサイトで拡張機能を有効にする
   addToBlacklist: このサイトで拡張機能を無効にする
   options: オプション
+  pageRules: ページルール
   hover: ホバー
   translateParagraph: 段落を翻訳
   translationModeToggle:
@@ -84,6 +97,15 @@ errorRecovery:
     confirm: リセット
     cancel: キャンセル
 options:
+  home:
+    navTitle: 概要
+    title: 汪中王へようこそ
+    description: ウェブ翻訳でよく使う設定をここから開けます。
+    heroTitle: 相知るに遠近なく、万里なお隣たるがごとし。
+    providersDescription: 翻訳または AI サービスを追加します。API キーはこのブラウザー内に保存されます。
+    translationDescription: 表示モード、翻訳範囲、スタイル、プロンプト、リクエスト制限を設定します。
+    preferenceDescription: 外観、言語、サイトでの動作範囲、ローカルバックアップを調整します。
+    sidebarTagline: ウェブ翻訳
   batchSavings:
     savedCost: API コストを約 $1% 削減
   commandPalette:
@@ -125,8 +147,8 @@ options:
       qrCodeAlt: WeChat QR コード
   apiProviders:
     title: APIプロバイダー
-    pageDescription: Read Frog が呼び出す AI サービスを接続し、各機能で使うものを選びます。
-    description: Read Frog が呼び出せるプロバイダーを追加します。20 以上を内蔵し、Chat Completions 互換 API と Open Responses API をカスタム追加できます。
+    pageDescription: ウェブ翻訳に使うサービスを設定します。API キーはこのブラウザー内に保存されます。
+    description: 一般的な AI プロバイダーや OpenAI 互換、Open Responses のカスタム API を追加できます。
     configTitle: プロバイダー設定
     addProvider: プロバイダーを追加
     builtInProvider: 組み込みプロバイダー
@@ -260,7 +282,7 @@ options:
       features:
         translate: ページ翻訳
         selectionToolbar_translate: 選択ツールバー翻訳
-        inputTranslation: 入力翻訳
+        inputTranslation: 入力欄翻訳
         videoSubtitles: 動画字幕
       descriptions:
         translate: ページ全体を対訳または置き換えで翻訳します。
@@ -282,21 +304,21 @@ options:
         llmEnabled: LLM検出が有効
     aiContentAware:
       title: AI スマートコンテキスト翻訳
-      description: ページや動画の文脈を AI に渡して、翻訳の精度を上げます
+      description: ページの文脈を AI に渡して、翻訳の精度を上げます
       enable: 有効にする
-      enableDescription: AI は翻訳の前にページや動画の要約を読み、文脈に合った訳語を選びます。LLM プロバイダーで動作するすべての翻訳機能に適用されます。最初のリクエストに遅延が生じ、API 費用も増えます。
+      enableDescription: AI は翻訳前にページの要約を読み、文脈に合う訳語を選びます。ウェブ翻訳用 LLM が必要で、最初のリクエストが遅くなり API 費用も増えます。
       llmProviderConfigured: $1の LLM プロバイダー選択済み
       llmProviderNotConfigured: $1の LLM プロバイダー未選択
   patterns:
     duplicate: このパターンは既にリストにあります
   preference:
     title: 環境設定
-    pageDescription: Read Frog の外観、動作する範囲、設定の同期とバックアップ方法を指定します。
+    pageDescription: 汪中王の外観、動作する範囲、ローカル設定のバックアップ方法を指定します。
     appearanceAndLanguage:
       title: 外観と言語
       theme:
         title: テーマ
-        description: Read Frog のテーマを選択します。
+        description: 汪中王のテーマを選択します。
         system: システム
         light: ライト
         dark: ダーク
@@ -449,15 +471,31 @@ options:
   overlayTools:
     title: オーバーレイツール
   inputTranslation:
-    title: 入力翻訳
-    pageDescription: 入力欄に書いた内容を、送信する前に翻訳します。
+    title: 入力欄翻訳
+    pageDescription: ウェブの入力欄に書き終えたら、スペースを素早く3回押して全文を翻訳します。
+    guide:
+      title: 使い方
+      steps:
+        write:
+          title: 文章を書き終える
+          description: チャット、コメント、メールなどの通常の入力欄に全文を入力します。
+        trigger:
+          title: スペースを3回押す
+          description: 素早く3回押すと、入力欄全体が翻訳されます。
+        review:
+          title: 確認して送信
+          description: 訳文への置換を待ち、内容を確認してから自分で送信します。
+      note: 初回は下の言語方向を確認してください。自動送信はされません。通常の入力欄では Ctrl+Z で原文に戻せます。パスワード、認証・決済欄、コードエディターは対象外です。
+    feedback:
+      noResult: 翻訳結果がありません。入力言語と翻訳先言語が同じでないか確認してください。
+      failed: 入力欄の翻訳に失敗しました。翻訳サービスの設定を確認して再試行してください。
     trigger:
-      title: トリガー
+      title: 有効化とトリガー
       enable:
-        title: 有効化
-        description: 任意の入力欄でスペースキーを素早く3回押すと、入力した内容を翻訳します。
+        title: 入力欄翻訳を有効化
+        description: 有効化後、通常の入力欄でスペースを素早く3回押すと全文を翻訳します。
       threshold:
-        title: トリガーしきい値
+        title: 3回押しの間隔
         description: 連続する押下の間隔として許される長さ（ミリ秒）です。反応しないときは大きく、入力中に誤って動くときは小さくします。
         error: $1 から $2 の間の値を入力してください
     languages:
@@ -505,6 +543,7 @@ options:
       settings: 設定
       feedback: フィードバックを送信
   selectionToolbar:
+    focusedDescription: 選択翻訳を有効にするか、使用する翻訳サービス、非表示にするサイトを設定します。
     title: 選択ツールバー
     pageDescription: テキストを選択したときに表示するアクションと、ツールバーを表示するサイトを設定します。
     demoImageAlt: 選択ツールバーデモ
@@ -663,11 +702,11 @@ options:
         duplicateFieldKey: フィールド名は一意である必要があります
   contextMenu:
     title: コンテキストメニュー
-    pageDescription: ブラウザーの右クリックメニューに表示される Read Frog の項目を設定します。
+    pageDescription: ブラウザーの右クリックメニューに表示される汪中王の項目を設定します。
     demoImageAlt: コンテキストメニューデモ
     enable:
       title: 右クリック翻訳を有効化
-      description: ブラウザの右クリックメニューに翻訳オプションを追加し、ページや選択テキストを素早く翻訳
+      description: 右クリックメニューに汪中王を追加し、現在のページを翻訳または原文に戻します
   translation:
     title: ページ翻訳
     pageDescription: ページ翻訳の方法を設定します。モード、範囲、プロンプト、リクエスト制限など。
@@ -699,6 +738,12 @@ options:
       description: 翻訳結果と原文を区別するために好みのスタイルを設定
       useCustomStyle: カスタム CSS スタイルを使用
       useCustomStyleDescription: 任意の CSS に対応、フォント、アニメーション、言語別スタイルなど
+      textColor: 翻訳文の色
+      textColorDescription: ウェブページ上の翻訳文の色を選択します。変更は現在の翻訳文にすぐ反映されます。
+      colorPicker: 色を選択
+      resetColor: 既定に戻す
+      readingControl: 翻訳状態フローティング表示
+      readingControlDescription: 右下に進捗と表示モードを表示します。非表示にしても翻訳は停止しません。
       presetStyle: プリセットスタイル
       cssEditor: CSSエディター
       cssEditorDescription: 独自の CSS を書いて、翻訳テキストの見え方をプレビューします。
@@ -1023,6 +1068,8 @@ speak:
 action:
   copy: コピー
   copied: コピー済み
+  copyBilingual: 原文と訳文をコピー
+  copyFailed: コピーに失敗しました
   regenerate: 再生成
   viewContextDetails: コンテキスト
   customizeCustomAction: $1 アクションをカスタマイズ

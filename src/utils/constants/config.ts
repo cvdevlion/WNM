@@ -36,7 +36,11 @@ import {
   DEFAULT_SELECTION_TRANSLATION_SHORTCUT_KEY,
   DEFAULT_TRANSLATION_MODE_SHORTCUT_KEY,
 } from "./translate"
-import { TRANSLATION_NODE_STYLE_ON_INSTALLED } from "./translation-node-style"
+import {
+  DEFAULT_TRANSLATION_FONT_FAMILY,
+  DEFAULT_TRANSLATION_TEXT_COLOR,
+  TRANSLATION_NODE_STYLE_ON_INSTALLED,
+} from "./translation-node-style"
 import { DEFAULT_TTS_CONFIG } from "./tts"
 
 export const CONFIG_STORAGE_KEY = "config"
@@ -44,8 +48,9 @@ export const LAST_SYNCED_CONFIG_STORAGE_KEY = "lastSyncedConfig"
 export const GOOGLE_DRIVE_TOKEN_STORAGE_KEY = "__googleDriveToken"
 
 export const THEME_STORAGE_KEY = "theme"
+export const THEME_PRESET_STORAGE_KEY = "themePreset"
 export const DEFAULT_DETECTED_CODE = "eng" as const
-export const CONFIG_SCHEMA_VERSION = 91
+export const CONFIG_SCHEMA_VERSION = 94
 
 export const DEFAULT_FLOATING_BUTTON_POSITION = 0.66
 export const DEFAULT_FLOATING_BUTTON_SIDE: FloatingButtonSide = "right"
@@ -90,7 +95,7 @@ export const DEFAULT_CONFIG: Config = {
     },
     page: {
       range: "all",
-      autoTranslatePatterns: ["news.ycombinator.com"],
+      autoTranslatePatterns: [],
       neverAutoTranslatePatterns: [],
       autoTranslateLanguages: [],
       shortcut: DEFAULT_AUTO_TRANSLATE_SHORTCUT_KEY,
@@ -117,6 +122,11 @@ export const DEFAULT_CONFIG: Config = {
       preset: TRANSLATION_NODE_STYLE_ON_INSTALLED,
       isCustom: false,
       customCSS: null,
+      color: DEFAULT_TRANSLATION_TEXT_COLOR,
+      fontFamily: DEFAULT_TRANSLATION_FONT_FAMILY,
+    },
+    readingControl: {
+      enabled: true,
     },
   },
   languageDetection: {
@@ -142,7 +152,7 @@ export const DEFAULT_CONFIG: Config = {
         shortcut: DEFAULT_SELECTION_TRANSLATION_SHORTCUT_KEY,
       },
       speak: {
-        enabled: true,
+        enabled: false,
       },
     },
     builtInActions: {
@@ -167,12 +177,12 @@ export const DEFAULT_CONFIG: Config = {
     enabled: true,
   },
   inputTranslation: {
-    enabled: true,
+    enabled: false,
     providerId: MICROSOFT_TRANSLATE_PROVIDER_ID,
-    fromLang: "targetCode",
-    toLang: "sourceCode",
+    fromLang: "sourceCode",
+    toLang: "targetCode",
     enableCycle: false,
-    timeThreshold: 300,
+    timeThreshold: 500,
   },
   videoSubtitles: {
     enabled: true,

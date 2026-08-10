@@ -7,7 +7,7 @@ import { isLLMProviderConfig, isNonAPIProvider, isPureAPIProvider } from "@/type
 import { aiTranslate } from "./api/ai"
 import { deeplTranslate } from "./api/deepl"
 import { deeplxTranslate } from "./api/deeplx"
-import { googleTranslate } from "./api/google"
+import { googleTranslate, googleTranslateBatch } from "./api/google"
 import { microsoftTranslate } from "./api/microsoft"
 import { prepareTranslationText } from "./text-preparation"
 import { normalizeTranslationOutput } from "./translation-output-normalization"
@@ -87,4 +87,36 @@ export async function executeTranslate<TContext>(
   }
 
   return normalizeTranslationOutput(providerConfig, translatedText).trim()
+}
+
+/** Native multi-item transport for Google page paragraphs. */
+export async function executeGoogleTranslateBatch(
+  texts: readonly string[],
+  langConfig: Config["language"],
+  providerConfig: ProviderConfig,
+  options?: {
+    textFormat?: TranslationTextFormat
+    signal?: AbortSignal
+  },
+): Promise<string[]> {
+  if (providerConfig.provider !== "google-translate") {
+    throw new Error(`Google batch translation cannot use provider: ${providerConfig.provider}`)
+  }
+
+  const sourceLang =
+    langConfig.sourceCode === "auto" ? "auto" : (ISO6393_TO_6391[langConfig.sourceCode] ?? "auto")
+  const targetLang = ISO6393_TO_6391[langConfig.targetCode]
+  if (!targetLang) {
+    throw new Error(`Invalid target language code: ${langConfig.targetCode}`)
+  }
+
+  const preparedTexts = texts.map(prepareTranslationText)
+  const nonEmptyTexts = preparedTexts.filter((text) => text !== "")
+  const translated = await googleTranslateBatch(nonEmptyTexts, sourceLang, targetLang, options)
+  let translatedIndex = 0
+  return preparedTexts.map((text) => {
+    if (text === "") return ""
+    const value = translated[translatedIndex++] ?? ""
+    return normalizeTranslationOutput(providerConfig, value).trim()
+  })
 }

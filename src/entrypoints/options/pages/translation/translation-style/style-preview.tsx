@@ -7,7 +7,9 @@ import { i18n } from "@/utils/i18n"
 import { cn } from "@/utils/styles/utils"
 
 /** The sample the preview shows until the CSS editor's own text box replaces it. */
-export const PREVIEW_TEXT = "神谷先生不是在对抗世界，而是在对抗可能让世界为之侧目的事物。"
+export const PREVIEW_TEXT = "千里江山寒色远，芦花深处泊孤舟"
+const PREVIEW_ORIGINAL =
+  "Distant hills fade into the cold horizon; a lone boat rests among the reeds."
 
 /**
  * A line of translated text wearing the configured style. Not a `ConfigItem` — it sets nothing,
@@ -38,12 +40,19 @@ export function StylePreview({
       <span className="text-sm leading-5 font-medium">
         {i18n.t("options.translation.translationStyle.preview")}
       </span>
-      <div id="style-preview" className="flex w-full flex-col gap-2 rounded-md border p-4">
-        <span className={CONTENT_WRAPPER_CLASS} lang={language} dir={dir}>
-          <span className={`text-sm ${BLOCK_CONTENT_CLASS}`} ref={blockContentRef}>
-            {text}
+      <div id="style-preview" className="translation-style-preview">
+        <div className="translation-style-preview__line">
+          <small>{i18n.t("options.translation.translationStyle.previewOriginal")}</small>
+          <span>{PREVIEW_ORIGINAL}</span>
+        </div>
+        <div className="translation-style-preview__line">
+          <small>{i18n.t("options.translation.translationStyle.previewTranslation")}</small>
+          <span className={CONTENT_WRAPPER_CLASS} lang={language} dir={dir}>
+            <span className={`text-sm ${BLOCK_CONTENT_CLASS}`} ref={blockContentRef}>
+              {text}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
     </div>
   )

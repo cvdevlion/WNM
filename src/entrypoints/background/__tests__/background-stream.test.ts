@@ -214,74 +214,7 @@ describe("background-stream", () => {
     ).toBe(false)
   })
 
-  it("streams hosted structured object output from background", async () => {
-    hostedStreamStructuredObjectMock.mockResolvedValue(
-      (async function* () {
-        yield { type: "start" }
-        yield { type: "text-delta", id: "text-1", text: '{"score":97' }
-        yield { type: "start-step", request: {}, warnings: [] }
-        yield { type: "reasoning-start", id: "reasoning-1" }
-        yield { type: "reasoning-delta", id: "reasoning-1", text: "checking context" }
-        yield { type: "reasoning-end", id: "reasoning-1" }
-        yield { type: "text-delta", id: "text-1", text: ',"summary":"Strong argument structure"}' }
-        yield { type: "finish", finishReason: "stop" }
-      })(),
-    )
-
-    const chunkSnapshots: BackgroundStructuredObjectStreamSnapshot[] = []
-    const { runStructuredObjectStreamInBackground } = await import("../background-stream")
-    const result = await runStructuredObjectStreamInBackground(
-      {
-        providerId: "read-frog-free-ai",
-        instructions: "Return structured data",
-        prompt: "Analyze selection",
-        outputSchema: [
-          { name: "score", type: "number" },
-          { name: "summary", type: "string" },
-        ],
-      },
-      {
-        onChunk: (snapshot) => {
-          chunkSnapshots.push(snapshot)
-        },
-      },
-    )
-
-    expect(getModelByIdMock).not.toHaveBeenCalled()
-    expect(hostedStreamStructuredObjectMock).toHaveBeenCalledWith(
-      {
-        instructions: "Return structured data",
-        prompt: "Analyze selection",
-        outputSchema: [
-          { name: "score", type: "number" },
-          { name: "summary", type: "string" },
-        ],
-        temperature: undefined,
-      },
-      { signal: undefined },
-    )
-    expect(result).toEqual({
-      output: {
-        score: 97,
-        summary: "Strong argument structure",
-      },
-      thinking: {
-        status: "complete",
-        text: "checking context",
-      },
-    })
-    expect(chunkSnapshots.at(-1)).toEqual(result)
-  })
-
-  it("surfaces guest hosted rate limit errors with the sign-in message", async () => {
-    hostedStreamStructuredObjectMock.mockRejectedValue(
-      Object.assign(new Error("Too Many Requests"), {
-        code: "TOO_MANY_REQUESTS",
-        status: 429,
-        data: { quotaScope: "guest" },
-      }),
-    )
-
+  it("rejects the removed hosted structured-object provider", async () => {
     const { runStructuredObjectStreamInBackground } = await import("../background-stream")
 
     await expect(
@@ -291,7 +224,7 @@ describe("background-stream", () => {
         prompt: "Analyze selection",
         outputSchema: [{ name: "score", type: "number" }],
       }),
-    ).rejects.toThrow("hostedAi.errors.guestRateLimited")
+    ).rejects.toThrow("Configure your own AI provider")
   })
 
   it("treats structured object streams without finish as protocol errors", async () => {
@@ -443,68 +376,34 @@ describe("background-stream", () => {
     expect(mockPort.disconnect).toHaveBeenCalledTimes(1)
   })
 
-  it("streams hosted text output from background", async () => {
-    hostedStreamTextMock.mockResolvedValue(
-      (async function* () {
-        yield { type: "start" }
-        yield { type: "reasoning-start", id: "reasoning-1" }
-        yield { type: "reasoning-delta", id: "reasoning-1", text: "checking language" }
-        yield { type: "reasoning-end", id: "reasoning-1" }
-        yield { type: "text-delta", id: "text-1", text: "Hola" }
-        yield { type: "text-delta", id: "text-1", text: " mundo" }
-        yield { type: "finish", finishReason: "stop" }
-      })(),
-    )
-
-    const chunkSnapshots: BackgroundTextStreamSnapshot[] = []
+  it("rejects the removed hosted text provider", async () => {
     const { runStreamTextInBackground } = await import("../background-stream")
-    const result = await runStreamTextInBackground(
-      {
+
+    await expect(
+      runStreamTextInBackground({
         providerId: "read-frog-free-ai",
         instructions: "Translate text",
         prompt: "Hello world",
-      },
-      {
-        onChunk: (snapshot) => {
-          chunkSnapshots.push(snapshot)
-        },
-      },
-    )
-
-    expect(getModelByIdMock).not.toHaveBeenCalled()
-    expect(hostedStreamTextMock).toHaveBeenCalledWith(
-      {
-        instructions: "Translate text",
-        prompt: "Hello world",
-        temperature: undefined,
-      },
-      { signal: undefined },
-    )
-    expect(result).toEqual({
-      output: "Hola mundo",
-      thinking: {
-        status: "complete",
-        text: "checking language",
-      },
-    })
-    expect(chunkSnapshots.at(-1)).toEqual(result)
+      }),
+    ).rejects.toThrow("Configure your own AI provider")
   })
 
   it("ends the thinking phase at the first output delta when no reasoning is emitted", async () => {
-    hostedStreamTextMock.mockResolvedValue(
-      (async function* () {
+    getModelByIdMock.mockResolvedValue("mock-model")
+    streamTextMock.mockReturnValue({
+      stream: (async function* () {
         yield { type: "start" }
         yield { type: "text-delta", id: "text-1", text: "Hola" }
         yield { type: "text-delta", id: "text-1", text: " mundo" }
         yield { type: "finish", finishReason: "stop" }
       })(),
-    )
+    })
 
     const chunkSnapshots: BackgroundTextStreamSnapshot[] = []
     const { runStreamTextInBackground } = await import("../background-stream")
     await runStreamTextInBackground(
       {
-        providerId: "read-frog-free-ai",
+        providerId: "openai-default",
         instructions: "Translate text",
         prompt: "Hello world",
       },
@@ -522,20 +421,21 @@ describe("background-stream", () => {
   })
 
   it("reopens the thinking phase when reasoning arrives after output", async () => {
-    hostedStreamTextMock.mockResolvedValue(
-      (async function* () {
+    getModelByIdMock.mockResolvedValue("mock-model")
+    streamTextMock.mockReturnValue({
+      stream: (async function* () {
         yield { type: "start" }
         yield { type: "text-delta", id: "text-1", text: "Hola" }
         yield { type: "reasoning-delta", id: "reasoning-1", text: "second guess" }
         yield { type: "text-delta", id: "text-1", text: " mundo" }
         yield { type: "finish", finishReason: "stop" }
       })(),
-    )
+    })
 
     const chunkSnapshots: BackgroundTextStreamSnapshot[] = []
     const { runStreamTextInBackground } = await import("../background-stream")
     await runStreamTextInBackground(
-      { providerId: "read-frog-free-ai", instructions: "Translate text", prompt: "Hello world" },
+      { providerId: "openai-default", instructions: "Translate text", prompt: "Hello world" },
       {
         onChunk: (snapshot) => {
           chunkSnapshots.push(snapshot)

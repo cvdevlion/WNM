@@ -4,6 +4,7 @@ import { AIContentAwareConfig } from "./ai-content-aware"
 import { FeatureProvidersConfig } from "./feature-providers"
 import { LanguageDetectionConfig } from "./language-detection"
 import { ProvidersConfig } from "./providers-config"
+import { ProviderSetupGuide } from "./setup-guide"
 
 export function ApiProvidersPage() {
   return (
@@ -12,6 +13,7 @@ export function ApiProvidersPage() {
       description={i18n.t("options.apiProviders.pageDescription")}
       innerClassName="flex flex-col gap-10"
     >
+      <ProviderSetupGuide />
       <ProvidersConfig />
       <FeatureProvidersConfig />
       <LanguageDetectionConfig />

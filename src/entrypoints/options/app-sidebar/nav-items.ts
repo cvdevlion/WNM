@@ -3,15 +3,9 @@ export const ROUTE_DEFS = [
   { path: "/preference" },
   { path: "/shortcuts" },
   { path: "/api-providers" },
-  { path: "/custom-actions" },
   { path: "/page-translation" },
-  { path: "/video-subtitles" },
-  { path: "/floating-button" },
   { path: "/selection-toolbar" },
-  { path: "/context-menu" },
   { path: "/input-translation" },
-  { path: "/tts" },
-  { path: "/help-and-community" },
 
   // Detail pages drilled into from a `ConfigNavItem`. They own no sidebar entry — the
   // sidebar lists its links itself — but route exactly like any other page.
@@ -24,7 +18,4 @@ export const ROUTE_DEFS = [
   { path: "/page-translation/translation-control/never-auto-translate-websites" },
   { path: "/page-translation/translation-control/site-rules" },
   { path: "/page-translation/translation-queue" },
-  { path: "/video-subtitles/style" },
-  { path: "/video-subtitles/prompts" },
-  { path: "/video-subtitles/subtitles-queue" },
 ] as const

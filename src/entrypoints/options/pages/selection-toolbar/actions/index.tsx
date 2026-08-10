@@ -1,22 +1,28 @@
 import { useAtom } from "jotai"
+import ProviderSelector from "@/components/llm-providers/provider-selector"
+import { SetApiKeyWarning } from "@/components/llm-providers/set-api-key-warning"
+import { useFeatureProvider } from "@/components/llm-providers/use-feature-providers"
 import { Switch } from "@/components/ui/base-ui/switch"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { i18n } from "@/utils/i18n"
 import { ConfigItem } from "../../../components/config-item"
 import { ConfigSection } from "../../../components/config-section"
-import { SaveSuggestionItems } from "./save-suggestion-items"
+import { SELECT_CONTENT_PROPS } from "../../../components/select-content-props"
 
 /** What the toolbar can do with a selection: the two built-in buttons, and the save prompt. */
 export function ActionsSection() {
   const [selectionToolbar, setSelectionToolbar] = useAtom(configFieldsAtomMap.selectionToolbar)
   const { features } = selectionToolbar
+  const { providers, providerId, providerConfig, setProviderId } = useFeatureProvider(
+    "selectionToolbar.translate",
+  )
 
-  const setFeatureEnabled = (key: "translate" | "speak", enabled: boolean) => {
+  const setTranslationEnabled = (enabled: boolean) => {
     void setSelectionToolbar({
       ...selectionToolbar,
       features: {
         ...features,
-        [key]: { ...features[key], enabled },
+        translate: { ...features.translate, enabled },
       },
     })
   }
@@ -33,20 +39,29 @@ export function ActionsSection() {
       >
         <Switch
           checked={features.translate.enabled}
-          onCheckedChange={(checked) => setFeatureEnabled("translate", checked)}
+          onCheckedChange={setTranslationEnabled}
         />
       </ConfigItem>
       <ConfigItem
-        id="selection-toolbar-speak"
-        title={i18n.t("options.selectionToolbar.actions.speak.title")}
-        description={i18n.t("options.selectionToolbar.actions.speak.description")}
+        id="selection-toolbar-provider"
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {i18n.t("options.apiProviders.featureProviders.features.selectionToolbar_translate")}
+            <SetApiKeyWarning providerConfig={providerConfig} />
+          </span>
+        }
+        description={i18n.t(
+          "options.apiProviders.featureProviders.descriptions.selectionToolbar_translate",
+        )}
       >
-        <Switch
-          checked={features.speak.enabled}
-          onCheckedChange={(checked) => setFeatureEnabled("speak", checked)}
+        <ProviderSelector
+          providers={providers}
+          value={providerId}
+          onChange={setProviderId}
+          triggerSize="sm"
+          selectContentProps={SELECT_CONTENT_PROPS}
         />
       </ConfigItem>
-      <SaveSuggestionItems />
     </ConfigSection>
   )
 }

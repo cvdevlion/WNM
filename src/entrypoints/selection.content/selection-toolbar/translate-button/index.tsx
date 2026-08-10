@@ -34,6 +34,7 @@ export function TranslateButton() {
       content={tooltipContent}
       render={
         <SelectionPopover.Trigger
+          data-slot="selection-popover-trigger"
           aria-label={triggerLabel}
           onClick={(event) => {
             event.currentTarget.blur()

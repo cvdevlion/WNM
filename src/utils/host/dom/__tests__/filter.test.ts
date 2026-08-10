@@ -127,6 +127,14 @@ function configWithSiteRule(rule: NonNullable<Config["siteRules"]>["userRules"][
 }
 
 describe("isDontWalkIntoAndDontTranslateAsChildElement", () => {
+  it("should block contenteditable editing surfaces", () => {
+    const element = document.createElement("div")
+    element.contentEditable = "true"
+    Object.defineProperty(element, "isContentEditable", { value: true })
+
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(element, DEFAULT_CONFIG)).toBe(true)
+  })
+
   it("should return true for sr-only class", () => {
     const element = document.createElement("span")
     element.classList.add("sr-only")
@@ -175,6 +183,67 @@ describe("isDontWalkIntoAndDontTranslateAsChildElement", () => {
   it("should return false for regular elements", () => {
     const element = document.createElement("div")
     expect(isDontWalkIntoAndDontTranslateAsChildElement(element, DEFAULT_CONFIG)).toBe(false)
+  })
+
+  it("should protect interactive controls inside navigation landmarks", () => {
+    const nav = document.createElement("nav")
+    const link = document.createElement("a")
+    link.href = "/docs"
+    const label = document.createElement("span")
+    label.textContent = "Docs"
+    link.appendChild(label)
+    nav.appendChild(link)
+    document.body.appendChild(nav)
+
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(link, DEFAULT_CONFIG)).toBe(true)
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(label, DEFAULT_CONFIG)).toBe(true)
+    document.body.removeChild(nav)
+  })
+
+  it("should protect ARIA navigation buttons", () => {
+    const nav = document.createElement("div")
+    nav.setAttribute("role", "navigation")
+    const button = document.createElement("div")
+    button.setAttribute("role", "button")
+    button.textContent = "Menu"
+    nav.appendChild(button)
+    document.body.appendChild(nav)
+
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(button, DEFAULT_CONFIG)).toBe(true)
+    document.body.removeChild(nav)
+  })
+
+  it("should keep buttons outside navigation landmarks translatable", () => {
+    const toolbar = document.createElement("div")
+    const button = document.createElement("button")
+    const label = document.createElement("span")
+    label.textContent = "Copy as Markdown"
+    button.appendChild(label)
+    toolbar.appendChild(button)
+    document.body.appendChild(toolbar)
+
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(button, DEFAULT_CONFIG)).toBe(false)
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(label, DEFAULT_CONFIG)).toBe(false)
+    toolbar.remove()
+  })
+
+  it("should keep article links and non-interactive navigation prose translatable", () => {
+    const article = document.createElement("article")
+    const articleLink = document.createElement("a")
+    articleLink.href = "/story"
+    articleLink.textContent = "Read the story"
+    article.appendChild(articleLink)
+
+    const nav = document.createElement("nav")
+    const description = document.createElement("p")
+    description.textContent = "Browse the documentation"
+    nav.appendChild(description)
+    document.body.append(article, nav)
+
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(articleLink, DEFAULT_CONFIG)).toBe(false)
+    expect(isDontWalkIntoAndDontTranslateAsChildElement(description, DEFAULT_CONFIG)).toBe(false)
+    article.remove()
+    nav.remove()
   })
 
   it("should treat preserveTextSelectors as dont-walk-but-translate", () => {

@@ -1,6 +1,7 @@
 import "@/utils/zod-config"
 import type { Config } from "@/types/config/config"
-import type { ThemeMode } from "@/types/config/theme"
+import type { ThemeMode, ThemePreset } from "@/types/config/theme"
+import type { TranslationState } from "@/types/translation-state"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { Provider as JotaiProvider } from "jotai"
 import { useHydrateAtoms } from "jotai/utils"
@@ -11,7 +12,7 @@ import { RecoveryBoundary } from "@/components/recovery/recovery-boundary"
 import { ToastProvider } from "@/components/ui/base-ui/toast"
 import { TooltipProvider } from "@/components/ui/base-ui/tooltip"
 import { configAtom } from "@/utils/atoms/config"
-import { baseThemeModeAtom } from "@/utils/atoms/theme"
+import { baseThemeModeAtom, baseThemePresetAtom } from "@/utils/atoms/theme"
 import { getLocalConfig } from "@/utils/config/storage"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { initI18n } from "@/utils/i18n"
@@ -19,9 +20,11 @@ import { LocaleBoundary } from "@/utils/i18n/locale-boundary"
 import { sendMessage } from "@/utils/message"
 import { renderPersistentReactRoot } from "@/utils/react-root"
 import { queryClient } from "@/utils/tanstack-query"
-import { getLocalThemeMode } from "@/utils/theme"
+import { getLocalThemeMode, getLocalThemePreset } from "@/utils/theme"
 import App from "./app"
 import {
+  activeTabIdAtom,
+  activeTranslationStateAtom,
   getIsInPatterns,
   isCurrentSiteInPatternsAtom,
   isPageTranslatedAtom,
@@ -35,6 +38,8 @@ import {
 import "@fontsource-variable/inter/index.css"
 import "@/assets/styles/text-small.css"
 import "@/assets/styles/theme.css"
+import "@/assets/styles/wang-brand.css"
+import "./popup.css"
 
 function HydrateAtoms({
   initialValues,
@@ -48,6 +53,9 @@ function HydrateAtoms({
     [typeof isCurrentSiteInWhitelistAtom, boolean],
     [typeof isCurrentSiteInBlacklistAtom, boolean],
     [typeof baseThemeModeAtom, ThemeMode],
+    [typeof baseThemePresetAtom, ThemePreset],
+    [typeof activeTabIdAtom, number | null],
+    [typeof activeTranslationStateAtom, TranslationState],
   ]
   children: React.ReactNode
 }) {
@@ -57,33 +65,38 @@ function HydrateAtoms({
 
 async function initApp() {
   const root = document.getElementById("root")!
-  root.className = "text-base antialiased w-[320px] bg-background"
+  root.className = "text-base antialiased w-[392px] bg-background"
 
-  const [configValue, themeMode, activeTab] = await Promise.all([
+  const [configValue, themeMode, themePreset, currentWindowTabs] = await Promise.all([
     getLocalConfig(),
     getLocalThemeMode(),
-    browser.tabs.query({
-      active: true,
-      currentWindow: true,
-    }),
+    getLocalThemePreset(),
+    browser.tabs.query({ currentWindow: true }),
   ])
   const config = configValue ?? DEFAULT_CONFIG
 
+  const browserActiveTab = currentWindowTabs.find((tab) => tab.active)
+  const activeTab =
+    browserActiveTab && !isIgnoreUrl(browserActiveTab.url ?? "")
+      ? browserActiveTab
+      : currentWindowTabs
+          .filter((tab) => !isIgnoreUrl(tab.url ?? ""))
+          .toSorted((left, right) => (right.lastAccessed ?? 0) - (left.lastAccessed ?? 0))[0]
+
   await initI18n(config.uiLanguage)
 
-  const tabId = activeTab[0]!.id
+  const tabId = activeTab?.id
 
-  let isPageTranslated: boolean = false
+  let translationState: TranslationState = { enabled: false, status: "idle" }
   if (tabId) {
-    isPageTranslated =
-      (await sendMessage("getEnablePageTranslationByTabId", {
-        tabId,
-      })) ?? false
+    translationState =
+      (await sendMessage("getPageTranslationStateByTabId", { tabId })) ?? translationState
   }
+  const isPageTranslated = translationState.enabled
 
   const isInPatterns = tabId ? await getIsInPatterns(config.translate) : false
 
-  const activeTabUrl = activeTab[0]?.url || ""
+  const activeTabUrl = activeTab?.url || ""
   const isIgnoreTab = isIgnoreUrl(activeTabUrl)
   const isInWhitelist = activeTabUrl
     ? isInSiteControlList(config.siteControl.whitelistPatterns, activeTabUrl)
@@ -106,6 +119,9 @@ async function initApp() {
               [isCurrentSiteInWhitelistAtom, isInWhitelist],
               [isCurrentSiteInBlacklistAtom, isInBlacklist],
               [baseThemeModeAtom, themeMode],
+              [baseThemePresetAtom, themePreset],
+              [activeTabIdAtom, tabId ?? null],
+              [activeTranslationStateAtom, translationState],
             ]}
           >
             <ThemeProvider>

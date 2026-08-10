@@ -10,7 +10,7 @@ import {
 } from "./src/env/shared"
 
 const WXT_API_KEY_PATTERN = /^WXT_.*API_KEY/
-const ALLOWED_BUNDLED_API_KEYS = new Set(["WXT_POSTHOG_API_KEY"])
+const ALLOWED_BUNDLED_API_KEYS = new Set<string>()
 const useLocalPackages = isLocalPackagesEnabled(process.env)
 const shouldSkipEnvValidation = process.env.WXT_SKIP_ENV_VALIDATION === "true"
 // Root of the read-frog monorepo whose source is aliased in when developing
@@ -24,6 +24,17 @@ const monorepoRoot = process.env.WXT_MONOREPO_PATH
 export default defineConfig({
   srcDir: "src",
   imports: false,
+  // Core release surfaces: page translation plus the focused selection-
+  // translation overlay. Broader upstream learning, subtitle and side-panel
+  // entrypoints stay unregistered until they fit Wang Zhong Wang's scope.
+  filterEntrypoints: [
+    "background",
+    "host",
+    "input-injector",
+    "options",
+    "popup",
+    "selection",
+  ],
   modules: ["@wxt-dev/module-react", "@wxt-dev/i18n/module"],
   manifestVersion: 3,
   // WXT top level alias - will be automatically synced to tsconfig.json paths and Vite alias
@@ -42,25 +53,15 @@ export default defineConfig({
       (browser === "chrome" || browser === "edge") && {
         key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw2KhiXO2vySZtPu5pNSbyKhYavh8Be7gXmCZt8aJf6tQ/L3JK0qzL+3JSc/o20td3Jw+B2Dcw+EI93NAZr24xKnTNXQiJpuIuHb8xLXD0Ra/HrTVi4TJIhPdESogoG4uL6CD/F3TxfZJ2trX4Bt9cdAw1RGGeU+xU0g+YFfEka4ZUCpFAmTEw9H3/DU+nCp8yGaJWyiVgCTcFe38GZKEPt0iMJkTw956wz/iiafLx0pNG/RaztG9cAPoQOD2+SMFaeQ+b/G4OG17TYhzb09AhNBl6zSJ3jTKHSwuedCFwCce8Q/EchJfQZv71mjAE97bzwvkDYPCLj31Z5FE8HntMwIDAQAB",
       }),
-    permissions: [
-      "storage",
-      "tabs",
-      "alarms",
-      "cookies",
-      "contextMenus",
-      "identity",
-      "scripting",
-      "webNavigation",
-      ...(browser !== "firefox" ? ["offscreen", "sidePanel"] : []),
-    ],
+    permissions: ["storage", "tabs", "alarms", "scripting", "webNavigation", "contextMenus"],
     host_permissions: [
       "*://*/*", // Required for scripting.executeScript in any frame
     ],
     // Allow images/SVGs referenced by content-script UI <img> tags to be loaded from
     // moz-extension:// URLs on regular pages. Firefox enforces this more strictly.
     web_accessible_resources: [
-      {
-        resources: ["assets/*.png", "assets/*.svg", "assets/*.webp"],
+        {
+          resources: ["assets/*.png", "assets/*.svg", "assets/*.webp", "icon/*.png"],
         matches: ["*://*/*", "file:///*"],
       },
     ],
@@ -147,10 +148,10 @@ export default defineConfig({
               name: "check-api-key-env",
               buildStart() {
                 z.object(
-                  createExtensionClientEnvSchema(
-                    configEnv.mode === "production",
-                    shouldSkipEnvValidation,
-                  ),
+                  // Wang Zhong Wang has no hosted account, analytics, or shared-AI service.
+                  // Keep validating any explicitly supplied values, but do not require the
+                  // upstream Google OAuth/PostHog production configuration.
+                  createExtensionClientEnvSchema(false, shouldSkipEnvValidation),
                 ).parse(resolveExtensionEnv(process.env))
 
                 const apiKeyVars = Object.keys(process.env)

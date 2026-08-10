@@ -1,6 +1,6 @@
 import { decodeHTML, escapeText } from "entities"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { executeTranslate } from "../execute-translate"
+import { executeGoogleTranslateBatch, executeTranslate } from "../execute-translate"
 
 // Integration coverage for the escape -> translateHtml -> decode pipeline. The
 // fetch stub emulates the endpoint's observed identity-translation behavior:
@@ -56,9 +56,8 @@ describe("google translate escape/decode round trip", () => {
     fetchMock.mockReset()
     fetchMock.mockImplementation((_url: string, init: { body: string }) => {
       const requestTexts: string[] = JSON.parse(init.body)[0][0]
-      // The endpoint rejects empty batch items; the marker transport must
-      // always send exactly one non-empty item.
-      if (requestTexts.length !== 1 || requestTexts[0] === "") {
+      // The endpoint rejects empty batch items.
+      if (requestTexts.length === 0 || requestTexts.some((text) => text === "")) {
         return Promise.resolve({
           ok: false,
           status: 400,
@@ -71,7 +70,7 @@ describe("google translate escape/decode round trip", () => {
         ok: true,
         status: 200,
         statusText: "OK",
-        json: async () => [[simulateTranslateHtmlEndpoint(requestTexts[0]!)]],
+        json: async () => [requestTexts.map(simulateTranslateHtmlEndpoint)],
         text: async () => "",
       })
     })
@@ -104,6 +103,31 @@ describe("google translate escape/decode round trip", () => {
     // The simulator also emulates the model eating the leading list dash —
     // without the flag nothing protects it. The point here: lines collapse.
     expect(result).toBe("Organic - SEO - Paid Ads")
+  })
+
+  it("escapes, decodes, and preserves ordering across a native paragraph batch", async () => {
+    const source = ["if x <b then stop", "write &amp; for ampersand"]
+
+    await expect(
+      executeGoogleTranslateBatch(source, langConfig, googleProviderConfig),
+    ).resolves.toEqual(source)
+
+    const [payload] = JSON.parse(fetchMock.mock.calls.at(-1)![1].body)
+    expect(payload[0]).toEqual(["if x &lt;b then stop", "write &amp;amp; for ampersand"])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps empty prepared items out of the provider batch and restores their positions", async () => {
+    await expect(
+      executeGoogleTranslateBatch(
+        ["first", "   ", "third"],
+        langConfig,
+        googleProviderConfig,
+      ),
+    ).resolves.toEqual(["first", "", "third"])
+
+    const [payload] = JSON.parse(fetchMock.mock.calls.at(-1)![1].body)
+    expect(payload[0]).toEqual(["first", "third"])
   })
 
   it.each([

@@ -38,6 +38,14 @@ vi.mock("@/utils/host/translate/ui/decorate-translation", () => ({
   decorateTranslationNode: vi.fn<() => void>(),
 }))
 
+vi.mock("@/components/debounced-color-picker", () => ({
+  DebouncedColorPicker: ({ onCommit }: { onCommit: (color: string) => void }) => (
+    <button type="button" aria-label="custom-color" onClick={() => onCommit("#b84c35")}>
+      color
+    </button>
+  ),
+}))
+
 vi.mock("@/utils/atoms/config", () => ({
   configFieldsAtomMap: {
     translate: translateAtom,
@@ -91,7 +99,11 @@ describe("translation page sections", () => {
 
     const { container } = renderInRouter(<TranslationStyleSection />)
 
-    expect(screen.getByRole("combobox")).toBeInTheDocument()
+    expect(
+      screen.getByRole("radio", {
+        name: "options.translation.translationStyle.style.textColor",
+      }),
+    ).toHaveAttribute("aria-checked", "true")
     expect(container.querySelector("#style-preview")).toBeInTheDocument()
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
@@ -101,9 +113,69 @@ describe("translation page sections", () => {
 
     const { container } = renderInRouter(<TranslationStyleSection />)
 
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
+    expect(container.querySelector(".translation-style-grid")).not.toBeInTheDocument()
     expect(container.querySelector("#style-preview")).not.toBeInTheDocument()
     expect(screen.getByRole("link")).toHaveAttribute("href", "/page-translation/custom-css")
+  })
+
+  it("updates the translation color without changing the selected style", () => {
+    const translate = testState.translate!
+    renderInRouter(<TranslationStyleSection />)
+
+    fireEvent.click(screen.getByRole("button", { name: "custom-color" }))
+
+    expect(setTranslateMock).toHaveBeenCalledWith({
+      translationNodeStyle: { ...translate.translationNodeStyle, color: "#b84c35" },
+    })
+  })
+
+  it("offers black as a one-click translation color", () => {
+    const translate = testState.translate!
+    renderInRouter(<TranslationStyleSection />)
+
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "options.translation.translationStyle.colors.black",
+      }),
+    )
+
+    expect(setTranslateMock).toHaveBeenCalledWith({
+      translationNodeStyle: { ...translate.translationNodeStyle, color: "#000000" },
+    })
+  })
+
+  it("selects Song serif without changing the configured color and style", () => {
+    const translate = testState.translate!
+    renderInRouter(<TranslationStyleSection />)
+
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "options.translation.translationStyle.fonts.serif.title",
+      }),
+    )
+
+    expect(setTranslateMock).toHaveBeenCalledWith({
+      translationNodeStyle: { ...translate.translationNodeStyle, fontFamily: "serif" },
+    })
+  })
+
+  it("offers six balanced Chinese typeface choices", () => {
+    renderInRouter(<TranslationStyleSection />)
+
+    expect(screen.getAllByRole("radio", { name: /translationStyle\.fonts\./ })).toHaveLength(6)
+    expect(
+      screen.getByRole("radio", {
+        name: "options.translation.translationStyle.fonts.lisu.title",
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it("hides the in-page status control without changing translation settings", () => {
+    renderInRouter(<TranslationStyleSection />)
+
+    fireEvent.click(screen.getAllByRole("switch")[0]!)
+
+    expect(setTranslateMock).toHaveBeenCalledWith({ readingControl: { enabled: false } })
   })
 
   it("sends the prompts row to the page that holds the prompt list", () => {

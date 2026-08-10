@@ -6,11 +6,22 @@
   text-decoration-skip-ink: auto;
 }
 
+.read-frog-translated-content-wrapper {
+  max-width: 100%;
+  color: var(--read-frog-translation);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+}
+
 .read-frog-translated-block-content {
   display: inline-block;
-  margin: 8px 0 !important;
-  color: inherit;
-  font-family: inherit;
+  position: relative;
+  margin: 0.38em 0 0.72em !important;
+  padding-inline-start: 0.72em;
+  border-inline-start: 2px solid var(--read-frog-translation-line);
+  color: var(--read-frog-translation);
+  font-family: var(--read-frog-translation-font-family, inherit);
+  line-height: inherit;
 }
 
 .read-frog-translated-block-content[data-read-frog-float-wrap="true"] {
@@ -19,48 +30,64 @@
 
 .read-frog-translated-inline-content {
   display: inline;
-  color: inherit;
-  font-family: inherit;
+  color: var(--read-frog-translation);
+  font-family: var(--read-frog-translation-font-family, inherit);
   text-decoration: inherit;
 }
 
-/* Simplified Chinese - macOS > Windows > Cross-platform > Fallback */
-.read-frog-translated-content-wrapper[lang="zh"],
-.read-frog-translated-content-wrapper[lang="zh"] * {
-  font-family:
-    "PingFang SC",
-    "Microsoft YaHei",
-    "Source Han Sans SC",
-    "Noto Sans SC",
-    "Heiti SC",
-    "WenQuanYi Micro Hei",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Helvetica,
-    Arial,
-    sans-serif;
+/* Headings need a typographic echo, not the same paragraph treatment. */
+:is(h1, h2, h3, h4, h5, h6) .read-frog-translated-block-content,
+:is(h1, h2, h3, h4, h5, h6) > .read-frog-translated-content-wrapper {
+  margin-block: 0.24em 0.38em !important;
+  padding-inline-start: 0.58em;
+  border-inline-start-color: var(--read-frog-translation-accent);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
-/* Traditional Chinese - macOS > Windows > Cross-platform > Fallback */
-.read-frog-translated-content-wrapper[lang="zh-TW"],
-.read-frog-translated-content-wrapper[lang="zh-TW"] * {
-  font-family:
-    "PingFang TC",
-    "Microsoft JhengHei",
-    "Source Han Sans TC",
-    "Noto Sans TC",
-    "Heiti TC",
-    "STHeiti",
-    "STXihei",
-    "Hiragino Sans TC",
-    "WenQuanYi Zen Hei",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Helvetica,
-    Arial,
-    sans-serif;
+/* Lists stay compact so translated bullets do not double the visual rhythm. */
+:is(li, dt, dd) .read-frog-translated-block-content {
+  margin-block: 0.24em 0.42em !important;
+  padding-inline-start: 0.62em;
+}
+
+/* Existing quotation structure remains primary; translation gets a soft wash. */
+blockquote .read-frog-translated-block-content {
+  padding: 0.42em 0.68em;
+  border-inline-start-color: var(--read-frog-translation-accent);
+  border-radius: 0 0.5em 0.5em 0;
+  background: var(--read-frog-translation-surface);
+}
+
+/* Dense structures must not gain paragraph-sized spacing or force overflow. */
+:is(td, th, figcaption, caption) .read-frog-translated-block-content {
+  display: inline;
+  margin: 0 !important;
+  padding-inline-start: 0.42em;
+  border-inline-start-width: 1px;
+}
+
+:is(a, button, label) .read-frog-translated-content-wrapper {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+[dir="rtl"] .read-frog-translated-block-content,
+.read-frog-translated-content-wrapper[dir="rtl"] .read-frog-translated-block-content {
+  text-align: start;
+}
+
+@media (forced-colors: active) {
+  .read-frog-translated-block-content {
+    border-inline-start-color: Highlight;
+  }
+}
+
+/* User-selected Chinese translation typeface; zh also matches zh-CN/zh-TW/zh-Hans/zh-Hant. */
+.read-frog-translated-content-wrapper[lang|="zh"],
+.read-frog-translated-content-wrapper[lang|="zh"] * {
+  font-family: var(--read-frog-translation-font-family, inherit);
 }
 
 /* Japanese - macOS/Windows high-quality > Cross-platform > Legacy > Fallback */

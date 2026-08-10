@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { buildFeatureProviderPatch } from "@/utils/constants/feature-providers"
 import { isProviderSelectorItem } from "@/utils/providers/provider-display"
-import {
-  BUILT_IN_AI_PROVIDER_LOGO,
-  getSelectableProvidersForCapability,
-} from "@/utils/providers/provider-registry"
+import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
 import {
   computeLanguageDetectionFallbackAfterDeletion,
   computeProviderFallbacksAfterDeletion,
@@ -57,9 +54,8 @@ describe("feature providers", () => {
   })
 
   describe("getSelectableProvidersForCapability", () => {
-    it("marks registry-backed system providers for selector grouping", () => {
+    it("keeps the legacy system provider metadata free of upstream artwork", () => {
       const providers = getSelectableProvidersForCapability("selectionToolbar.customAction", [])
-
       expect(providers).toEqual([
         expect.objectContaining({
           kind: "system",
@@ -67,13 +63,12 @@ describe("feature providers", () => {
           logo: expect.any(Function),
         }),
       ])
-
-      const builtInAiProvider = providers[0]
-      expect(builtInAiProvider && isProviderSelectorItem(builtInAiProvider)).toBe(true)
-      if (!builtInAiProvider || !isProviderSelectorItem(builtInAiProvider)) {
-        throw new Error("Built-in AI provider selector item was not returned")
+      const legacyProvider = providers[0]
+      expect(legacyProvider && isProviderSelectorItem(legacyProvider)).toBe(true)
+      if (!legacyProvider || !isProviderSelectorItem(legacyProvider)) {
+        throw new Error("Legacy provider selector metadata was not returned")
       }
-      expect(builtInAiProvider.logo("light")).toBe(BUILT_IN_AI_PROVIDER_LOGO)
+      expect(legacyProvider.logo("light")).toBe("")
     })
   })
 
@@ -297,7 +292,7 @@ describe("feature providers", () => {
       ])
     })
 
-    it("falls back to built-in AI when no enabled llm provider is available", () => {
+    it("falls back to the legacy system provider when no enabled llm provider is available", () => {
       const config = {
         ...DEFAULT_CONFIG,
         selectionToolbar: {

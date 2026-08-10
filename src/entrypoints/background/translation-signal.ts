@@ -1,6 +1,7 @@
 import type { LangCodeISO6393 } from "@read-frog/definitions"
 import type { FeatureUsageContext } from "@/types/analytics"
 import type { Config } from "@/types/config/config"
+import type { TranslationState } from "@/types/translation-state"
 import { browser, storage } from "#imports"
 import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
 import { createFeatureUsageContext } from "@/utils/analytics"
@@ -23,8 +24,8 @@ import {
   setPageTranslationEnabled,
 } from "./page-translation-state"
 
-function notifyPageTranslationStateChanged(tabId: number, enabled: boolean) {
-  void sendMessage("notifyTranslationStateChanged", { enabled }, tabId).catch((error) =>
+function notifyPageTranslationStateChanged(tabId: number, state: TranslationState) {
+  void sendMessage("notifyTranslationStateChanged", state, tabId).catch((error) =>
     logger.warn("Failed to notify page translation state change", error),
   )
 }
@@ -80,6 +81,10 @@ export function translationMessage() {
     return await getTranslationState(tabId)
   })
 
+  onMessage("getPageTranslationStateByTabId", async (msg) => {
+    return await getPageTranslationState(msg.data.tabId)
+  })
+
   onMessage("getEnablePageTranslationFromContentScript", async (msg) => {
     const tabId = msg.sender?.tab?.id
     if (typeof tabId === "number") {
@@ -87,6 +92,15 @@ export function translationMessage() {
     }
     logger.error("Invalid tabId in getEnablePageTranslationFromContentScript", msg)
     return false
+  })
+
+  onMessage("getPageTranslationStateFromContentScript", async (msg) => {
+    const tabId = msg.sender?.tab?.id
+    if (typeof tabId === "number") {
+      return await getPageTranslationState(tabId)
+    }
+    logger.error("Invalid tabId in getPageTranslationStateFromContentScript", msg)
+    return null
   })
 
   onMessage("ensureIframeHostContentInjected", async (msg) => {
@@ -172,7 +186,10 @@ export function translationMessage() {
         .then((tab) => tab.url)
         .catch(() => undefined)
       await setPageTranslationEnabled(tabId, false, tabUrl, true)
-      notifyPageTranslationStateChanged(tabId, false)
+      notifyPageTranslationStateChanged(
+        tabId,
+        (await getPageTranslationState(tabId)) ?? { enabled: false },
+      )
     }
     requestManagerToTogglePageTranslation(tabId, enabled, analyticsContext)
   })
@@ -187,7 +204,10 @@ export function translationMessage() {
       })
       if (!enabled) {
         await setPageTranslationEnabled(tabId, false, msg.sender?.tab?.url, true)
-        notifyPageTranslationStateChanged(tabId, false)
+        notifyPageTranslationStateChanged(
+          tabId,
+          (await getPageTranslationState(tabId)) ?? { enabled: false },
+        )
       }
       requestManagerToTogglePageTranslation(tabId, enabled, analyticsContext)
     } else {
@@ -211,12 +231,18 @@ export function translationMessage() {
         const currentEnabled = await getPageTranslationEnabled(tabId)
         if (enabled !== currentEnabled) return
 
-        notifyPageTranslationStateChanged(tabId, currentEnabled)
+        notifyPageTranslationStateChanged(
+          tabId,
+          (await getPageTranslationState(tabId)) ?? { enabled: currentEnabled },
+        )
         return
       }
 
       await setPageTranslationEnabled(tabId, enabled, url ?? msg.sender?.tab?.url, userInitiated)
-      notifyPageTranslationStateChanged(tabId, enabled)
+      notifyPageTranslationStateChanged(
+        tabId,
+        (await getPageTranslationState(tabId)) ?? { enabled },
+      )
 
       if (enabled) {
         void injectHostContentIntoTabIframes(tabId)
@@ -224,6 +250,26 @@ export function translationMessage() {
     } else {
       logger.error("tabId is not a number", msg)
     }
+  })
+
+  onMessage("reportPageTranslationProgress", async (msg) => {
+    const tabId = msg.sender?.tab?.id
+    if (typeof tabId !== "number" || isIframe(msg.sender?.frameId)) return
+    const current = await getPageTranslationState(tabId)
+    if (!current?.enabled) return
+
+    const nextState: TranslationState = {
+      ...current,
+      ...msg.data,
+    }
+    // `undefined` fields may be omitted by extension messaging. Once every
+    // failed unit has recovered, explicitly remove the previous error instead
+    // of carrying stale provider/authentication details into a completed state.
+    if (msg.data.progress?.failed === 0 && msg.data.status === "completed") {
+      delete nextState.error
+    }
+    await storage.setItem(getTranslationStateKey(tabId), nextState)
+    notifyPageTranslationStateChanged(tabId, nextState)
   })
 
   // === Helper Functions ===

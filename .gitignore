@@ -33,6 +33,7 @@ web-ext.config.ts
 !.env.local.example
 
 coverage/
+.tmp/
 .turbo/
 .nx/
 .claude/worktrees/
@@ -44,6 +45,9 @@ docs/
 /repos
 
 scripts/output/
+
+# Generated browser-test screenshots and reports
+artifacts/
 
 reference/
 .gstack/

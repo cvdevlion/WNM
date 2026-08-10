@@ -5,7 +5,6 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ProvidersConfig } from "@/entrypoints/options/pages/api-providers/providers-config"
-import { BUILT_IN_AI_PROVIDER_ID } from "@/utils/providers/provider-registry"
 
 const {
   anchoredToastAddMock,
@@ -117,9 +116,9 @@ vi.mock("@/utils/config/helpers", () => ({
 }))
 
 vi.mock("@/utils/constants/feature-providers", () => ({
-  FEATURE_KEYS: ["translation"],
+  FEATURE_KEYS: ["translate"],
   FEATURE_PROVIDER_DEFS: {
-    translation: { getProviderId: () => providerConfig.id },
+    translate: { getProviderId: () => providerConfig.id },
   },
   getFeatureLabelI18nKey: () => "feature.translation",
 }))
@@ -191,21 +190,8 @@ describe("ProvidersConfig", () => {
     })
   })
 
-  it("renders the built-in provider composition without CRUD actions", () => {
-    testState.selectedProviderId = BUILT_IN_AI_PROVIDER_ID
-
-    renderProvidersConfig()
-
-    expect(
-      screen.getByText("options.apiProviders.providers.attribution.builtInAi"),
-    ).toBeInTheDocument()
-    expect(screen.getByText("options.apiProviders.sponsorCta")).toBeInTheDocument()
-    expect(screen.queryByText("options.apiProviders.form.duplicate")).not.toBeInTheDocument()
-    expect(screen.queryByText("options.apiProviders.form.delete")).not.toBeInTheDocument()
-  })
-
   it("opens the provider a ?provider= deep link names", () => {
-    testState.selectedProviderId = BUILT_IN_AI_PROVIDER_ID
+    testState.selectedProviderId = "provider-2"
 
     renderProvidersConfig(`/api-providers?provider=${providerConfig.id}`)
 
@@ -213,10 +199,10 @@ describe("ProvidersConfig", () => {
   })
 
   it("keeps the current selection when the deep link names an unknown provider", () => {
-    testState.selectedProviderId = BUILT_IN_AI_PROVIDER_ID
+    testState.selectedProviderId = "provider-2"
 
     renderProvidersConfig("/api-providers?provider=deleted-provider")
 
-    expect(testState.selectedProviderId).toBe(BUILT_IN_AI_PROVIDER_ID)
+    expect(testState.selectedProviderId).toBe("provider-2")
   })
 })

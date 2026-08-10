@@ -1,6 +1,6 @@
-name: Read Frog
-extName: Read Frog - Переводи и учись
-extDescription: Read Frog — расширение браузера с открытым исходным кодом, которое поможет вам глубоко изучать языки на любом веб-сайте.
+name: Wang Zhong Wang
+extName: Wang Zhong Wang - Веб-переводчик
+extDescription: Многоязычное расширение с открытым исходным кодом для удобного перевода веб-страниц.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: Войти
@@ -11,23 +11,35 @@ dataTypes:
   string: Текст
   number: Число
 contextMenu:
-  translate: Перевести
+  translate: Перевести на $1
   translateSelection: Перевести "%s"
   readAloudSelection: Прочитать вслух "%s"
   showOriginal: Показать оригинал
+  alwaysTranslateSite: Всегда переводить этот сайт
+  stopAlwaysTranslateSite: Не переводить этот сайт автоматически
 sidePanel:
   firefoxUserActionHint: В Firefox откройте Read Frog из боковой панели браузера.
   firefoxUserActionHelpText: Как открыть боковую панель Firefox
   firefoxUserActionHelpUrl: https://support.mozilla.org/ru/kb/ispolzovanije-bokovoi-paneli-dostup-instrumenty-i-vertikalnyje-vkladki
 popup:
   theme: Тема
+  tagline: Читайте сайты с лёгкостью
+  languageDirection: Языки перевода
   autoLang: Авто
   sourceLang: Исходный
   targetLang: Целевой
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: Сервис перевода сайтов
+    description: Используйте настроенный вами переводчик или ИИ-сервис
+    open: Открыть настройки провайдеров
+  readingMode:
+    title: Режим чтения
+    description: Оригинал, два языка или только перевод
+    original: Оригинал
+    bilingual: Два языка
+    translationOnly: Перевод
+    ready: Готово
+    translating: Включено
   translate: Перевести
   showOriginal: Показать оригинал
   enabledFloatingButton: Включить плавающую кнопку
@@ -36,6 +48,7 @@ popup:
   addToWhitelist: Включить расширение на этом сайте
   addToBlacklist: Отключить расширение на этом сайте
   options: Настройки
+  pageRules: Правила страницы
   hover: Наведение
   translateParagraph: для перевода абзаца
   translationModeToggle:
@@ -84,6 +97,15 @@ errorRecovery:
     confirm: Сбросить
     cancel: Отмена
 options:
+  home:
+    navTitle: Обзор
+    title: Добро пожаловать в Wang Zhong Wang
+    description: Откройте часто используемые настройки перевода веб-страниц.
+    heroTitle: Для близких душ нет расстояний — и десять тысяч ли кажутся соседством.
+    providersDescription: Добавьте сервис перевода или ИИ; ключи API останутся в этом браузере.
+    translationDescription: Настройте режим чтения, область, стиль, промпты и лимиты запросов.
+    preferenceDescription: Настройте внешний вид, язык, доступ к сайтам и локальные резервные копии.
+    sidebarTagline: Перевод веб-страниц
   batchSavings:
     savedCost: Сэкономлено примерно $1% расходов на API
   commandPalette:
@@ -125,8 +147,8 @@ options:
       qrCodeAlt: QR-код WeChat
   apiProviders:
     title: API-провайдеры
-    pageDescription: Подключите ИИ-сервисы, которые вызывает Read Frog, и выберите провайдера для каждой функции.
-    description: Добавьте провайдеров, которых может вызывать Read Frog. Более 20 встроено; также можно добавить пользовательские API, совместимые с Chat Completions, и API Open Responses.
+    pageDescription: Настройте сервис перевода веб-страниц. Ключи API останутся в этом браузере.
+    description: Добавьте свой сервис, включая популярных ИИ-провайдеров и пользовательские API OpenAI-compatible или Open Responses.
     configTitle: Настройка провайдеров
     addProvider: Добавить провайдера
     builtInProvider: Встроенный провайдер
@@ -282,21 +304,21 @@ options:
         llmEnabled: LLM-определение включено
     aiContentAware:
       title: Умный контекстный перевод ИИ
-      description: Передавайте ИИ контекст страницы или видео, чтобы перевод был точнее
+      description: Передавайте ИИ контекст страницы, чтобы перевод был точнее
       enable: Включить
-      enableDescription: Перед переводом ИИ читает краткое содержание страницы или видео, чтобы подобрать подходящие формулировки. Работает для всех функций перевода на LLM-провайдере. Первый запрос выполняется дольше, а расходы на API растут.
+      enableDescription: Перед переводом ИИ читает краткое содержание страницы. Нужен LLM-провайдер веб-перевода; первый запрос выполняется дольше, а расходы на API растут.
       llmProviderConfigured: LLM-провайдер выбран для $1
       llmProviderNotConfigured: LLM-провайдер не выбран для $1
   patterns:
     duplicate: Этот шаблон уже в списке
   preference:
     title: Предпочтения
-    pageDescription: Задайте внешний вид Read Frog, места его работы, а также синхронизацию и резервное копирование конфигурации.
+    pageDescription: Задайте внешний вид Wang Zhong Wang, места его работы и резервное копирование локальной конфигурации.
     appearanceAndLanguage:
       title: Оформление и язык
       theme:
         title: Тема
-        description: Выберите тему для Read Frog.
+        description: Выберите тему для Wang Zhong Wang.
         system: Системная
         light: Светлая
         dark: Тёмная
@@ -449,15 +471,31 @@ options:
   overlayTools:
     title: Инструменты наложения
   inputTranslation:
-    title: Перевод ввода
-    pageDescription: Переводите текст в полях ввода до того, как отправить его.
+    title: Перевод в полях ввода
+    pageDescription: Закончив ввод, быстро нажмите пробел три раза, чтобы перевести весь текст поля.
+    guide:
+      title: Как пользоваться
+      steps:
+        write:
+          title: Закончите текст
+          description: Напишите всё сообщение в обычном поле чата, комментария или письма.
+        trigger:
+          title: Трижды нажмите пробел
+          description: Три быстрых нажатия переводят всё содержимое поля.
+        review:
+          title: Проверьте и отправьте
+          description: Дождитесь замены текста, проверьте перевод и отправьте его сами.
+      note: Перед первым использованием проверьте направление языков ниже. Ничего не отправляется автоматически. Ctrl+Z возвращает оригинал в обычных полях. Пароли, проверочные и платёжные поля, а также редакторы кода исключены.
+    feedback:
+      noResult: Перевод не получен. Проверьте, не совпадают ли исходный и целевой языки.
+      failed: Не удалось перевести текст в поле. Проверьте сервис перевода и повторите попытку.
     trigger:
-      title: Срабатывание
+      title: Включение и запуск
       enable:
-        title: Включить
-        description: Быстро нажмите пробел три раза в любом поле ввода, чтобы перевести набранный текст.
+        title: Включить перевод полей
+        description: После включения трижды быстро нажмите пробел в обычном поле, чтобы перевести весь текст.
       threshold:
-        title: Порог срабатывания
+        title: Интервал тройного нажатия
         description: Максимальный интервал между нажатиями в миллисекундах. Увеличьте, если перевод не срабатывает, уменьшите, если он срабатывает во время набора.
         error: Введите значение от $1 до $2
     languages:
@@ -505,6 +543,7 @@ options:
       settings: Настройки
       feedback: Отправить отзыв
   selectionToolbar:
+    focusedDescription: Настройте перевод выделенного текста, сервис перевода и сайты, где он скрыт.
     title: Панель выделения
     pageDescription: Укажите, какие действия появляются при выделении текста и где показывать панель.
     demoImageAlt: Демо панели выделения
@@ -663,11 +702,11 @@ options:
         duplicateFieldKey: Имена полей должны быть уникальными
   contextMenu:
     title: Контекстное меню
-    pageDescription: Управляйте пунктами Read Frog в контекстном меню браузера.
+    pageDescription: Управляйте пунктом Wang Zhong Wang в контекстном меню браузера.
     demoImageAlt: Демо контекстного меню
     enable:
       title: Включить перевод в контекстном меню
-      description: Добавить опцию перевода в контекстное меню браузера для быстрого перевода страницы и выделенного текста
+      description: Добавить Wang Zhong Wang в контекстное меню, чтобы переводить текущую страницу или возвращать оригинал.
   translation:
     title: Перевод страниц
     pageDescription: Настройте перевод страниц — режим, охват, промпты и лимиты запросов.
@@ -699,6 +738,12 @@ options:
       description: Установите любой стиль для отличия результатов перевода от оригинального текста
       useCustomStyle: Использовать пользовательский CSS-стиль
       useCustomStyleDescription: Поддерживает любой CSS, включая шрифты, анимации и стили для конкретных языков
+      textColor: Цвет перевода
+      textColorDescription: Выберите цвет текста перевода на страницах. Изменения применяются сразу.
+      colorPicker: Выбрать цвет
+      resetColor: Сбросить
+      readingControl: Плавающая панель перевода
+      readingControlDescription: Показывает прогресс и режимы чтения справа внизу. Скрытие панели не останавливает перевод.
       presetStyle: Предустановленный стиль
       cssEditor: CSS-редактор
       cssEditorDescription: Напишите собственный CSS и посмотрите, как выглядит переведённый текст.
@@ -1023,6 +1068,8 @@ speak:
 action:
   copy: Копировать
   copied: Скопировано
+  copyBilingual: Копировать оригинал и перевод
+  copyFailed: Не удалось скопировать
   regenerate: Сгенерировать заново
   viewContextDetails: Контекст
   customizeCustomAction: Настроить действие $1

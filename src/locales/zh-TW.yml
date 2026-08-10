@@ -1,6 +1,6 @@
-name: 陪讀蛙
-extName: 陪讀蛙 - 翻譯與學習
-extDescription: 陪讀蛙是一款開放原始碼的瀏覽器擴充功能，能協助使用者在任何網站上深入學習語言。
+name: 汪中王
+extName: 汪中王 - 網頁翻譯
+extDescription: 一款開源的多語言網頁翻譯擴充功能，提供原文、雙語對照與僅譯文閱讀模式。
 uninstallSurveyUrl: https://tally.so/r/3E9XDL
 account:
   login: 登入
@@ -11,23 +11,47 @@ dataTypes:
   string: 文字
   number: 數字
 contextMenu:
-  translate: 翻譯
+  translate: 翻譯為$1
   translateSelection: 翻譯「%s」
   readAloudSelection: 朗讀「%s」
   showOriginal: 顯示原文
+  alwaysTranslateSite: 永遠翻譯此網站
+  stopAlwaysTranslateSite: 不再永遠翻譯此網站
 sidePanel:
   firefoxUserActionHint: 在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙。
   firefoxUserActionHelpText: 檢視 Firefox 側邊欄說明
   firefoxUserActionHelpUrl: https://support.mozilla.org/zh-TW/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: 主題
+  tagline: 讓網頁讀起來更順
+  languageDirection: 翻譯語言方向
   autoLang: 自動偵測
   sourceLang: 來源語言
   targetLang: 目標語言
   providers:
-    title: 提供商
-    description: 為每個功能選擇使用的提供商
-    open: 打開提供商設定
+    title: 網頁翻譯服務
+    description: 使用你自己設定的翻譯或 AI 服務
+    open: 開啟提供商設定
+    ready: 可用
+    needsSetup: 待設定
+  readingMode:
+    title: 閱讀模式
+    description: 隨時切換原文、對照與譯文
+    original: 原文
+    bilingual: 對照
+    translationOnly: 譯文
+    ready: 待翻譯
+    translating: 已開啟
+    status:
+      idle: 等待翻譯
+      scanning: 正在分析網頁
+      translating: 正在翻譯
+      completed: 翻譯完成
+      partial: 部分內容未完成
+      error: 翻譯失敗
+    progress: 已完成 $1 / $2 段
+    progressWaiting: 段落開始翻譯後將在這裡顯示進度
+    failed: $1 個段落失敗，可在網頁中重試
   translate: 翻譯
   showOriginal: 顯示原文
   enabledFloatingButton: 啟用懸浮按鈕
@@ -36,6 +60,7 @@ popup:
   addToWhitelist: 在此網站啟用擴充功能
   addToBlacklist: 在此網站停用擴充功能
   options: 選項
+  pageRules: 頁面規則
   hover: 滑鼠停留
   translateParagraph: 翻譯段落
   translationModeToggle:
@@ -66,6 +91,20 @@ popup:
     joinWechat: 加入微信群
     starGithub: 在 GitHub 加星
     rateUs: 給予好評
+translationError:
+  title: 翻譯錯誤
+  retry: 重試這一段
+  retryAll: 僅重試失敗段落
+  retrying: 正在重試失敗段落
+  statusCode: 狀態碼
+  kind:
+    configuration: 請檢查服務商設定中的介面位址和模型。
+    authentication: 身分驗證失敗，請檢查 API 金鑰。
+    quota: 服務商額度或帳戶餘額不足。
+    rateLimit: 請求過於頻繁，請稍後重試。
+    network: 無法連接翻譯服務，請檢查網路。
+    provider: 翻譯服務商傳回了錯誤。
+    unknown: 翻譯因未知原因失敗。
 errorRecovery:
   title: 應用程式發生異常
   description: 已進入復原模式。可先匯出目前設定作為備份，重設設定後再重試。
@@ -84,6 +123,15 @@ errorRecovery:
     confirm: 重設
     cancel: 取消
 options:
+  home:
+    navTitle: 概覽
+    title: 歡迎使用汪中王
+    description: 從這裡進入網頁翻譯的常用設定。
+    heroTitle: 相知無遠近，萬里尚為鄰。
+    providersDescription: 加入自己的翻譯或 AI 服務，API 金鑰只儲存在目前瀏覽器。
+    translationDescription: 設定閱讀模式、翻譯範圍、顯示樣式、提示詞與請求限制。
+    preferenceDescription: 調整外觀、介面語言、網站生效範圍及本機設定備份。
+    sidebarTagline: 網頁翻譯
   batchSavings:
     savedCost: 約省 $1% API 費用
   commandPalette:
@@ -125,8 +173,32 @@ options:
       qrCodeAlt: 微信 QR code
   apiProviders:
     title: API 提供者
-    pageDescription: 接入 Read Frog 呼叫的 AI 服務，並為每項功能指定使用哪一個。
-    description: 新增 Read Frog 可以呼叫的提供者。內建 20 多個，也可以新增相容 Chat Completions 的自訂 API 和 Open Responses 自訂 API。
+    pageDescription: 設定網頁翻譯使用的服務；API 金鑰只儲存在目前瀏覽器。
+    description: 加入你自己的翻譯服務，支援常用 AI 提供者、OpenAI-compatible 與 Open Responses 自訂 API。
+    setupGuide:
+      eyebrow: 初次設定
+      title: 連接你的翻譯引擎
+      description: 選擇服務、完成連線設定並測試，然後將它設為網頁翻譯使用的引擎。
+      localOnly: 金鑰只保存在目前瀏覽器中
+      choose: 選擇服務
+      configure: 設定並測試
+      activate: 開始翻譯
+      select: 選擇
+      selected: 已選擇 · 請繼續向下設定
+      configured: 已新增
+      active: 正在使用
+      needsConfiguration: 完成這項連線
+      configurationDescription: 在下方編輯器填寫所需的 API 金鑰、端點和模型，然後測試連線。
+      readyTitle: 這項服務已準備好
+      readyDescription: 必要的本機設定已經填寫，可以將它設為網頁翻譯引擎。
+      configureAction: 開啟設定
+      activateAction: 用於網頁翻譯
+      reviewAction: 檢查設定
+      providers:
+        deepseek: 適合中文及多語言網頁的實用選擇。
+        openai: 通用翻譯與上下文理解能力均衡。
+        compatible: 連接任意相容 OpenAI 的端點和模型。
+        ollama: 在本機執行模型，不把網頁文字傳送到雲端。
     configTitle: 提供者設定
     addProvider: 新增提供者
     builtInProvider: 內建提供者
@@ -283,21 +355,21 @@ options:
         llmEnabled: LLM 偵測已啟用
     aiContentAware:
       title: AI 智慧上下文翻譯
-      description: 把網頁或影片的上下文提供給 AI，讓翻譯更準確
+      description: 把目前網頁的上下文提供給 AI，讓翻譯更準確
       enable: 啟用
-      enableDescription: AI 翻譯前會先讀一份網頁或影片的摘要，讓用詞更貼合上下文。對每個使用 LLM 提供者的翻譯功能都生效。首次請求會有延遲，並增加 API 費用。
+      enableDescription: AI 翻譯前會先讀取目前網頁的摘要，讓用詞更貼合上下文。需要網頁翻譯使用 LLM 提供者；首次請求會稍慢，並增加 API 費用。
       llmProviderConfigured: 已為 $1 選擇 LLM 提供者
       llmProviderNotConfigured: 沒有為 $1 選擇 LLM 提供者
   patterns:
     duplicate: 該模式已在列表中
   preference:
     title: 偏好設定
-    pageDescription: 設定陪讀蛙的外觀與生效範圍，以及設定檔的同步與備份方式。
+    pageDescription: 設定汪中王的外觀與生效範圍，以及本機設定檔的備份方式。
     appearanceAndLanguage:
       title: 外觀與語言
       theme:
         title: 主題
-        description: 為陪讀蛙選擇主題。
+        description: 為汪中王選擇主題。
         system: 依照系統設定
         light: 淺色
         dark: 深色
@@ -450,15 +522,31 @@ options:
   overlayTools:
     title: 懸浮工具
   inputTranslation:
-    title: 輸入翻譯
-    pageDescription: 在送出之前，把你在輸入框裡寫的內容翻譯好。
+    title: 輸入框翻譯
+    pageDescription: 在網頁輸入框中寫完內容後，快速按三次空白鍵，將整段文字翻譯成指定語言。
+    guide:
+      title: 使用方式
+      steps:
+        write:
+          title: 寫完內容
+          description: 在聊天、留言或郵件等一般輸入框中輸入完整內容。
+        trigger:
+          title: 三擊空白鍵
+          description: 快速連按 3 次空白鍵，外掛會翻譯整個輸入框。
+        review:
+          title: 檢查後送出
+          description: 等待譯文取代原內容，確認無誤後再自行送出。
+      note: 首次使用請先確認下方語言方向。不會自動送出；一般輸入框可用 Ctrl+Z 還原原文。密碼、驗證碼、付款資訊與程式碼編輯器不會被翻譯。
+    feedback:
+      noResult: 未取得譯文，請檢查輸入語言與目標語言是否相同
+      failed: 輸入框翻譯失敗，請檢查翻譯服務設定後再試
     trigger:
-      title: 觸發方式
+      title: 開啟與觸發
       enable:
-        title: 啟用
-        description: 在任何輸入欄位中快速連按 3 次空白鍵，即可翻譯你輸入的內容。
+        title: 啟用輸入框翻譯
+        description: 開啟後，在一般輸入框中快速連按 3 次空白鍵即可翻譯整段內容。
       threshold:
-        title: 觸發門檻值
+        title: 三擊間隔
         description: 相鄰兩次按鍵之間最多可間隔多少毫秒。經常觸發不了就調大，打字時誤觸發就調小。
         error: 請輸入 $1 到 $2 之間的數值
     languages:
@@ -506,6 +594,7 @@ options:
       settings: 設定
       feedback: 傳送意見回饋
   selectionToolbar:
+    focusedDescription: 設定劃詞翻譯是否啟用、使用哪個翻譯服務，以及在哪些網站保持隱藏。
     title: 選取工具列
     pageDescription: 設定選取文字時出現哪些操作，以及工具列在哪些網站顯示。
     demoImageAlt: 選取工具列示範
@@ -779,11 +868,11 @@ options:
         duplicateFieldKey: 欄位名稱不能重複
   contextMenu:
     title: 右鍵選單
-    pageDescription: 控制瀏覽器右鍵選單裡的 Read Frog 選項。
+    pageDescription: 控制瀏覽器右鍵選單裡的汪中王選項。
     demoImageAlt: 右鍵選單示範
     enable:
       title: 啟用右鍵翻譯
-      description: 在瀏覽器右鍵選單中新增翻譯選項，快速翻譯頁面或選取的文字
+      description: 在瀏覽器右鍵選單中加入汪中王，翻譯目前網頁或還原原文
   translation:
     title: 網頁翻譯
     pageDescription: 控制頁面翻譯的方式：模式、範圍、提示詞和請求限制。
@@ -815,6 +904,12 @@ options:
       description: 設定自訂樣式以區分翻譯結果與原文
       useCustomStyle: 使用自訂 CSS 樣式
       useCustomStyleDescription: 支援任意 CSS，包括修改字型、動畫、多語言差異化樣式
+      textColor: 譯文顏色
+      textColorDescription: 調整網頁中譯文的文字顏色；修改後會立即套用到目前譯文。
+      colorPicker: 自選顏色
+      resetColor: 還原預設
+      readingControl: 翻譯狀態浮動框
+      readingControlDescription: 在網頁右下角顯示翻譯進度與原文、對照、譯文切換；關閉後不影響翻譯。
       presetStyle: 預設樣式
       cssEditor: CSS 編輯器
       cssEditorDescription: 撰寫自己的 CSS，並預覽翻譯文字的顯示效果。
@@ -1139,6 +1234,8 @@ speak:
 action:
   copy: 複製
   copied: 已複製
+  copyBilingual: 複製原文與譯文
+  copyFailed: 複製失敗
   regenerate: 重新產生
   viewContextDetails: 前後文
   customizeCustomAction: 自訂「$1」動作

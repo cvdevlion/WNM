@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import type { APICallError } from "ai"
 import type { ReactElement } from "react"
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react"
 import { createStore, Provider } from "jotai"
@@ -10,6 +9,10 @@ import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { ShadowWrapperContext } from "@/utils/react-shadow-host/create-shadow-host"
 import { ErrorButton } from "../error-button"
 import { RetryButton } from "../retry-button"
+
+vi.mock("@/utils/host/translate/retry-failed-translations", () => ({
+  retryFailedTranslationUnit: vi.fn<(...args: any[]) => any>().mockResolvedValue(true),
+}))
 
 describe("translation error shadow portals", () => {
   afterEach(() => {
@@ -38,7 +41,9 @@ describe("translation error shadow portals", () => {
   }
 
   it("mounts retry tooltip content inside the shadow wrapper", async () => {
-    const { container, shadowWrapper } = renderInShadow(<RetryButton nodes={[]} />)
+    const { container, shadowWrapper } = renderInShadow(
+      <RetryButton failureId="translation-failure-1" />,
+    )
     const trigger = container.querySelector("[data-slot='tooltip-trigger']")
 
     expect(trigger).toBeTruthy()
@@ -51,15 +56,16 @@ describe("translation error shadow portals", () => {
 
     const tooltip = shadowWrapper.querySelector("[data-slot='tooltip-content']")
 
-    expect(tooltip).toHaveTextContent("Retry translation")
+    expect(tooltip).toHaveTextContent("translationError.retry")
     expect(shadowWrapper.contains(tooltip)).toBe(true)
   })
 
   it("mounts error hover card content inside the shadow wrapper", async () => {
     const error = {
-      message: "Request failed",
+      kind: "provider" as const,
+      message: "The translation service returned an error.",
       statusCode: 500,
-    } as APICallError
+    }
 
     const { container, shadowWrapper } = renderInShadow(<ErrorButton error={error} />)
     const trigger = container.querySelector("[data-slot='hover-card-trigger']")
@@ -73,8 +79,8 @@ describe("translation error shadow portals", () => {
 
     const hoverCard = shadowWrapper.querySelector("[data-slot='hover-card-content']")
 
-    expect(hoverCard).toHaveTextContent("Translation Error")
-    expect(hoverCard).toHaveTextContent("Request failed")
+    expect(hoverCard).toHaveTextContent("translationError.title")
+    expect(hoverCard).toHaveTextContent("translationError.kind.provider")
     expect(shadowWrapper.contains(hoverCard)).toBe(true)
   })
 })

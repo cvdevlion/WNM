@@ -30,7 +30,7 @@ function createLanguageItem(code: LangCodeISO6393): LanguageItem<LangCodeISO6393
 }
 
 const langSelectorTriggerClasses =
-  "!h-14 w-30 rounded-lg shadow-xs pr-2 gap-1 justify-between bg-transparent"
+  "language-trigger !h-16 min-w-0 flex-1 rounded-xl border-0 shadow-none pr-3 gap-1 justify-between bg-transparent"
 
 const langSelectorContentClasses = "flex flex-col items-start text-base font-medium min-w-0 flex-1"
 
@@ -106,13 +106,13 @@ export default function LanguageOptionsSelector() {
 
   const sourceLangLabel =
     language.sourceCode === "auto"
-      ? `${currentSourceItem?.label ?? getLanguageLabel(detectedCode)} (auto)`
-      : (currentSourceItem?.label ?? getLanguageLabel(language.sourceCode))
+      ? (currentSourceItem?.name ?? getLanguageName(detectedCode))
+      : (currentSourceItem?.name ?? getLanguageName(language.sourceCode))
 
-  const targetLangLabel = currentTargetItem?.label ?? getLanguageLabel(language.targetCode)
+  const targetLangLabel = currentTargetItem?.name ?? getLanguageName(language.targetCode)
 
   return (
-    <div className="flex items-center justify-between">
+    <section className="language-card" aria-label={i18n.t("popup.languageDirection")}>
       <Combobox
         value={currentSourceItem}
         onValueChange={handleSourceLangChange}
@@ -143,7 +143,9 @@ export default function LanguageOptionsSelector() {
           <ComboboxEmpty>{i18n.t("translationHub.noLanguagesFound")}</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
-      <Icon icon="tabler:arrow-right" className="h-4 w-4 text-neutral-500" />
+      <span className="language-arrow" aria-hidden="true">
+        <Icon icon="tabler:arrow-right" className="size-4" />
+      </span>
       <Combobox
         value={currentTargetItem}
         onValueChange={handleTargetLangChange}
@@ -171,7 +173,7 @@ export default function LanguageOptionsSelector() {
           <ComboboxEmpty>{i18n.t("translationHub.noLanguagesFound")}</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
-    </div>
+    </section>
   )
 }
 

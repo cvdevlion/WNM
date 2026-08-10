@@ -83,7 +83,9 @@ function Toolbar() {
     <div className="flex justify-end">
       <Button size="sm" disabled={isBackingUp} onClick={() => backupConfig()}>
         <Icon icon="tabler:plus" />
-        {i18n.t("options.preference.config.backup.backupNow")}
+        {isBackingUp
+          ? i18n.t("options.preference.config.backup.backingUp")
+          : i18n.t("options.preference.config.backup.backupNow")}
       </Button>
     </div>
   )
@@ -116,7 +118,9 @@ function EmptyState() {
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" disabled={isBackingUp} onClick={() => backupConfig()}>
-          {i18n.t("options.preference.config.backup.backupNow")}
+          {isBackingUp
+            ? i18n.t("options.preference.config.backup.backingUp")
+            : i18n.t("options.preference.config.backup.backupNow")}
         </Button>
       </EmptyContent>
     </Empty>

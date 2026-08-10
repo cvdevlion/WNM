@@ -54,6 +54,12 @@ import {
 import { validateTranslationConfigAndToast } from "@/utils/host/translate/translate-text"
 import { translateTextForPageTitle } from "@/utils/host/translate/translate-variants"
 import {
+  beginPageTranslationProgress,
+  endPageTranslationProgress,
+  markPageTranslationScanComplete,
+} from "@/utils/host/translate/translation-progress"
+import { clearFailedTranslationUnits } from "@/utils/host/translate/failed-translation-registry"
+import {
   beginPageTranslationSession,
   endPageTranslationSession,
 } from "@/utils/host/translate/translation-session"
@@ -98,6 +104,13 @@ interface IPageTranslationManager {
    * the refusal and auto-translation stops re-enabling the page (#2011).
    */
   stop: (options?: { userInitiated?: boolean }) => void
+
+  /**
+   * Rebuilds translated DOM after a display-mode change without publishing an
+   * intermediate disabled state. Translation requests are served from the
+   * existing cache when the source text and language pair are unchanged.
+   */
+  restartForModeChange: () => Promise<void>
 
   /**
    * Re-resolves the site rule for the current URL and swaps injected CSS in
@@ -253,6 +266,14 @@ export class PageTranslationManager implements IPageTranslationManager {
           : undefined
 
       beginPageTranslationSession(promptExperimentAction)
+      if (window === window.top) {
+        clearFailedTranslationUnits()
+        beginPageTranslationProgress((state) => {
+          void sendMessage("reportPageTranslationProgress", state).catch((error) =>
+            logger.warn("Failed to report page translation progress", error),
+          )
+        })
+      }
 
       const siteRule = getEffectiveSiteRule(config, window.location.href)
       if (siteRule.injectedCss) {
@@ -321,6 +342,7 @@ export class PageTranslationManager implements IPageTranslationManager {
       this.initialWalkDone = initialWalk
       try {
         await initialWalk
+        if (window === window.top) markPageTranslationScanComplete()
       } finally {
         // A newer start() may already have installed a newer walk's promise.
         if (this.initialWalkDone === initialWalk) {
@@ -349,6 +371,16 @@ export class PageTranslationManager implements IPageTranslationManager {
 
   stop(options?: { userInitiated?: boolean }): void {
     this.stopInternal({ notify: true, userInitiated: options?.userInitiated })
+  }
+
+  async restartForModeChange(): Promise<void> {
+    if (!this.isPageTranslating) return
+
+    // A mode switch is still one continuous user-visible translation session:
+    // avoid broadcasting enabled=false between teardown and the cached
+    // rebuild, which would make the popup briefly jump back to "original".
+    this.stopInternal({ notify: false })
+    await this.start()
   }
 
   async refreshSiteRuleCSS(): Promise<void> {
@@ -405,6 +437,10 @@ export class PageTranslationManager implements IPageTranslationManager {
     }
 
     this.isPageTranslating = false
+    if (window === window.top) {
+      clearFailedTranslationUnits()
+      endPageTranslationProgress()
+    }
     this.translationSessionVersion += 1
     this.walkId = null
     this.walkBlockedElementsCache = new WeakSet()

@@ -1,6 +1,6 @@
-name: Read Frog
-extName: Read Frog - Traduce y aprende
-extDescription: Read Frog es una extensión de navegador de código abierto diseñada para ayudarte a aprender idiomas en profundidad desde cualquier sitio web.
+name: Wang Zhong Wang
+extName: Wang Zhong Wang - Traductor web
+extDescription: Una extensión de código abierto para traducir páginas web en varios idiomas con una lectura clara y cómoda.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
   login: Iniciar sesión
@@ -11,23 +11,35 @@ dataTypes:
   string: Texto
   number: Número
 contextMenu:
-  translate: Traducir
+  translate: Traducir a $1
   translateSelection: Traducir "%s"
   readAloudSelection: Leer en voz alta "%s"
   showOriginal: Mostrar original
+  alwaysTranslateSite: Traducir siempre este sitio
+  stopAlwaysTranslateSite: Dejar de traducir siempre este sitio
 sidePanel:
   firefoxUserActionHint: En Firefox, abre Read Frog desde la barra lateral del navegador.
   firefoxUserActionHelpText: Aprende a abrir la barra lateral de Firefox
   firefoxUserActionHelpUrl: https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: Tema
+  tagline: Lee la web con facilidad
+  languageDirection: Idiomas de traducción
   autoLang: Auto
   sourceLang: Origen
   targetLang: Destino
   providers:
-    title: Providers
-    description: Choose which provider to use for each feature
-    open: Open provider settings
+    title: Servicio de traducción web
+    description: Usa un servicio de traducción o IA configurado por ti
+    open: Abrir configuración de proveedores
+  readingMode:
+    title: Modo de lectura
+    description: Cambia entre original, bilingüe y traducción
+    original: Original
+    bilingual: Bilingüe
+    translationOnly: Traducción
+    ready: Listo
+    translating: Activo
   translate: Traducir
   showOriginal: Mostrar original
   enabledFloatingButton: Activar botón flotante
@@ -36,6 +48,7 @@ popup:
   addToWhitelist: Activar extensión en este sitio
   addToBlacklist: Desactivar extensión en este sitio
   options: Opciones
+  pageRules: Reglas de página
   hover: Pasar el cursor
   translateParagraph: para traducir el párrafo
   translationModeToggle:
@@ -84,6 +97,15 @@ errorRecovery:
     confirm: Restablecer
     cancel: Cancelar
 options:
+  home:
+    navTitle: Resumen
+    title: Te damos la bienvenida a Wang Zhong Wang
+    description: Abre los ajustes que más utilizas para traducir páginas web.
+    heroTitle: La amistad no conoce distancias; diez mil leguas se sienten cercanas.
+    providersDescription: Añade tu servicio de traducción o IA; las claves API permanecen en este navegador.
+    translationDescription: Elige modo de lectura, alcance, estilo, instrucciones y límites de solicitudes.
+    preferenceDescription: Ajusta apariencia, idioma, acceso a sitios y copias locales.
+    sidebarTagline: Traducción web
   batchSavings:
     savedCost: Ahorro aprox. del $1% en costes de API
   commandPalette:
@@ -125,8 +147,8 @@ options:
       qrCodeAlt: Código QR de WeChat
   apiProviders:
     title: Proveedores de API
-    pageDescription: Conecta los servicios de IA que usa Read Frog y elige cuál se encarga de cada función.
-    description: Añade los proveedores que Read Frog puede llamar. Más de 20 vienen integrados y puedes añadir API personalizadas compatibles con Chat Completions u Open Responses.
+    pageDescription: Configura el servicio de traducción web. Las claves API permanecen en este navegador.
+    description: Añade tu propio servicio, incluidos proveedores de IA y API personalizadas compatibles con OpenAI u Open Responses.
     configTitle: Configuración de proveedores
     addProvider: Añadir proveedor
     builtInProvider: Proveedor integrado
@@ -283,21 +305,21 @@ options:
         llmEnabled: Detección LLM activada
     aiContentAware:
       title: Traducción con contexto inteligente de IA
-      description: Da a la IA contexto de la página o el video para que traduzca con más precisión
+      description: Da a la IA contexto de la página para que traduzca con más precisión
       enable: Activar
-      enableDescription: La IA lee un resumen de la página o el video antes de traducir, para que el vocabulario encaje con el contexto. Se aplica a todas las funciones de traducción que usan un proveedor LLM. Añade latencia en la primera solicitud y aumenta los costos de API.
+      enableDescription: La IA lee un resumen de la página antes de traducir. Requiere un proveedor LLM para traducción web, retrasa la primera solicitud y aumenta el costo de API.
       llmProviderConfigured: Proveedor LLM seleccionado para $1
       llmProviderNotConfigured: No se seleccionó ningún proveedor LLM para $1
   patterns:
     duplicate: Este patrón ya está en la lista
   preference:
     title: Preferencias
-    pageDescription: Define la apariencia de Read Frog, dónde se ejecuta y cómo se sincroniza y respalda tu configuración.
+    pageDescription: Define la apariencia de Wang Zhong Wang, dónde funciona y cómo se respalda la configuración local.
     appearanceAndLanguage:
       title: Apariencia e idioma
       theme:
         title: Tema
-        description: Elige un tema para Read Frog.
+        description: Elige un tema para Wang Zhong Wang.
         system: Sistema
         light: Claro
         dark: Oscuro
@@ -450,15 +472,31 @@ options:
   overlayTools:
     title: Herramientas superpuestas
   inputTranslation:
-    title: Traducción de entrada
-    pageDescription: Traduce lo que escribes en los campos de texto antes de enviarlo.
+    title: Traducción en campos de texto
+    pageDescription: Termina de escribir y pulsa Espacio tres veces rápidamente para traducir todo el contenido del campo.
+    guide:
+      title: Cómo se usa
+      steps:
+        write:
+          title: Termina de escribir
+          description: Escribe el mensaje completo en un chat, comentario o correo.
+        trigger:
+          title: Pulsa Espacio tres veces
+          description: Tres pulsaciones rápidas traducen todo el campo de texto.
+        review:
+          title: Revisa y envía
+          description: Espera a que aparezca la traducción, revísala y envíala tú mismo.
+      note: Comprueba abajo la dirección de idiomas antes del primer uso. No se envía nada automáticamente. Usa Ctrl+Z para recuperar el original. Se excluyen contraseñas, verificaciones, pagos y editores de código.
+    feedback:
+      noResult: No se obtuvo ninguna traducción. Comprueba si los idiomas de entrada y destino son iguales.
+      failed: La traducción del campo falló. Comprueba el servicio de traducción e inténtalo de nuevo.
     trigger:
-      title: Activación
+      title: Activación y disparador
       enable:
-        title: Activar
-        description: Pulsa la barra espaciadora tres veces seguidas en cualquier campo de entrada para traducir lo que has escrito.
+        title: Activar traducción en campos
+        description: Una vez activada, pulsa Espacio tres veces rápidamente para traducir todo el campo.
       threshold:
-        title: Umbral de activación
+        title: Intervalo de triple pulsación
         description: Cuánto pueden separarse las pulsaciones, en milisegundos. Auméntalo si la traducción no llega a activarse; redúcelo si salta mientras escribes.
         error: Introduce un valor entre $1 y $2
     languages:
@@ -506,6 +544,7 @@ options:
       settings: Ajustes
       feedback: Enviar comentarios
   selectionToolbar:
+    focusedDescription: Elige si funciona la traducción de selección, qué servicio utiliza y dónde permanece oculta.
     title: Barra de selección
     pageDescription: Define qué acciones aparecen al seleccionar texto y dónde se muestra la barra.
     demoImageAlt: Demostración de la barra de selección
@@ -779,11 +818,11 @@ options:
         duplicateFieldKey: Los nombres de campo deben ser únicos
   contextMenu:
     title: Menú contextual
-    pageDescription: Controla las opciones de Read Frog en el menú contextual del navegador.
+    pageDescription: Controla la opción de Wang Zhong Wang en el menú contextual del navegador.
     demoImageAlt: Demostración del menú contextual
     enable:
       title: Activar traducción en menú contextual
-      description: Añade opciones de traducción al menú contextual del navegador para traducir rápidamente páginas y selecciones
+      description: Añade Wang Zhong Wang al menú contextual para traducir la página actual o restaurar el original.
   translation:
     title: Traducción de páginas
     pageDescription: Controla cómo se traducen las páginas — modo, alcance, prompts y límites de solicitudes.
@@ -815,6 +854,12 @@ options:
       description: Define cualquier estilo que quieras para distinguir los resultados de traducción del texto original
       useCustomStyle: Usar estilo CSS personalizado
       useCustomStyleDescription: Admite cualquier CSS, incluidas fuentes, animaciones y estilos específicos de idioma
+      textColor: Color del texto traducido
+      textColorDescription: Elige el color de las traducciones en las páginas. Los cambios se aplican de inmediato.
+      colorPicker: Color personalizado
+      resetColor: Restablecer
+      readingControl: Control flotante de traducción
+      readingControlDescription: Muestra el progreso y los modos de lectura abajo a la derecha. Ocultarlo no detiene la traducción.
       presetStyle: Estilo preestablecido
       cssEditor: Editor CSS
       cssEditorDescription: Escribe tu propio CSS y previsualiza cómo se ve el texto traducido.
@@ -1139,6 +1184,8 @@ speak:
 action:
   copy: Copiar
   copied: Copiado
+  copyBilingual: Copiar original y traducción
+  copyFailed: Error al copiar
   regenerate: Regenerar
   viewContextDetails: Contexto
   customizeCustomAction: Personalizar la acción $1

@@ -103,6 +103,12 @@ export interface PreservedLine {
   content: string
 }
 
+export interface GoogleTranslateOptions {
+  textFormat?: TranslationTextFormat
+  preserveLineBreaks?: boolean
+  signal?: AbortSignal
+}
+
 export function splitPreservedLines(text: string): PreservedLine[] {
   return text.split(LINE_SPLIT_REGEX).map((line) => {
     const indent = LINE_INDENT_REGEX.exec(line)?.[0] ?? ""
@@ -218,6 +224,71 @@ export async function googleTranslate(
     return translatedText
       .replace(GOOGLE_LINE_BREAK_MARKER_PAIR_GLOBAL_REGEX, "\n")
       .replace(GOOGLE_LINE_BREAK_MARKER_SINGLE_REGEX, "\n")
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    throw new Error(`Failed to parse translation response: ${message}`, { cause: error })
+  }
+}
+
+/**
+ * Translate independent page paragraphs in one native Google request. The
+ * endpoint accepts an array of HTML items and returns one result per item, so
+ * batching reduces network overhead without separator parsing. Callers keep
+ * newline-preserving units on the single-item path because those require
+ * per-item source-prefix restoration.
+ */
+export async function googleTranslateBatch(
+  sourceTexts: readonly string[],
+  fromLang: string,
+  toLang: string,
+  options?: Pick<GoogleTranslateOptions, "textFormat" | "signal">,
+): Promise<string[]> {
+  if (sourceTexts.length === 0) return []
+
+  const requestTexts = sourceTexts.map((sourceText) =>
+    options?.textFormat === "html" ? sourceText : escapeText(sourceText),
+  )
+  const resp = await fetch(GOOGLE_TRANSLATE_HTML_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json+protobuf",
+      "X-Goog-API-Key": GOOGLE_TRANSLATE_HTML_API_KEY,
+    },
+    body: JSON.stringify([[requestTexts, fromLang, toLang], GOOGLE_TRANSLATE_HTML_CLIENT]),
+    signal: options?.signal,
+  }).catch((error) => {
+    throw attachRequestErrorMeta(new Error(`Network error during translation: ${error.message}`), {
+      kind: "network",
+      isRetryable: true,
+    })
+  })
+
+  if (!resp.ok) {
+    const errorText = await resp.text().catch(() => "Unable to read error response")
+    throw attachRequestErrorMeta(
+      new Error(
+        `Translation request failed: ${resp.status} ${resp.statusText}${
+          errorText ? ` - ${errorText}` : ""
+        }`,
+      ),
+      {
+        statusCode: resp.status,
+        responseHeaders: resp.headers,
+      },
+    )
+  }
+
+  try {
+    const result = await resp.json()
+    const translations: unknown = Array.isArray(result) ? result[0] : undefined
+    if (
+      !Array.isArray(translations) ||
+      translations.length !== sourceTexts.length ||
+      !translations.every((item) => typeof item === "string")
+    ) {
+      throw new TypeError("Unexpected response format from translation API")
+    }
+    return translations
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(`Failed to parse translation response: ${message}`, { cause: error })

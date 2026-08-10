@@ -22,9 +22,7 @@ import { z } from "zod"
 import { BACKGROUND_STREAM_PORTS } from "@/types/background-stream"
 import { createStructuredObjectSchema } from "@/utils/ai/structured-object-schema"
 import { extractAISDKErrorMessage } from "@/utils/error/extract-message"
-import { i18n } from "@/utils/i18n"
 import { logger } from "@/utils/logger"
-import { backgroundOrpcClient } from "@/utils/orpc/background-client"
 import { getModelById } from "@/utils/providers/model"
 import { isBuiltInAiProviderId } from "@/utils/providers/provider-registry"
 import { saveSuggestionEnvelopeSchema } from "@/utils/save-suggestion/types"
@@ -294,48 +292,6 @@ function getStreamPartError(part: Record<string, unknown>): unknown {
     : new BackgroundStreamError("stream_protocol_error", aiStreamProtocolErrorMessage)
 }
 
-function isOrpcRateLimitError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null) {
-    return false
-  }
-
-  const candidate = error as { code?: unknown; status?: unknown }
-  return candidate.status === 429 || candidate.code === "TOO_MANY_REQUESTS"
-}
-
-function getHostedAiRateLimitQuotaScope(error: unknown): "guest" | "user" | undefined {
-  if (!isRecord(error) || !isRecord(error.data)) {
-    return undefined
-  }
-
-  if (error.data.quotaScope === "guest" || error.data.quotaScope === "user") {
-    return error.data.quotaScope
-  }
-
-  return undefined
-}
-
-function getHostedAiRateLimitMessage(error: unknown): string {
-  switch (getHostedAiRateLimitQuotaScope(error)) {
-    case "guest":
-      return i18n.t("hostedAi.errors.guestRateLimited")
-    case "user":
-      return i18n.t("hostedAi.errors.userRateLimited")
-    default:
-      return i18n.t("hostedAi.errors.rateLimited")
-  }
-}
-
-function normalizeHostedAiError(error: unknown): unknown {
-  if (isOrpcRateLimitError(error)) {
-    return new BackgroundStreamError("rate_limited", getHostedAiRateLimitMessage(error), {
-      cause: error,
-    })
-  }
-
-  return error
-}
-
 function getStreamFinishReason(part: Record<string, unknown>): string | undefined {
   return typeof part.finishReason === "string" ? part.finishReason : undefined
 }
@@ -553,30 +509,6 @@ async function createLocalTextPartStream(
   return result.stream
 }
 
-async function createHostedTextPartStream(
-  serializablePayload: BackgroundStreamTextSerializablePayload,
-  signal?: AbortSignal,
-): Promise<AsyncIterable<unknown>> {
-  const { prompt, instructions, temperature } = serializablePayload
-
-  if (!instructions || !prompt) {
-    throw new BackgroundStreamError("invalid_request", "Invalid hosted AI request")
-  }
-
-  try {
-    return await backgroundOrpcClient.hostedAi.translate.streamText(
-      {
-        instructions,
-        prompt,
-        temperature,
-      },
-      { signal },
-    )
-  } catch (error) {
-    throw normalizeHostedAiError(error)
-  }
-}
-
 export async function runStreamTextInBackground(
   serializablePayload: BackgroundStreamTextSerializablePayload,
   options: StreamRuntimeOptions<BackgroundTextStreamSnapshot> = {},
@@ -587,9 +519,14 @@ export async function runStreamTextInBackground(
     throw new DOMException("stream aborted", "AbortError")
   }
 
-  const partStream = isBuiltInAiProviderId(serializablePayload.providerId)
-    ? await createHostedTextPartStream(serializablePayload, signal)
-    : await createLocalTextPartStream(serializablePayload, options)
+  if (isBuiltInAiProviderId(serializablePayload.providerId)) {
+    throw new BackgroundStreamError(
+      "invalid_request",
+      "Configure your own AI provider before using AI translation",
+    )
+  }
+
+  const partStream = await createLocalTextPartStream(serializablePayload, options)
 
   return consumeTextPartStream(partStream, {
     onChunk,
@@ -623,31 +560,6 @@ async function createLocalStructuredObjectPartStream<TOutput extends Record<stri
   return result.stream
 }
 
-async function createHostedStructuredObjectPartStream(
-  serializablePayload: BackgroundStreamStructuredObjectSerializablePayload,
-  signal?: AbortSignal,
-): Promise<AsyncIterable<unknown>> {
-  const { outputSchema, prompt, instructions, temperature } = serializablePayload
-
-  if (!instructions || !prompt) {
-    throw new BackgroundStreamError("invalid_request", "Invalid hosted AI request")
-  }
-
-  try {
-    return await backgroundOrpcClient.hostedAi.customAction.streamStructuredObject(
-      {
-        instructions,
-        prompt,
-        outputSchema,
-        temperature,
-      },
-      { signal },
-    )
-  } catch (error) {
-    throw normalizeHostedAiError(error)
-  }
-}
-
 export async function runStructuredObjectStreamInBackground(
   serializablePayload: BackgroundStreamStructuredObjectSerializablePayload,
   options: StreamRuntimeOptions<BackgroundStructuredObjectStreamSnapshot> = {},
@@ -659,9 +571,18 @@ export async function runStructuredObjectStreamInBackground(
   }
 
   const objectSchema = createStructuredObjectSchema(serializablePayload.outputSchema)
-  const partStream = isBuiltInAiProviderId(serializablePayload.providerId)
-    ? await createHostedStructuredObjectPartStream(serializablePayload, signal)
-    : await createLocalStructuredObjectPartStream(serializablePayload, objectSchema, options)
+  if (isBuiltInAiProviderId(serializablePayload.providerId)) {
+    throw new BackgroundStreamError(
+      "invalid_request",
+      "Configure your own AI provider before using AI translation",
+    )
+  }
+
+  const partStream = await createLocalStructuredObjectPartStream(
+    serializablePayload,
+    objectSchema,
+    options,
+  )
 
   return consumeStructuredObjectPartStream(partStream, {
     objectSchema,

@@ -31,6 +31,23 @@ vi.mock("@/utils/atoms/config", () => ({
   },
 }))
 
+vi.mock("@/components/llm-providers/use-feature-providers", () => ({
+  useFeatureProvider: () => ({
+    providers: [],
+    providerId: "microsoft-translate-default",
+    providerConfig: null,
+    setProviderId: vi.fn<(providerId: string) => void>(),
+  }),
+}))
+
+vi.mock("@/components/llm-providers/provider-selector", () => ({
+  default: () => <div data-testid="provider-selector" />,
+}))
+
+vi.mock("@/components/llm-providers/set-api-key-warning", () => ({
+  SetApiKeyWarning: () => null,
+}))
+
 describe("selection toolbar page sections", () => {
   beforeEach(() => {
     testState.selectionToolbar = structuredClone(DEFAULT_CONFIG.selectionToolbar)
@@ -50,22 +67,22 @@ describe("selection toolbar page sections", () => {
     })
   })
 
-  it("switches one built-in action at a time, leaving the other enabled", () => {
+  it("switches selection translation without exposing unrelated actions", () => {
     const selectionToolbar = testState.selectionToolbar!
 
     render(<ActionsSection />)
-    const [translate, speak] = screen.getAllByRole("switch")
+    const translate = screen.getByRole("switch")
+    expect(screen.getAllByRole("switch")).toHaveLength(1)
 
-    fireEvent.click(speak!)
+    fireEvent.click(translate)
 
     expect(setSelectionToolbarMock).toHaveBeenCalledWith({
       ...selectionToolbar,
       features: {
         ...selectionToolbar.features,
-        speak: { ...selectionToolbar.features.speak, enabled: false },
+        translate: { ...selectionToolbar.features.translate, enabled: false },
       },
     })
-    expect(translate).toBeChecked()
   })
 
   it("adds a disabled site without dropping the rest of the toolbar config", () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { cn } from "@/utils/styles/utils"
 
 export interface ConfigItemProps {
@@ -38,15 +38,34 @@ export function ConfigItem({
   titleClassName,
 }: ConfigItemProps) {
   const layout = LAYOUT[orientation]
+  const generatedId = useId()
+  const titleId = `${generatedId}-title`
+  const descriptionId = `${generatedId}-description`
 
   return (
-    <div id={id} className={cn("relative flex w-full", layout.root, className)}>
+    <div
+      id={id}
+      role="group"
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={descriptionId}
+      className={cn(
+        "options-config-item relative flex w-full",
+        `options-config-item--${orientation}`,
+        layout.root,
+        className,
+      )}
+    >
       <div className={layout.label}>
         <div className="flex flex-col items-start justify-start gap-1">
           {title && (
-            <h3 className={cn("text-sm leading-5 font-medium", titleClassName)}>{title}</h3>
+            <h3 id={titleId} className={cn("text-sm leading-5 font-medium", titleClassName)}>
+              {title}
+            </h3>
           )}
-          <div className="text-[13px] leading-[18px] text-pretty text-muted-foreground">
+          <div
+            id={descriptionId}
+            className="text-[13px] leading-[18px] text-pretty text-muted-foreground"
+          >
             {description}
           </div>
         </div>

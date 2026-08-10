@@ -2,6 +2,7 @@ import { i18n } from "@/utils/i18n"
 import { ConfigItem } from "../../../components/config-item"
 import { ConfigSection } from "../../../components/config-section"
 import { ThemeModeSelect } from "./theme-mode-select"
+import { ThemePresetSelect } from "./theme-preset-select"
 import { UiLanguageSelect } from "./ui-language-select"
 
 export function AppearanceAndLanguageSection() {
@@ -13,6 +14,14 @@ export function AppearanceAndLanguageSection() {
         description={i18n.t("options.preference.appearanceAndLanguage.theme.description")}
       >
         <ThemeModeSelect size="sm" />
+      </ConfigItem>
+      <ConfigItem
+        id="theme-preset"
+        orientation="vertical"
+        title={i18n.t("options.preference.appearanceAndLanguage.themePreset.title")}
+        description={i18n.t("options.preference.appearanceAndLanguage.themePreset.description")}
+      >
+        <ThemePresetSelect />
       </ConfigItem>
       <ConfigItem
         id="interface-language"

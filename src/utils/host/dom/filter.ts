@@ -235,6 +235,22 @@ function isInsideContentContainer(element: HTMLElement): boolean {
   return false
 }
 
+// Full-page translation should not turn compact site navigation controls into
+// bilingual paragraphs. Besides duplicating labels, the inserted wrappers can
+// make horizontal menus several screens wide (for example, MDN's top menu).
+// Keep the rule narrow: ordinary links and buttons outside navigation remain
+// translatable, while site-specific toolbar exceptions use built-in rules.
+function isNavigationInteractiveControl(element: HTMLElement): boolean {
+  const navigation = element.closest("nav, [role='navigation']")
+  if (navigation === null) return false
+
+  return (
+    element.closest(
+      "a[href], button, summary, [role='button'], [role='link'], [role='menuitem'], [role='tab']",
+    ) !== null
+  )
+}
+
 export function isDontWalkIntoAndDontTranslateAsChildElement(
   element: HTMLElement,
   config: Config,
@@ -242,6 +258,11 @@ export function isDontWalkIntoAndDontTranslateAsChildElement(
   // Cheap structural predicates first; the getComputedStyle check runs last
   // because it can force a style recalculation, and the full-page walk
   // evaluates this predicate for every element (#1881).
+  // Editing surfaces must remain owned by the host page. Inserting bilingual
+  // wrappers into contenteditable regions changes the user's draft and can
+  // corrupt rich-text editor selection/state.
+  if (element.isContentEditable) return true
+
   const dontWalkInvalidTag = getEffectiveTagSet(config, "dontWalkTags").has(element.tagName)
   if (dontWalkInvalidTag) return true
 
@@ -252,6 +273,9 @@ export function isDontWalkIntoAndDontTranslateAsChildElement(
     element.classList.contains(cls),
   )
   if (dontWalkVisuallyHidden) return true
+
+  const dontWalkNavigationControl = isNavigationInteractiveControl(element)
+  if (dontWalkNavigationControl) return true
 
   const dontWalkContent =
     config.translate.page.range !== "all" &&

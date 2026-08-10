@@ -25,7 +25,7 @@ export function SelectionSourceContent({
 
   return (
     <>
-      <div className="space-y-2">
+      <div className="selection-source-content space-y-2" data-slot="selection-source-content">
         <div className="flex items-start justify-between gap-2">
           <ScrollArea className={cn("min-w-0 flex-1", actionsExpanded && "h-18 overflow-hidden")}>
             <p

@@ -14,7 +14,6 @@ import {
   use,
   useCallback,
   useEffect,
-  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -41,6 +40,7 @@ import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
 import { translateTextCore } from "@/utils/host/translate/translate-text"
 import { getOrCreateWebPageContext } from "@/utils/host/translate/webpage-context"
 import { getOrGenerateWebPageSummary } from "@/utils/host/translate/webpage-summary"
+import { i18n } from "@/utils/i18n"
 import { onMessage, sendMessage } from "@/utils/message"
 import {
   isPageTranslationShortcutEmpty,
@@ -60,14 +60,11 @@ import {
   selectionSessionAtom,
   selectionToolbarTranslateRequestAtom,
 } from "../atoms"
-import { isSaveToNotebaseDialogOpenAtom } from "../custom-action-button/save-to-notebase-dialog-atom"
 import {
   createSelectionToolbarPrecheckError,
   createSelectionToolbarRuntimeError,
   isAbortError,
 } from "../inline-error"
-import { SaveSuggestionCard } from "../save-suggestion/save-suggestion-card"
-import { useSaveSuggestion } from "../save-suggestion/use-save-suggestion"
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
 import { TargetLanguageSelector } from "./target-language-selector"
 import { TranslationContent } from "./translation-content"
@@ -294,35 +291,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     [providersConfig],
   )
   const translateRequestKey = useMemo(() => JSON.stringify(translateRequest), [translateRequest])
-  const isSaveToNotebaseDialogOpen = useAtomValue(isSaveToNotebaseDialogOpenAtom)
-  const {
-    suggestion: saveSuggestion,
-    maybeFire: maybeFireSaveSuggestion,
-    cancel: cancelSaveSuggestion,
-    resetSession: resetSaveSuggestionSession,
-    markShownOnce: markSaveSuggestionShownOnce,
-  } = useSaveSuggestion()
-
-  // Suggestion identity must change whenever a translation re-run would produce
-  // different notes (target language / provider change bumps translateRequestKey;
-  // regenerate bumps rerunNonce). Keying only on popoverSessionKey would leave a
-  // stale old-language suggestion rendered after the new translation.
-  const saveSuggestionSessionKey = `${popoverSessionKey}:${translateRequestKey}:${rerunNonce}`
-
-  const fireSaveSuggestion = useEffectEvent(
-    (preparedText: string, providerId: string, providerConfig: LLMProviderConfig) => {
-      maybeFireSaveSuggestion({
-        sessionKey: saveSuggestionSessionKey,
-        selectionText: preparedText,
-        paragraphsText: paragraphsText ?? preparedText,
-        targetLangName: LANG_CODE_TO_EN_NAME[translateRequest.language.targetCode],
-        webTitle: titleText ?? "",
-        providerId,
-        providerConfig,
-      })
-    },
-  )
-
   const resetPopoverSession = useCallback((options?: { clearAnchor?: boolean }) => {
     setActiveSession(null)
     if (options?.clearAnchor) {
@@ -346,9 +314,8 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
       runIdRef.current += 1
       abortControllerRef.current?.abort()
       abortControllerRef.current = null
-      cancelSaveSuggestion()
     },
-    [cancelSaveSuggestion],
+    [],
   )
 
   // Anchor application is owned by SelectionPopover.Root (via requestOpen) so
@@ -546,27 +513,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     [activeSession?.id, resetTranslationState, selectionText, sourceSurface, translateRequest],
   )
 
-  const startTranslation = useEffectEvent((runId: number) => {
-    // Kick off the save suggestion together with a translation run that will
-    // actually start (mirrors runTranslation's prechecks so a run that only
-    // surfaces an error never fires a suggestion). Suggestions run on the
-    // user's selection-translate provider, so they only fire for LLM
-    // providers. The card renders only after the translation stream finishes.
-    const preparedText = prepareTranslationText(selectionText)
-    const provider = translateRequest.provider
-    if (
-      preparedText !== "" &&
-      provider?.kind === "local" &&
-      provider.config.enabled &&
-      isTranslateProviderConfig(provider.config) &&
-      isLLMProviderConfig(provider.config)
-    ) {
-      fireSaveSuggestion(preparedText, provider.id, provider.config)
-    }
-
-    void runTranslation(runId)
-  })
-
   useEffect(() => {
     if (!isOpen) {
       return undefined
@@ -586,7 +532,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     const runId = runIdRef.current + 1
     runIdRef.current = runId
 
-    startTranslation(runId)
+    void runTranslation(runId)
 
     return () => {
       cancelCurrentTranslation(runId)
@@ -597,6 +543,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     isOpen,
     popoverSessionKey,
     rerunNonce,
+    runTranslation,
     translateRequestKey,
   ])
 
@@ -613,7 +560,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           clearAnchor: pendingOpenRequestRef.current === null,
         })
         lastTranslationRunKeyRef.current = null
-        resetSaveSuggestionSession()
       }
 
       setIsOpen(nextOpen)
@@ -622,7 +568,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
       applyPendingSession,
       cancelCurrentTranslation,
       resetPopoverSession,
-      resetSaveSuggestionSession,
       resetTranslationState,
     ],
   )
@@ -634,15 +579,12 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
   const handleReuseRequest = useCallback(() => {
     cancelCurrentTranslation()
     resetTranslationState()
-    resetSaveSuggestionSession()
     applyPendingSession()
-    // Forces a rerun even when the same selection session is retriggered, and
-    // rotates the save-suggestion session key (which has no session id).
+    // Forces a rerun even when the same selection session is retriggered.
     setRerunNonce((prev) => prev + 1)
   }, [
     applyPendingSession,
     cancelCurrentTranslation,
-    resetSaveSuggestionSession,
     resetTranslationState,
   ])
 
@@ -760,7 +702,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
         onAnchorChange={setAnchor}
         actionsRef={popoverActionsRef}
         onReuseRequest={handleReuseRequest}
-        disablePointerDismissal={isSaveToNotebaseDialogOpen}
       >
         {children}
         <SelectionPopover.Content
@@ -769,7 +710,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           finalFocus={false}
         >
           <SelectionPopover.Header className="border-b">
-            <SelectionToolbarTitleContent title="Translation" icon="ri:translate" />
+            <SelectionToolbarTitleContent title={i18n.t("action.translation")} icon="ri:translate" />
             <div className="flex items-center gap-1">
               <TargetLanguageSelector />
               <SelectionPopover.Pin />
@@ -784,15 +725,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
               isTranslating={isTranslating}
               thinking={thinking}
             />
-            {!isTranslating &&
-              !!translatedText &&
-              !error &&
-              saveSuggestion?.sessionKey === saveSuggestionSessionKey && (
-                <SaveSuggestionCard
-                  suggestion={saveSuggestion}
-                  markShownOnce={markSaveSuggestionShownOnce}
-                />
-              )}
             <SelectionToolbarErrorAlert error={error} className="-mt-3" />
           </SelectionPopover.Body>
           <SelectionToolbarFooterContent

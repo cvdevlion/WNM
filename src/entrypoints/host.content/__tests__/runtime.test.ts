@@ -16,6 +16,7 @@ const {
   mockRegisterNodeTranslationTriggers,
   mockSendMessage,
   mockSetupUrlChangeListener,
+  mockStorageWatch,
 } = vi.hoisted(() => ({
   messageHandlers: new Map<string, (msg?: any) => any>(),
   managerInstances: [] as Array<{
@@ -23,6 +24,7 @@ const {
     start: ReturnType<typeof vi.fn>
     stop: ReturnType<typeof vi.fn>
     refreshSiteRuleCSS: ReturnType<typeof vi.fn>
+    restartForModeChange: ReturnType<typeof vi.fn>
     registerPageTranslationTriggers: ReturnType<typeof vi.fn>
   }>,
   mockBindTranslationShortcutKey: vi.fn<(...args: any[]) => any>(),
@@ -34,6 +36,13 @@ const {
   mockRegisterNodeTranslationTriggers: vi.fn<(...args: any[]) => any>(),
   mockSendMessage: vi.fn<(...args: any[]) => any>(),
   mockSetupUrlChangeListener: vi.fn<(...args: any[]) => any>(),
+  mockStorageWatch: vi.fn<(...args: any[]) => any>(),
+}))
+
+vi.mock("@/utils/atoms/storage-adapter", () => ({
+  storageAdapter: {
+    watch: mockStorageWatch,
+  },
 }))
 
 vi.mock("@/utils/content/page-language", () => ({
@@ -90,6 +99,8 @@ vi.mock("../translation-control/page-translation", () => ({
 
     refreshSiteRuleCSS = vi.fn<(...args: any[]) => any>(async () => {})
 
+    restartForModeChange = vi.fn<(...args: any[]) => any>(async () => {})
+
     registerPageTranslationTriggers = vi.fn<(...args: any[]) => any>(() =>
       vi.fn<(...args: any[]) => any>(),
     )
@@ -133,6 +144,7 @@ describe("bootstrapHostContent URL changes", () => {
     mockMountHostToast.mockReturnValue(vi.fn<(...args: any[]) => any>())
     mockRegisterNodeTranslationTriggers.mockReturnValue(vi.fn<(...args: any[]) => any>())
     mockBindTranslationShortcutKey.mockResolvedValue(vi.fn<(...args: any[]) => any>())
+    mockStorageWatch.mockReturnValue(vi.fn<(...args: any[]) => any>())
     mockOnMessage.mockImplementation((name: string, handler: (msg?: any) => any) => {
       messageHandlers.set(name, handler)
       return vi.fn<(...args: any[]) => any>()
@@ -143,6 +155,31 @@ describe("bootstrapHostContent URL changes", () => {
 
       return Promise.resolve(undefined)
     })
+  })
+
+  it("rebuilds an active translation when the persisted display mode changes", async () => {
+    const initialConfig = {
+      translate: {
+        mode: "bilingual",
+        page: { preload: { margin: 600, threshold: 0.1 } },
+      },
+    } as any
+    const { ctx, invalidate } = createContentScriptContext()
+
+    await bootstrapHostContent(ctx, initialConfig)
+    const manager = managerInstances[0]!
+    manager.isActive = true
+
+    const configListener = mockStorageWatch.mock.calls[0]?.[1]
+    expect(configListener).toBeTypeOf("function")
+    configListener({
+      ...initialConfig,
+      translate: { ...initialConfig.translate, mode: "translationOnly" },
+    })
+
+    expect(manager.restartForModeChange).toHaveBeenCalledOnce()
+
+    invalidate()
   })
 
   it("only refreshes site CSS on same-origin SPA navigation, keeping the session active", async () => {
