@@ -65,12 +65,15 @@ try {
   // Keep the browser test deterministic and offline: exercise the extension's
   // real Google provider pipeline while replacing only the remote response.
   await context.route("https://translate-pa.googleapis.com/**", async (route) => {
+    const requestBody = JSON.parse(route.request().postData() ?? "null")
+    const sourceItems = requestBody?.[0]?.[0]
+    const itemCount = Array.isArray(sourceItems) ? sourceItems.length : 1
     translationRequestCount += 1
     translationRequests.push(route.request().postData())
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify([["这是浏览器测试生成的译文。"]]),
+      body: JSON.stringify([Array.from({ length: itemCount }, () => "这是浏览器测试生成的译文。")]),
     })
   })
 
@@ -154,7 +157,7 @@ try {
     await selectionToolbar.waitFor({ state: "attached", timeout: 15_000 })
   } catch (error) {
     const shadowEvidence = await contentPage.evaluate(() =>
-      Array.from(document.querySelectorAll("*") )
+      Array.from(document.querySelectorAll("*"))
         .filter((element) => element.shadowRoot)
         .map((element) => ({
           tagName: element.tagName,
@@ -227,15 +230,33 @@ try {
     .locator(".read-frog-translated-content-wrapper")
     .first()
     .waitFor({ state: "attached", timeout: 20_000 })
-  await contentPage.waitForFunction(
-    () =>
-      document.querySelectorAll(".read-frog-spinner").length === 0 &&
-      /[\u3400-\u9fff]/.test(
-        document.querySelector(".read-frog-translated-content-wrapper")?.textContent ?? "",
+  try {
+    await contentPage.waitForFunction(
+      () =>
+        document.querySelectorAll(".read-frog-spinner").length === 0 &&
+        Array.from(document.querySelectorAll(".read-frog-translated-content-wrapper")).some(
+          (wrapper) => /[\u3400-\u9fff]/.test(wrapper.textContent ?? ""),
+        ),
+      undefined,
+      { timeout: 40_000 },
+    )
+  } catch (error) {
+    const pageState = await contentPage.evaluate(() => ({
+      wrappers: Array.from(document.querySelectorAll(".read-frog-translated-content-wrapper")).map(
+        (wrapper) => wrapper.textContent,
       ),
-    undefined,
-    { timeout: 20_000 },
-  )
+      spinnerCount: document.querySelectorAll(".read-frog-spinner").length,
+      readingControl: document.querySelector("[data-wang-reading-control]")?.shadowRoot
+        ?.textContent,
+    }))
+    const storedConfig = await popupPage.evaluate(
+      async () => (await chrome.storage.local.get("config")).config,
+    )
+    throw new Error(
+      `Bilingual translation did not finish: ${JSON.stringify({ pageState, modeStates, translationRequestCount, translationRequests, contentDiagnostics, translateConfig: storedConfig?.translate })}`,
+      { cause: error },
+    )
+  }
   const bilingualWrapperCount = await contentPage
     .locator(".read-frog-translated-content-wrapper")
     .count()

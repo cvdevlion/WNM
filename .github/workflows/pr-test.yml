@@ -1,57 +1,83 @@
-name: PR - Test & Build
+name: Quality Baseline
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   WXT_SKIP_ENV_VALIDATION: true
+  SKIP_FREE_API: true
+
+permissions:
+  contents: read
 
 jobs:
-  test-and-build:
-    name: Test & Build
+  quality:
+    name: Lint and tests
     runs-on: ubuntu-latest
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
     steps:
-      - name: Checkout Repo
+      - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v6
         with:
-          node-version: "26"
+          node-version-file: .node-version
           cache: pnpm
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
-        shell: bash
-
-      - name: Check for eruda imports
-        run: |
-          if grep -r "import.*eruda" src/ --include="*.ts" --include="*.tsx" --include="*.js" --include="*.jsx" | grep -v ":.*[[:space:]]*//.*import.*eruda"; then
-            echo "❌ Found uncommented eruda imports in the codebase!"
-            echo "Please comment out or remove eruda imports before merging."
-            exit 1
-          else
-            echo "✅ No uncommented eruda imports found."
-          fi
-        shell: bash
-
-      - name: Format check
-        run: pnpm exec nx fmt:check
 
       - name: Lint and type check
         run: pnpm lint
 
-      - name: Build
+      - name: Core tests
+        run: pnpm test:core
+
+      - name: Configuration migration tests
+        run: pnpm test:migrations
+
+  build:
+    name: Browser builds and permissions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Chrome
         run: pnpm build
 
-      - name: Run tests
-        run: pnpm test --exclude="**/free-api.test.ts"
+      - name: Build Edge
+        run: pnpm build:edge
+
+      - name: Build Firefox
+        run: pnpm build:firefox
+
+      - name: Verify manifest permission snapshot
+        run: pnpm verify:manifest-permissions

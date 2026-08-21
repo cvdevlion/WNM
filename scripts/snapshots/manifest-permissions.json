@@ -1,0 +1,56 @@
+{
+  "chrome-mv3": {
+    "permissions": ["alarms", "contextMenus", "scripting", "storage", "tabs", "webNavigation"],
+    "hostPermissions": ["*://*/*"],
+    "contentScripts": [
+      {
+        "js": ["content-scripts/host.js", "content-scripts/selection.js"],
+        "matches": ["*://*/*", "file:///*"],
+        "runAt": "document_idle",
+        "world": "ISOLATED"
+      },
+      {
+        "js": ["content-scripts/input-injector.js"],
+        "matches": ["*://*/*"],
+        "runAt": "document_start",
+        "world": "MAIN"
+      }
+    ]
+  },
+  "edge-mv3": {
+    "permissions": ["alarms", "contextMenus", "scripting", "storage", "tabs", "webNavigation"],
+    "hostPermissions": ["*://*/*"],
+    "contentScripts": [
+      {
+        "js": ["content-scripts/host.js", "content-scripts/selection.js"],
+        "matches": ["*://*/*", "file:///*"],
+        "runAt": "document_idle",
+        "world": "ISOLATED"
+      },
+      {
+        "js": ["content-scripts/input-injector.js"],
+        "matches": ["*://*/*"],
+        "runAt": "document_start",
+        "world": "MAIN"
+      }
+    ]
+  },
+  "firefox-mv3": {
+    "permissions": ["alarms", "contextMenus", "scripting", "storage", "tabs", "webNavigation"],
+    "hostPermissions": ["*://*/*"],
+    "contentScripts": [
+      {
+        "js": ["content-scripts/host.js", "content-scripts/selection.js"],
+        "matches": ["*://*/*", "file:///*"],
+        "runAt": "document_idle",
+        "world": "ISOLATED"
+      },
+      {
+        "js": ["content-scripts/input-injector.js"],
+        "matches": ["*://*/*"],
+        "runAt": "document_start",
+        "world": "MAIN"
+      }
+    ]
+  }
+}

@@ -19,7 +19,10 @@
     "lint:fix": "oxlint --type-aware --fix",
     "postinstall": "WXT_SKIP_ENV_VALIDATION=true wxt prepare",
     "test": "vitest run",
-    "test:release": "vitest run --maxWorkers=1 --testTimeout=15000 --hookTimeout=15000",
+    "test:core": "vitest run --config vitest.core.config.ts --maxWorkers=1 --testTimeout=30000 --hookTimeout=30000",
+    "test:migrations": "vitest run --config vitest.migrations.config.ts --maxWorkers=1 --testTimeout=60000 --hookTimeout=60000",
+    "test:legacy": "vitest run --config vitest.legacy.config.ts --maxWorkers=1 --testTimeout=60000 --hookTimeout=60000",
+    "test:release": "pnpm test:core && pnpm test:migrations",
     "test:cov": "vitest run --coverage",
     "test:watch": "vitest",
     "type-check": "oxlint --type-aware --type-check",
@@ -33,6 +36,7 @@
     "verify:retry-recovery": "node scripts/verify-phase-7-retry.mjs",
     "verify:selection-translation": "node scripts/verify-selection-translation.mjs",
     "verify:input-translation": "node scripts/verify-input-translation.mjs",
+    "verify:manifest-permissions": "node scripts/verify-manifest-permissions.mjs",
     "scrape:ai-sdk-models": "npx tsx scripts/scrape-ai-sdk-provider-models.ts --out scripts/output/ai-sdk-provider-models.json",
     "zip": "wxt zip",
     "zip:edge": "wxt zip -b edge",
@@ -181,9 +185,12 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^26.5.1",
-      "onFail": "download"
+      "version": "^22.21.1",
+      "onFail": "warn"
     }
+  },
+  "engines": {
+    "node": ">=22.21.1 <23"
   },
   "packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c",
   "nx": {

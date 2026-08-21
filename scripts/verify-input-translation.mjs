@@ -74,6 +74,11 @@ try {
     waitUntil: "domcontentloaded",
   })
   await settingsPage.locator(".popup-shell").waitFor({ state: "visible", timeout: 15_000 })
+  await settingsPage.waitForFunction(
+    async () => Boolean((await chrome.storage.local.get("config")).config),
+    undefined,
+    { timeout: 30_000 },
+  )
   const direction = await settingsPage.evaluate(async () => {
     const stored = await chrome.storage.local.get("config")
     const config = stored.config
