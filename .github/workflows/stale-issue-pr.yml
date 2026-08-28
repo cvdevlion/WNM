@@ -1,10 +1,16 @@
 name: Maintenance - Stale Issues & PRs
 
+# Inherited from Read Frog. This fork is still in active development and does
+# not need daily stale-marking. The previous midnight UTC cron also failed every
+# day: actions/stale needs issues/PR write access, but the default GITHUB_TOKEN
+# is read-only, so GitHub emailed a failed-run notification to the owner.
 on:
-  schedule:
-    - cron: "0 0 * * *"
-
   workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
 
 jobs:
   stale:

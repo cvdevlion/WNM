@@ -1,9 +1,9 @@
 name: Release Extension
 
 on:
-  push:
-    branches:
-      - main
+  # Inherited from Read Frog. Automatic publish on every main push would fail
+  # here (no store/Discord/changeset secrets) and email the owner. Keep manual
+  # rebuilds only until Wang Ningmei has its own release process.
   workflow_dispatch:
     inputs:
       tag:
