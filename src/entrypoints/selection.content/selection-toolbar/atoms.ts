@@ -1,16 +1,10 @@
 import type { ContextSnapshot, SelectionSnapshot } from "../utils"
 import type { Config } from "@/types/config/config"
-import type { SelectionToolbarCustomAction } from "@/types/config/selection-toolbar"
-import type {
-  CustomActionProviderRef,
-  SelectionToolbarTranslateProviderRef,
-} from "@/utils/providers/provider-registry"
+import type { SelectionToolbarTranslateProviderRef } from "@/utils/providers/provider-registry"
 import { dequal } from "dequal"
 import { atom } from "jotai"
-import { atomFamily } from "jotai-family"
 import { selectAtom } from "jotai/utils"
 import { configAtom } from "@/utils/atoms/config"
-import { findSelectionToolbarAction } from "@/utils/custom-actions"
 import { resolveProviderRefForCapability } from "@/utils/providers/provider-registry"
 import { buildContextSnapshot } from "../utils"
 
@@ -92,12 +86,6 @@ export interface SelectionToolbarTranslateRequestSlice {
   provider: SelectionToolbarTranslateProviderRef | null
 }
 
-export interface SelectionToolbarCustomActionRequestSlice {
-  language: Config["language"]
-  action: SelectionToolbarCustomAction | null
-  provider: CustomActionProviderRef | null
-}
-
 function createSelectionToolbarTranslateRequestSliceAtom() {
   return selectAtom(
     configAtom,
@@ -115,32 +103,5 @@ function createSelectionToolbarTranslateRequestSliceAtom() {
   )
 }
 
-function createSelectionToolbarCustomActionRequestSliceAtom(actionId: string) {
-  return selectAtom(
-    configAtom,
-    (config): SelectionToolbarCustomActionRequestSlice => {
-      const candidate = findSelectionToolbarAction(config.selectionToolbar, actionId)
-      const action = candidate && candidate.enabled !== false ? candidate : null
-
-      return {
-        language: config.language,
-        action,
-        provider: action
-          ? resolveProviderRefForCapability(
-              "selectionToolbar.customAction",
-              config.providersConfig,
-              action.providerId,
-            )
-          : null,
-      }
-    },
-    dequal,
-  )
-}
-
 export const selectionToolbarTranslateRequestAtom =
   createSelectionToolbarTranslateRequestSliceAtom()
-
-export const selectionToolbarCustomActionRequestAtomFamily = atomFamily((actionId: string) =>
-  createSelectionToolbarCustomActionRequestSliceAtom(actionId),
-)

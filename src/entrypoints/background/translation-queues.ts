@@ -6,7 +6,7 @@ import type {
   RequestQueueConfig,
   TranslationTextFormat,
 } from "@/types/config/translate"
-import type { SubtitlePromptContext, WebPagePromptContext } from "@/types/content"
+import type { WebPagePromptContext } from "@/types/content"
 import type { PromptResolver } from "@/utils/host/translate/api/ai"
 import { browser, storage } from "#imports"
 import { isLLMProviderConfig } from "@/types/config/provider"
@@ -22,7 +22,6 @@ import { generateArticleSummary } from "@/utils/content/summary"
 import { cleanText } from "@/utils/content/utils"
 import { db } from "@/utils/db/dexie/db"
 import { Sha256Hex } from "@/utils/hash"
-import { microsoftTranslate } from "@/utils/host/translate/api/microsoft"
 import {
   executeGoogleTranslateBatch,
   executeTranslate,
@@ -35,7 +34,6 @@ import {
 import { normalizePromptContextValue } from "@/utils/host/translate/translate-text"
 import { logger } from "@/utils/logger"
 import { onMessage } from "@/utils/message"
-import { getSubtitlesTranslatePrompt } from "@/utils/prompts/subtitles"
 import { getTranslatePrompt } from "@/utils/prompts/translate"
 import { BatchQueue } from "@/utils/request/batch-queue"
 import { CancelledScopeRegistry, TranslationCancelledError } from "@/utils/request/cancellation"
@@ -160,58 +158,6 @@ async function getOrGenerateWebPageSummary(
   }
 }
 
-async function getOrGenerateSubtitleSummary(
-  videoTitle: string,
-  subtitlesContext: string,
-  providerConfig: LLMProviderConfig,
-  requestQueue: RequestQueue,
-): Promise<string | null> {
-  const preparedText = cleanText(subtitlesContext)
-  if (!preparedText) {
-    return null
-  }
-
-  const textHash = Sha256Hex(preparedText)
-  const cacheKey = Sha256Hex(textHash, JSON.stringify(providerConfig))
-
-  const cached = await db.articleSummaryCache.get(cacheKey)
-  if (cached) {
-    logger.info("Using cached summary")
-    return cached.summary
-  }
-
-  const thunk = async (signal?: AbortSignal) => {
-    const cachedAgain = await db.articleSummaryCache.get(cacheKey)
-    if (cachedAgain) {
-      return cachedAgain.summary
-    }
-
-    const summary = await generateArticleSummary(videoTitle, subtitlesContext, providerConfig, {
-      signal,
-    })
-    if (!summary) {
-      return ""
-    }
-
-    await db.articleSummaryCache.put({
-      key: cacheKey,
-      summary,
-      createdAt: new Date(),
-    })
-
-    logger.info("Generated and cached new summary")
-    return summary
-  }
-
-  try {
-    const summary = await requestQueue.enqueue(thunk, Date.now(), cacheKey)
-    return summary || null
-  } catch (error) {
-    logger.warn("Failed to get/generate summary:", error)
-    return null
-  }
-}
-
 export interface TranslateBatchData<TContext = unknown> {
   text: string
   langConfig: Config["language"]
@@ -247,7 +193,7 @@ interface TranslationQueueSetupConfig<TContext = unknown> {
   promptResolver: PromptResolver<TContext>
   // Present only for queues whose requests carry cancellation scopes.
   isScopeCancelled?: (scopeKey: string) => boolean
-  queueName: "webpage" | "subtitles"
+  queueName: "webpage"
   // "default" means the user's stored config could not be loaded — the queue
   // is running on DEFAULT_CONFIG values (rate 8 / capacity 60), NOT what the
   // options page shows. Logged loudly so support reports are diagnosable.
@@ -370,7 +316,7 @@ async function createTranslationQueues<TContext>(config: TranslationQueueSetupCo
  * every translation message rejected.
  */
 async function loadQueueSetupConfig(
-  queueName: "webpage" | "subtitles",
+  queueName: "webpage",
   selectConfig: (config: Config) => {
     requestQueueConfig: RequestQueueConfig
     batchQueueConfig: BatchQueueConfig
@@ -399,7 +345,7 @@ async function loadQueueSetupConfig(
  * leaving the live queue on stale values.
  */
 function watchQueueConfig(
-  queueName: "webpage" | "subtitles",
+  queueName: "webpage",
   queuesPromise: Promise<{
     requestQueue: RequestQueue
     batchQueue: { setBatchConfig: (config: Partial<BatchQueueConfig>) => void }
@@ -662,101 +608,5 @@ export function setUpWebPageTranslationQueue(): void {
       batchQueue.cancelWhere((scope) => scope.startsWith(prefix))
       requestQueue.cancelWhere((scope) => scope.startsWith(prefix))
     })
-  })
-}
-
-const selectSubtitlesQueueConfig = (config: Config) => ({
-  requestQueueConfig: config.videoSubtitles.requestQueueConfig,
-  batchQueueConfig: config.videoSubtitles.batchQueueConfig,
-})
-
-/**
- * Set up subtitles translation queue and message handlers
- */
-export function setUpSubtitlesTranslationQueue(): void {
-  const queuesPromise = loadQueueSetupConfig("subtitles", selectSubtitlesQueueConfig).then(
-    ({ requestQueueConfig, batchQueueConfig, configSource }) =>
-      createTranslationQueues({
-        requestQueueConfig,
-        batchQueueConfig,
-        promptResolver: getSubtitlesTranslatePrompt,
-        queueName: "subtitles",
-        configSource,
-      }),
-  )
-
-  watchQueueConfig("subtitles", queuesPromise, selectSubtitlesQueueConfig)
-
-  onMessage("enqueueSubtitlesTranslateRequest", async (message) => {
-    const { requestQueue, batchQueue } = await queuesPromise
-    const {
-      data: {
-        text,
-        langConfig,
-        providerConfig,
-        scheduleAt,
-        hash,
-        webTitle,
-        webDescription,
-        summary,
-      },
-    } = message
-
-    if (hash) {
-      const cached = await db.translationCache.get(hash)
-      if (cached) {
-        return cached.translation
-      }
-    }
-
-    let result: string
-    const context: SubtitlePromptContext = {
-      webTitle: normalizePromptContextValue(webTitle),
-      webDescription: normalizePromptContextValue(webDescription),
-      videoSummary: normalizePromptContextValue(summary),
-    }
-
-    if (shouldUseBatchQueue(providerConfig)) {
-      const data = { text, langConfig, providerConfig, hash, scheduleAt, context }
-      result = await batchQueue.enqueue(data)
-    } else {
-      const thunk = (signal?: AbortSignal) =>
-        executeTranslate(text, langConfig, providerConfig, getSubtitlesTranslatePrompt, { signal })
-      result = await requestQueue.enqueue(thunk, scheduleAt, hash)
-    }
-
-    if (result && hash) {
-      await db.translationCache.put({
-        key: hash,
-        translation: result,
-        createdAt: new Date(),
-      })
-    }
-
-    return result
-  })
-
-  onMessage("getSubtitlesSummary", async (message) => {
-    const { requestQueue } = await queuesPromise
-    const { videoTitle, subtitlesContext, providerConfig } = message.data
-
-    if (!isLLMProviderConfig(providerConfig) || !videoTitle || !subtitlesContext) {
-      return null
-    }
-
-    return await getOrGenerateSubtitleSummary(
-      videoTitle,
-      subtitlesContext,
-      providerConfig,
-      requestQueue,
-    )
-  })
-
-  onMessage("microsoftBatchTranslate", async (message) => {
-    const { requestQueue } = await queuesPromise
-    const { texts, fromLang, toLang } = message.data
-    const hash = Sha256Hex("ms-batch", fromLang, toLang, ...texts)
-    const thunk = (signal?: AbortSignal) => microsoftTranslate(texts, fromLang, toLang, { signal })
-    return requestQueue.enqueue(thunk, Date.now(), hash)
   })
 }

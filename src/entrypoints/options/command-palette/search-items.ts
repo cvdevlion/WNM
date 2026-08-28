@@ -124,15 +124,6 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.apiProviders.title",
   },
 
-  // Custom Actions page
-  {
-    sectionId: "custom-actions",
-    route: "/custom-actions",
-    titleKey: "options.selectionToolbar.customActions.title",
-    descriptionKey: "options.selectionToolbar.customActions.description",
-    pageKey: "options.selectionToolbar.customActions.title",
-  },
-
   // Translation page
   {
     sectionId: "translation-mode",
@@ -261,36 +252,6 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.translation.title",
   },
 
-  // Floating Button page
-  {
-    sectionId: "floating-button-toggle",
-    route: "/floating-button",
-    titleKey: "options.floatingButton.enable.title",
-    descriptionKey: "options.floatingButton.enable.description",
-    pageKey: "options.floatingButton.title",
-  },
-  {
-    sectionId: "floating-button-side",
-    route: "/floating-button",
-    titleKey: "options.floatingButton.display.side.title",
-    descriptionKey: "options.floatingButton.display.side.description",
-    pageKey: "options.floatingButton.title",
-  },
-  {
-    sectionId: "floating-button-disabled-sites",
-    route: "/floating-button",
-    titleKey: "options.floatingButton.display.disabledSites.title",
-    descriptionKey: "options.floatingButton.display.disabledSites.description",
-    pageKey: "options.floatingButton.title",
-  },
-  {
-    sectionId: "floating-button-click-action",
-    route: "/floating-button",
-    titleKey: "options.floatingButton.clickAction.title",
-    descriptionKey: "options.floatingButton.clickAction.description",
-    pageKey: "options.floatingButton.title",
-  },
-
   // Selection Toolbar page
   {
     sectionId: "selection-toolbar-toggle",
@@ -325,7 +286,7 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
   // Context Menu page
   {
     sectionId: "context-menu-translate",
-    route: "/context-menu",
+    route: "/preference",
     titleKey: "options.contextMenu.enable.title",
     descriptionKey: "options.contextMenu.enable.description",
     pageKey: "options.contextMenu.title",
@@ -360,110 +321,6 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     titleKey: "options.inputTranslation.languages.cycle.title",
     descriptionKey: "options.inputTranslation.languages.cycle.description",
     pageKey: "options.inputTranslation.title",
-  },
-
-  // Video Subtitles page
-  {
-    sectionId: "subtitles-enable",
-    route: "/video-subtitles",
-    titleKey: "options.videoSubtitles.preference.enable.title",
-    descriptionKey: "options.videoSubtitles.preference.enable.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    sectionId: "subtitles-auto-start",
-    route: "/video-subtitles",
-    titleKey: "options.videoSubtitles.preference.autoStart.title",
-    descriptionKey: "options.videoSubtitles.preference.autoStart.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    sectionId: "subtitles-ai-segmentation",
-    route: "/video-subtitles",
-    titleKey: "options.videoSubtitles.preference.aiSegmentation.title",
-    descriptionKey: "options.videoSubtitles.preference.aiSegmentation.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    sectionId: "subtitles-ai-quota",
-    route: "/video-subtitles",
-    titleKey: "options.videoSubtitles.aiQuota.title",
-    descriptionKey: "options.videoSubtitles.aiQuota.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    // Its own page, drilled into from the Video Subtitles page's Subtitle style section.
-    sectionId: "subtitles-style",
-    route: "/video-subtitles/style",
-    titleKey: "options.videoSubtitles.style.title",
-    descriptionKey: "options.videoSubtitles.style.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    // Its own page, drilled into from the Video Subtitles page's Custom prompts section.
-    sectionId: "subtitles-custom-prompts",
-    route: "/video-subtitles/prompts",
-    titleKey: "options.videoSubtitles.customPrompts.title",
-    descriptionKey: "options.videoSubtitles.customPrompts.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    // On the Subtitle queue page, drilled into from the Video Subtitles page.
-    sectionId: "subtitles-request-rate",
-    route: "/video-subtitles/subtitles-queue",
-    titleKey: "options.videoSubtitles.subtitlesQueue.requestQueueConfig.title",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    sectionId: "subtitles-request-batch",
-    route: "/video-subtitles/subtitles-queue",
-    titleKey: "options.videoSubtitles.subtitlesQueue.batchQueueConfig.title",
-    descriptionKey: "options.videoSubtitles.subtitlesQueue.batchQueueConfig.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-  {
-    sectionId: "clear-ai-segmentation-cache",
-    route: "/video-subtitles",
-    titleKey: "options.videoSubtitles.cache.clearCache.title",
-    descriptionKey: "options.videoSubtitles.cache.clearCache.description",
-    pageKey: "options.videoSubtitles.title",
-  },
-
-  // Text to Speech page
-  {
-    sectionId: "language-voice",
-    route: "/tts",
-    titleKey: "options.tts.voice.language.title",
-    descriptionKey: "options.tts.voice.language.description",
-    pageKey: "options.tts.title",
-  },
-  {
-    sectionId: "tts-voice",
-    route: "/tts",
-    titleKey: "options.tts.voice.fallback.title",
-    descriptionKey: "options.tts.voice.fallback.description",
-    pageKey: "options.tts.title",
-  },
-  {
-    sectionId: "tts-rate",
-    route: "/tts",
-    titleKey: "options.tts.speech.rate.title",
-    descriptionKey: "options.tts.speech.rate.description",
-    pageKey: "options.tts.title",
-  },
-  {
-    sectionId: "tts-pitch",
-    route: "/tts",
-    titleKey: "options.tts.speech.pitch.title",
-    descriptionKey: "options.tts.speech.pitch.description",
-    pageKey: "options.tts.title",
-  },
-  {
-    sectionId: "tts-volume",
-    route: "/tts",
-    titleKey: "options.tts.speech.volume.title",
-    descriptionKey: "options.tts.speech.volume.description",
-    pageKey: "options.tts.title",
   },
 ] satisfies SearchItemDefinition[]
 

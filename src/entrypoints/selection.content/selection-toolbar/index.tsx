@@ -504,9 +504,9 @@ export function SelectionToolbar() {
     return () => window.removeEventListener(DropEvent, handler)
   }, [])
 
-  // External selections (e.g. the readfrog.app ebook reader) relay in-book
-  // selections that never touch this frame's Selection API, so they enter
-  // through CustomEvents and reuse the same state mutations as handleMouseUp
+  // External selections relay in-book selections that never touch this frame's
+  // Selection API, so they enter through CustomEvents and reuse the same state
+  // mutations as handleMouseUp. The upstream ebook bridge is disabled.
   useEffect(() => {
     const handleExternalSelectionOpen = (e: Event) => {
       const detail = (e as CustomEvent<EbookBridgeSelectionPayload>).detail

@@ -8,16 +8,6 @@ import { configAtom } from "@/utils/atoms/config"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { CopyButton } from "../copy-button"
 import { ContextDetailsButton, RegenerateButton } from "../selection-toolbar-footer-content"
-import { SpeakButton } from "../speak-button"
-
-vi.mock("@/hooks/use-text-to-speech", () => ({
-  useTextToSpeech: () => ({
-    play: vi.fn<(...args: any[]) => any>(),
-    stop: vi.fn<(...args: any[]) => any>(),
-    isFetching: false,
-    isPlaying: false,
-  }),
-}))
 
 describe("selection action tooltips", () => {
   const writeTextMock = vi.fn<(...args: any[]) => any>()
@@ -74,7 +64,6 @@ describe("selection action tooltips", () => {
       expect(document.querySelector("[data-slot='tooltip-content']")).toBeNull()
     })
   }
-
   it("renders the copy tooltip above selection popovers", async () => {
     const { container } = renderWithProviders(<CopyButton text="Copied text" />)
     const trigger = container.querySelector("[data-slot='tooltip-trigger']")
@@ -86,7 +75,6 @@ describe("selection action tooltips", () => {
     expect(tooltip).toHaveTextContent("action.copy")
     expect(positioner).toHaveClass("z-50")
   })
-
   it("keeps the copy tooltip open after click and updates its text", async () => {
     const { container } = renderWithProviders(<CopyButton text="Copied text" />)
     const trigger = container.querySelector("[data-slot='tooltip-trigger']")
@@ -106,7 +94,6 @@ describe("selection action tooltips", () => {
 
     expect(writeTextMock).toHaveBeenCalledWith("Copied text")
   })
-
   it("reports clipboard failures without showing a false success state", async () => {
     writeTextMock.mockRejectedValueOnce(new Error("Clipboard permission denied"))
     const { container } = renderWithProviders(<CopyButton text="Copied text" />)
@@ -122,19 +109,6 @@ describe("selection action tooltips", () => {
     })
     expect(trigger).toHaveAttribute("aria-label", "action.copyFailed")
   })
-
-  it("renders the speak tooltip above selection popovers", async () => {
-    const { container } = renderWithProviders(<SpeakButton text="Speak text" />)
-    const trigger = container.querySelector("[data-slot='tooltip-trigger']")
-
-    expect(trigger).toBeTruthy()
-
-    const { tooltip, positioner } = await openTooltip(trigger!)
-
-    expect(tooltip).toHaveTextContent("action.speak")
-    expect(positioner).toHaveClass("z-50")
-  })
-
   it("renders the regenerate tooltip above selection popovers", async () => {
     const { container } = renderWithProviders(
       <RegenerateButton onRegenerate={vi.fn<(...args: any[]) => any>()} />,
@@ -148,7 +122,6 @@ describe("selection action tooltips", () => {
     expect(tooltip).toHaveTextContent("action.regenerate")
     expect(positioner).toHaveClass("z-50")
   })
-
   it("renders the context details tooltip above selection popovers", async () => {
     const { container } = renderWithProviders(
       <ContextDetailsButton titleText="Title" paragraphsText="Context" />,
@@ -162,25 +135,6 @@ describe("selection action tooltips", () => {
     expect(tooltip).toHaveTextContent("action.viewContextDetails")
     expect(positioner).toHaveClass("z-50")
   })
-
-  it("keeps the speak tooltip open after click", async () => {
-    const { container } = renderWithProviders(<SpeakButton text="Speak text" />)
-    const trigger = container.querySelector("[data-slot='tooltip-trigger']")
-
-    expect(trigger).toBeTruthy()
-
-    const { tooltip: initialTooltip } = await openTooltip(trigger!)
-    expect(initialTooltip).toHaveTextContent("action.speak")
-
-    fireEvent.click(trigger!)
-
-    await waitFor(() => {
-      expect(document.querySelector("[data-slot='tooltip-content']")).toHaveTextContent(
-        "action.speak",
-      )
-    })
-  })
-
   it("keeps the regenerate tooltip open after click", async () => {
     const onRegenerate = vi.fn<(...args: any[]) => any>()
     const { container } = renderWithProviders(<RegenerateButton onRegenerate={onRegenerate} />)
@@ -201,7 +155,6 @@ describe("selection action tooltips", () => {
 
     expect(onRegenerate).toHaveBeenCalledTimes(1)
   })
-
   it("keeps the context details tooltip open after click", async () => {
     const { container } = renderWithProviders(
       <ContextDetailsButton titleText="Title" paragraphsText="Context" />,
@@ -221,7 +174,6 @@ describe("selection action tooltips", () => {
       )
     })
   })
-
   it("closes the copy tooltip after hover leave", async () => {
     const { container } = renderWithProviders(<CopyButton text="Copied text" />)
     const trigger = container.querySelector("[data-slot='tooltip-trigger']")
@@ -230,16 +182,6 @@ describe("selection action tooltips", () => {
 
     await expectTooltipClosesOnHoverLeave(trigger!)
   })
-
-  it("closes the speak tooltip after hover leave", async () => {
-    const { container } = renderWithProviders(<SpeakButton text="Speak text" />)
-    const trigger = container.querySelector("[data-slot='tooltip-trigger']")
-
-    expect(trigger).toBeTruthy()
-
-    await expectTooltipClosesOnHoverLeave(trigger!)
-  })
-
   it("closes the regenerate tooltip after hover leave", async () => {
     const { container } = renderWithProviders(
       <RegenerateButton onRegenerate={vi.fn<(...args: any[]) => any>()} />,
@@ -250,7 +192,6 @@ describe("selection action tooltips", () => {
 
     await expectTooltipClosesOnHoverLeave(trigger!)
   })
-
   it("closes the context details tooltip after hover leave", async () => {
     const { container } = renderWithProviders(
       <ContextDetailsButton titleText="Title" paragraphsText="Context" />,

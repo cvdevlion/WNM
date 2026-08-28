@@ -24,9 +24,9 @@ const monorepoRoot = process.env.WXT_MONOREPO_PATH
 export default defineConfig({
   srcDir: "src",
   imports: false,
-  // Core release surfaces: page translation plus the focused selection-
-  // translation overlay. Broader upstream learning, subtitle and side-panel
-  // entrypoints stay unregistered until they fit Wang Ningmei's scope.
+  // First-release surfaces: page translation plus focused selection and
+  // input-box translation. Learning, subtitle, and side-panel entrypoints
+  // have been removed from this tree.
   filterEntrypoints: [
     "background",
     "host",
