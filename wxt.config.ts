@@ -26,7 +26,7 @@ export default defineConfig({
   imports: false,
   // Core release surfaces: page translation plus the focused selection-
   // translation overlay. Broader upstream learning, subtitle and side-panel
-  // entrypoints stay unregistered until they fit Wang Zhong Wang's scope.
+  // entrypoints stay unregistered until they fit Wang Ningmei's scope.
   filterEntrypoints: [
     "background",
     "host",
@@ -148,7 +148,7 @@ export default defineConfig({
               name: "check-api-key-env",
               buildStart() {
                 z.object(
-                  // Wang Zhong Wang has no hosted account, analytics, or shared-AI service.
+                  // Wang Ningmei has no hosted account, analytics, or shared-AI service.
                   // Keep validating any explicitly supplied values, but do not require the
                   // upstream Google OAuth/PostHog production configuration.
                   createExtensionClientEnvSchema(false, shouldSkipEnvValidation),

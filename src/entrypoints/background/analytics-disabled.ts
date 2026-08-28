@@ -6,8 +6,8 @@ import type {
 import { onMessage } from "@/utils/message"
 
 /**
- * The upstream translation queue supports a remote prompt experiment. Wang Zhong
- * Wang deliberately has no analytics or remote feature-flag service, so these
+ * The upstream translation queue supports a remote prompt experiment. Wang Ningmei
+ * deliberately has no analytics or remote feature-flag service, so these
  * adapters preserve the queue protocol while always selecting the normal prompt.
  */
 export async function resolvePromptExperimentVariant(

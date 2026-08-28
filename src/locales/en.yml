@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: "Wang Zhong Wang - Web Translator"
+name: Wang Ningmei
+extName: "Wang Ningmei - Web Translator"
 extDescription: An open-source multilingual browser extension for clear, comfortable web translation.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -129,7 +129,7 @@ options:
   skipToContent: Skip to main content
   home:
     navTitle: Overview
-    title: Wang Zhong Wang
+    title: Wang Ningmei
     description: Review your current translation setup or adjust common settings.
     heroTitle: True friendship knows no distance; ten thousand miles feel as near.
     providersDescription: Add your translation or AI service and keep API keys in this browser.
@@ -401,7 +401,7 @@ options:
     duplicate: This pattern is already in the list
   preference:
     title: Preferences
-    pageDescription: Set how Wang Zhong Wang looks, where it runs, and how your local config is backed up.
+    pageDescription: Set how Wang Ningmei looks, where it runs, and how your local config is backed up.
     appearanceAndLanguage:
       title: Appearance & language
       theme:

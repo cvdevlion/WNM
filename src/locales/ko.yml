@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: Wang Zhong Wang - 웹 번역
+name: Wang Ningmei
+extName: Wang Ningmei - 웹 번역
 extDescription: 원문, 이중 언어 및 번역문 전용 보기를 제공하는 오픈 소스 다국어 웹 번역 확장 프로그램입니다.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -99,7 +99,7 @@ errorRecovery:
 options:
   home:
     navTitle: 개요
-    title: 왕중왕에 오신 것을 환영합니다
+    title: 왕닝메이에 오신 것을 환영합니다
     description: 웹페이지 번역에서 자주 쓰는 설정을 여기에서 여세요.
     heroTitle: 서로를 안다면 거리는 멀지 않고, 만 리도 이웃과 같다.
     providersDescription: 번역 또는 AI 서비스를 추가합니다. API 키는 이 브라우저에만 저장됩니다.
@@ -313,12 +313,12 @@ options:
     duplicate: 이 패턴은 이미 목록에 있습니다
   preference:
     title: 환경 설정
-    pageDescription: 왕중왕의 모양과 실행 범위, 로컬 설정의 백업 방식을 지정하세요.
+    pageDescription: 왕닝메이의 모양과 실행 범위, 로컬 설정의 백업 방식을 지정하세요.
     appearanceAndLanguage:
       title: 모양 및 언어
       theme:
         title: 테마
-        description: 왕중왕의 테마를 선택하세요.
+        description: 왕닝메이의 테마를 선택하세요.
         system: 시스템
         light: 라이트
         dark: 다크
@@ -702,11 +702,11 @@ options:
         duplicateFieldKey: 필드 이름은 고유해야 합니다
   contextMenu:
     title: 컨텍스트 메뉴
-    pageDescription: 브라우저 우클릭 메뉴에 표시되는 왕중왕 항목을 설정하세요.
+    pageDescription: 브라우저 우클릭 메뉴에 표시되는 왕닝메이 항목을 설정하세요.
     demoImageAlt: 컨텍스트 메뉴 데모
     enable:
       title: 우클릭 번역 활성화
-      description: 우클릭 메뉴에 왕중왕을 추가하여 현재 페이지를 번역하거나 원문으로 되돌립니다
+      description: 우클릭 메뉴에 왕닝메이을 추가하여 현재 페이지를 번역하거나 원문으로 되돌립니다
   translation:
     title: 페이지 번역
     pageDescription: 페이지 번역 방식을 설정하세요 — 모드, 범위, 프롬프트, 요청 제한.

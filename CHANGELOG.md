@@ -1,3 +1,7 @@
+# 汪凝眉 (`@wangningmei/extension`)
+
+以下 1.45.x 记录来自上游 Read Frog，保留以便追溯。新版本将以汪凝眉自己的变更记录继续。
+
 # @read-frog/extension
 
 ## 1.45.1

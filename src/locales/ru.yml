@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: Wang Zhong Wang - Веб-переводчик
+name: Wang Ningmei
+extName: Wang Ningmei - Веб-переводчик
 extDescription: Многоязычное расширение с открытым исходным кодом для удобного перевода веб-страниц.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -99,7 +99,7 @@ errorRecovery:
 options:
   home:
     navTitle: Обзор
-    title: Добро пожаловать в Wang Zhong Wang
+    title: Добро пожаловать в Wang Ningmei
     description: Откройте часто используемые настройки перевода веб-страниц.
     heroTitle: Для близких душ нет расстояний — и десять тысяч ли кажутся соседством.
     providersDescription: Добавьте сервис перевода или ИИ; ключи API останутся в этом браузере.
@@ -313,12 +313,12 @@ options:
     duplicate: Этот шаблон уже в списке
   preference:
     title: Предпочтения
-    pageDescription: Задайте внешний вид Wang Zhong Wang, места его работы и резервное копирование локальной конфигурации.
+    pageDescription: Задайте внешний вид Wang Ningmei, места его работы и резервное копирование локальной конфигурации.
     appearanceAndLanguage:
       title: Оформление и язык
       theme:
         title: Тема
-        description: Выберите тему для Wang Zhong Wang.
+        description: Выберите тему для Wang Ningmei.
         system: Системная
         light: Светлая
         dark: Тёмная
@@ -702,11 +702,11 @@ options:
         duplicateFieldKey: Имена полей должны быть уникальными
   contextMenu:
     title: Контекстное меню
-    pageDescription: Управляйте пунктом Wang Zhong Wang в контекстном меню браузера.
+    pageDescription: Управляйте пунктом Wang Ningmei в контекстном меню браузера.
     demoImageAlt: Демо контекстного меню
     enable:
       title: Включить перевод в контекстном меню
-      description: Добавить Wang Zhong Wang в контекстное меню, чтобы переводить текущую страницу или возвращать оригинал.
+      description: Добавить Wang Ningmei в контекстное меню, чтобы переводить текущую страницу или возвращать оригинал.
   translation:
     title: Перевод страниц
     pageDescription: Настройте перевод страниц — режим, охват, промпты и лимиты запросов.

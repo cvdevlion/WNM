@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: Wang Zhong Wang - Web Çevirisi
+name: Wang Ningmei
+extName: Wang Ningmei - Web Çevirisi
 extDescription: Web sayfalarını rahatça çevirmek için açık kaynaklı, çok dilli bir tarayıcı uzantısıdır.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -99,7 +99,7 @@ errorRecovery:
 options:
   home:
     navTitle: Genel Bakış
-    title: Wang Zhong Wang'a hoş geldiniz
+    title: Wang Ningmei'a hoş geldiniz
     description: Web sayfası çevirisinde sık kullandığınız ayarları açın.
     heroTitle: Birbirini anlayanlara mesafe yoktur; on bin mil bile komşuluk gibidir.
     providersDescription: Çeviri veya yapay zekâ hizmetinizi ekleyin; API anahtarları bu tarayıcıda kalır.
@@ -313,12 +313,12 @@ options:
     duplicate: Bu desen zaten listede
   preference:
     title: Tercihler
-    pageDescription: Wang Zhong Wang'ın görünümünü, nerede çalışacağını ve yerel yapılandırmanın nasıl yedekleneceğini ayarlayın.
+    pageDescription: Wang Ningmei'ın görünümünü, nerede çalışacağını ve yerel yapılandırmanın nasıl yedekleneceğini ayarlayın.
     appearanceAndLanguage:
       title: Görünüm ve dil
       theme:
         title: Tema
-        description: Wang Zhong Wang için bir tema seçin.
+        description: Wang Ningmei için bir tema seçin.
         system: Sistem
         light: Açık
         dark: Koyu
@@ -702,11 +702,11 @@ options:
         duplicateFieldKey: Alan adları benzersiz olmalıdır
   contextMenu:
     title: Bağlam Menüsü
-    pageDescription: Tarayıcının sağ tık menüsündeki Wang Zhong Wang seçeneğini yönetin.
+    pageDescription: Tarayıcının sağ tık menüsündeki Wang Ningmei seçeneğini yönetin.
     demoImageAlt: Bağlam menüsü demosu
     enable:
       title: Bağlam menüsü çevirisini etkinleştir
-      description: Geçerli sayfayı çevirmek veya özgün metne dönmek için sağ tık menüsüne Wang Zhong Wang'ı ekle.
+      description: Geçerli sayfayı çevirmek veya özgün metne dönmek için sağ tık menüsüne Wang Ningmei'ı ekle.
   translation:
     title: Sayfa Çevirisi
     pageDescription: Sayfaların nasıl çevrileceğini belirleyin — mod, kapsam, istemler ve istek limitleri.

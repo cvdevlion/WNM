@@ -314,7 +314,7 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     pageKey: "options.selectionToolbar.title",
   },
   {
-    // The focused Wang Zhong Wang toolbar exposes translation only.
+    // The focused Wang Ningmei toolbar exposes translation only.
     sectionId: "selection-toolbar-actions",
     route: "/selection-toolbar",
     titleKey: "options.selectionToolbar.actions.title",

@@ -1,5 +1,5 @@
-name: 汪中王
-extName: 汪中王 - 網頁翻譯
+name: 汪凝眉
+extName: 汪凝眉 - 網頁翻譯
 extDescription: 一款開源的多語言網頁翻譯擴充功能，提供原文、雙語對照與僅譯文閱讀模式。
 uninstallSurveyUrl: https://tally.so/r/3E9XDL
 account:
@@ -125,7 +125,7 @@ errorRecovery:
 options:
   home:
     navTitle: 概覽
-    title: 歡迎使用汪中王
+    title: 歡迎使用汪凝眉
     description: 從這裡進入網頁翻譯的常用設定。
     heroTitle: 相知無遠近，萬里尚為鄰。
     providersDescription: 加入自己的翻譯或 AI 服務，API 金鑰只儲存在目前瀏覽器。
@@ -364,12 +364,12 @@ options:
     duplicate: 該模式已在列表中
   preference:
     title: 偏好設定
-    pageDescription: 設定汪中王的外觀與生效範圍，以及本機設定檔的備份方式。
+    pageDescription: 設定汪凝眉的外觀與生效範圍，以及本機設定檔的備份方式。
     appearanceAndLanguage:
       title: 外觀與語言
       theme:
         title: 主題
-        description: 為汪中王選擇主題。
+        description: 為汪凝眉選擇主題。
         system: 依照系統設定
         light: 淺色
         dark: 深色
@@ -868,11 +868,11 @@ options:
         duplicateFieldKey: 欄位名稱不能重複
   contextMenu:
     title: 右鍵選單
-    pageDescription: 控制瀏覽器右鍵選單裡的汪中王選項。
+    pageDescription: 控制瀏覽器右鍵選單裡的汪凝眉選項。
     demoImageAlt: 右鍵選單示範
     enable:
       title: 啟用右鍵翻譯
-      description: 在瀏覽器右鍵選單中加入汪中王，翻譯目前網頁或還原原文
+      description: 在瀏覽器右鍵選單中加入汪凝眉，翻譯目前網頁或還原原文
   translation:
     title: 網頁翻譯
     pageDescription: 控制頁面翻譯的方式：模式、範圍、提示詞和請求限制。

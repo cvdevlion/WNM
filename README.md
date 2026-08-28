@@ -1,10 +1,10 @@
-# 汪中王
+# 汪凝眉
 
-![汪中王小狗图标](public/icon/128.png)
+![汪凝眉小狗图标](public/icon/128.png)
 
 一个开源、多语言、专注日常网页阅读的浏览器翻译扩展。
 
-项目目前处于首版稳定化阶段，技术基线来自 Read Frog（陪读蛙）`v1.45.1`，但产品方向已经分叉：汪中王不建设语言学习系统或全场景内容平台，首先把网页翻译本身做得清晰、稳定、易用。
+项目目前处于首版稳定化阶段，技术基线来自 Read Frog（陪读蛙）`v1.45.1`，但产品方向已经分叉：汪凝眉不建设语言学习系统或全场景内容平台，首先把网页翻译本身做得清晰、稳定、易用。
 
 ## 核心方向
 
@@ -38,12 +38,30 @@
 - 已使用真实 Edge MV3 构建验证设置持久化：切换到“仅译文”后写入本地存储，刷新仍然生效。
 - 已加入右键网页翻译入口，可在“翻译当前网页”和“显示原文”之间随页面状态自动切换。
 - 已加入右键选中文本翻译入口，并为划词卡片提供复制译文、复制双语、朗读、切换语言与切换服务。
+- 产品名称已定为「汪凝眉」（英文 Wang Ningmei）。
 
-下一步重点是冻结首版范围、完成全量回归，在更多真实网站上打磨双语排版兼容性，并补齐发布文档、配置迁移和 Chrome/Edge 安装包验证。
+## 下一步
 
-![汪中王弹窗的双语对照模式](assets/screenshots/popup-bilingual.png)
+首版目标：用户能在 Chrome / Edge 开发者模式加载扩展，配置自己的翻译服务，在常见网页上稳定使用原文 / 对照 / 仅译文。
 
-![汪中王设置页概览](assets/screenshots/options-home.png)
+1. **冻结范围**  
+   不再增加字幕、语音、账户、笔记、总结。划词卡片里不属于首版的能力（如朗读）一并收口。
+
+2. **删除未启用模块**  
+   字幕、TTS、侧栏、翻译中心、Notebase、Google Drive、PostHog 和官方 API 默认值目前只是没注册进构建，源码仍在。下一阶段要物理删除，并同步砍权限、依赖和测试。
+
+3. **生产隔离核对**  
+   确认生产包不再请求 `readfrog.app`、不再初始化分析、不再带入上游账户路径。
+
+4. **真实网站回归**  
+   用现有 `scripts/verify-*.mjs` 覆盖新闻、文档、论坛、GitHub 等站点，重点打磨双语排版、动态 DOM、Shadow DOM 和失败重试。
+
+5. **发布准备**  
+   自有 CHANGELOG、权限说明、Apache 署名、Chrome / Edge 安装包。GitHub Actions 只保留本仓库真正需要的工作流。
+
+![汪凝眉弹窗的双语对照模式](assets/screenshots/popup-bilingual.png)
+
+![汪凝眉设置页概览](assets/screenshots/options-home.png)
 
 ## 本地构建
 
@@ -90,4 +108,4 @@ node scripts/verify-selection-translation.mjs
 
 本项目基于 [Read Frog](https://github.com/mengxi-ream/read-frog)，起始提交为 `de42e2dd950a2d0e31f5760de08fcd728c970ced`。
 
-项目继续采用 Apache License 2.0。上游版权和许可信息必须保留；“汪中王”名称、图标和后续界面设计不代表 Read Frog 官方版本。
+项目继续采用 Apache License 2.0。上游版权和许可信息必须保留；“汪凝眉”名称、图标和后续界面设计不代表 Read Frog 官方版本。

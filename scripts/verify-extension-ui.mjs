@@ -20,7 +20,7 @@ if (!profileDirectory.startsWith(`${profileRoot}${path.sep}`)) {
 
 const fixtureHtml = `<!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><title>Wang Zhong Wang browser test</title></head>
+  <head><meta charset="utf-8"><title>Wang Ningmei browser test</title></head>
   <body>
     <main style="max-width:720px;margin:60px auto;font:18px/1.7 Georgia,serif;color:#17232b">
       <h1>A quiet page for translation testing</h1>

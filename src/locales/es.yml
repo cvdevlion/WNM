@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: Wang Zhong Wang - Traductor web
+name: Wang Ningmei
+extName: Wang Ningmei - Traductor web
 extDescription: Una extensión de código abierto para traducir páginas web en varios idiomas con una lectura clara y cómoda.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -99,7 +99,7 @@ errorRecovery:
 options:
   home:
     navTitle: Resumen
-    title: Te damos la bienvenida a Wang Zhong Wang
+    title: Te damos la bienvenida a Wang Ningmei
     description: Abre los ajustes que más utilizas para traducir páginas web.
     heroTitle: La amistad no conoce distancias; diez mil leguas se sienten cercanas.
     providersDescription: Añade tu servicio de traducción o IA; las claves API permanecen en este navegador.
@@ -314,12 +314,12 @@ options:
     duplicate: Este patrón ya está en la lista
   preference:
     title: Preferencias
-    pageDescription: Define la apariencia de Wang Zhong Wang, dónde funciona y cómo se respalda la configuración local.
+    pageDescription: Define la apariencia de Wang Ningmei, dónde funciona y cómo se respalda la configuración local.
     appearanceAndLanguage:
       title: Apariencia e idioma
       theme:
         title: Tema
-        description: Elige un tema para Wang Zhong Wang.
+        description: Elige un tema para Wang Ningmei.
         system: Sistema
         light: Claro
         dark: Oscuro
@@ -818,11 +818,11 @@ options:
         duplicateFieldKey: Los nombres de campo deben ser únicos
   contextMenu:
     title: Menú contextual
-    pageDescription: Controla la opción de Wang Zhong Wang en el menú contextual del navegador.
+    pageDescription: Controla la opción de Wang Ningmei en el menú contextual del navegador.
     demoImageAlt: Demostración del menú contextual
     enable:
       title: Activar traducción en menú contextual
-      description: Añade Wang Zhong Wang al menú contextual para traducir la página actual o restaurar el original.
+      description: Añade Wang Ningmei al menú contextual para traducir la página actual o restaurar el original.
   translation:
     title: Traducción de páginas
     pageDescription: Controla cómo se traducen las páginas — modo, alcance, prompts y límites de solicitudes.

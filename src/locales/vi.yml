@@ -1,5 +1,5 @@
-name: Wang Zhong Wang
-extName: Wang Zhong Wang - Dịch trang web
+name: Wang Ningmei
+extName: Wang Ningmei - Dịch trang web
 extDescription: Tiện ích mã nguồn mở hỗ trợ dịch trang web đa ngôn ngữ với trải nghiệm đọc rõ ràng và thoải mái.
 uninstallSurveyUrl: https://tally.so/r/nPK6Ob
 account:
@@ -99,7 +99,7 @@ errorRecovery:
 options:
   home:
     navTitle: Tổng quan
-    title: Chào mừng đến Wang Zhong Wang
+    title: Chào mừng đến Wang Ningmei
     description: Mở những cài đặt thường dùng cho dịch trang web.
     heroTitle: Tri kỷ chẳng ngại xa gần, muôn dặm vẫn tựa láng giềng.
     providersDescription: Thêm dịch vụ dịch hoặc AI; khóa API chỉ được lưu trong trình duyệt này.
@@ -313,12 +313,12 @@ options:
     duplicate: Mẫu này đã có trong danh sách
   preference:
     title: Tùy chọn
-    pageDescription: Đặt giao diện của Wang Zhong Wang, nơi tiện ích hoạt động và cách sao lưu cấu hình cục bộ.
+    pageDescription: Đặt giao diện của Wang Ningmei, nơi tiện ích hoạt động và cách sao lưu cấu hình cục bộ.
     appearanceAndLanguage:
       title: Giao diện & ngôn ngữ
       theme:
         title: Chủ đề
-        description: Chọn chủ đề cho Wang Zhong Wang.
+        description: Chọn chủ đề cho Wang Ningmei.
         system: Hệ thống
         light: Sáng
         dark: Tối
@@ -702,11 +702,11 @@ options:
         duplicateFieldKey: Tên trường phải là duy nhất
   contextMenu:
     title: Menu ngữ cảnh
-    pageDescription: Kiểm soát mục Wang Zhong Wang trong menu chuột phải của trình duyệt.
+    pageDescription: Kiểm soát mục Wang Ningmei trong menu chuột phải của trình duyệt.
     demoImageAlt: Demo menu ngữ cảnh
     enable:
       title: Bật dịch menu ngữ cảnh
-      description: Thêm Wang Zhong Wang vào menu chuột phải để dịch trang hiện tại hoặc khôi phục nguyên bản.
+      description: Thêm Wang Ningmei vào menu chuột phải để dịch trang hiện tại hoặc khôi phục nguyên bản.
   translation:
     title: Dịch trang
     pageDescription: Kiểm soát cách dịch trang — chế độ, phạm vi, prompt và giới hạn yêu cầu.

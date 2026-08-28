@@ -22,7 +22,7 @@ const fixtureHtml = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Wang Zhong Wang reading surface</title>
+    <title>Wang Ningmei reading surface</title>
     <style>
       body { margin: 0; color: #20302f; background: #f7f2e8; font: 18px/1.72 Georgia, serif; }
       main { width: min(760px, calc(100% - 48px)); margin: 64px auto 120px; }

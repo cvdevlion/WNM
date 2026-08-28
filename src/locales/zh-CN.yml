@@ -1,5 +1,5 @@
-name: 汪中王
-extName: 汪中王 - 网页翻译
+name: 汪凝眉
+extName: 汪凝眉 - 网页翻译
 extDescription: 一款开源的多语言网页翻译插件，提供原文、双语对照和仅译文阅读模式。
 uninstallSurveyUrl: https://tally.so/r/3E9XDL
 account:
@@ -129,7 +129,7 @@ options:
   skipToContent: 跳到主要内容
   home:
     navTitle: 概览
-    title: 汪中王
+    title: 汪凝眉
     description: 当前翻译配置与常用设置入口。
     heroTitle: 相知无远近，万里尚为邻。
     providersDescription: 翻译与 AI 服务配置。API 密钥仅保存在当前浏览器。

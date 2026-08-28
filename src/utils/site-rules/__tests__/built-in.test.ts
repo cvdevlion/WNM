@@ -94,7 +94,7 @@ describe("built-in site rules", () => {
       [],
     )
 
-    expect(resolved.matchedRuleIds).toContain("wangzhongwang-github-docs-controls")
+    expect(resolved.matchedRuleIds).toContain("wangningmei-github-docs-controls")
     expect(resolved.excludeSelector).toContain(
       'button[class*="ViewMarkdownButton_button__"]',
     )
