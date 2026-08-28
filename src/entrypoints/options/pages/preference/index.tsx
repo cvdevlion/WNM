@@ -5,7 +5,6 @@ import { EnableItem as ContextMenuEnableItem } from "../context-menu/enable-item
 import { AppearanceAndLanguageSection } from "./appearance-and-language"
 import { ConfigManagementSection } from "./config"
 import { ExtensionActivationSection } from "./extension-activation"
-import { UserExperienceSection } from "./user-experience"
 
 export function PreferencePage() {
   return (
@@ -20,7 +19,6 @@ export function PreferencePage() {
         <ContextMenuEnableItem />
       </ConfigSection>
       <ConfigManagementSection />
-      <UserExperienceSection />
     </PageLayout>
   )
 }

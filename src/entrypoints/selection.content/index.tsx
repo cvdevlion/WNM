@@ -64,7 +64,7 @@ async function mountSelectionUI(ctx: ContentScriptContext, config: Config) {
   const ui = await createShadowRootUi(ctx, {
     // Keep the internal element name ASCII-only and independent from branding.
     // WXT uses this value as part of the shadow host/custom-element identity.
-    name: "wang-zhong-wang-selection",
+    name: "wang-ningmei-selection",
     position: "overlay",
     anchor: "body",
     css: OVERLAY_SHADOW_ROOT_CSS,

@@ -5,7 +5,6 @@ import { Thinking } from "@/components/thinking"
 import { i18n } from "@/utils/i18n"
 import { CopyButton } from "../../components/copy-button"
 import { SelectionSourceContent } from "../../components/selection-source-content"
-import { SpeakButton } from "../../components/speak-button"
 
 interface TranslationContentProps {
   selectionContent: string | null | undefined
@@ -60,7 +59,6 @@ export function TranslationContent({
               label={i18n.t("action.copyBilingual")}
               icon={<IconCopyPlus />}
             />
-            <SpeakButton text={translatedText} />
           </div>
         </Activity>
       </div>

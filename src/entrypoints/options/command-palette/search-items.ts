@@ -63,13 +63,6 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     descriptionKey: "options.preference.config.reset.description",
     pageKey: "options.preference.title",
   },
-  {
-    sectionId: "beta-experience",
-    route: "/preference",
-    titleKey: "options.preference.userExperience.beta.title",
-    descriptionKey: "options.preference.userExperience.beta.description",
-    pageKey: "options.preference.title",
-  },
 
   // Shortcuts page
   {
@@ -91,13 +84,6 @@ const ALL_SEARCH_ITEMS: SearchItem[] = [
     route: "/shortcuts",
     titleKey: "options.shortcuts.selectionTranslation.title",
     descriptionKey: "options.shortcuts.selectionTranslation.description",
-    pageKey: "options.shortcuts.title",
-  },
-  {
-    sectionId: "subtitles-toggle-shortcut",
-    route: "/shortcuts",
-    titleKey: "options.shortcuts.subtitlesToggle.title",
-    descriptionKey: "options.shortcuts.subtitlesToggle.description",
     pageKey: "options.shortcuts.title",
   },
   {
@@ -486,6 +472,8 @@ const FIRST_RELEASE_ROUTE_PREFIXES = [
   "/preference",
   "/shortcuts",
   "/page-translation",
+  "/selection-toolbar",
+  "/input-translation",
 ] as const
 
 export const SEARCH_ITEMS = ALL_SEARCH_ITEMS.filter((item) =>

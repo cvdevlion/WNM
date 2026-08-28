@@ -16,8 +16,8 @@ import { formatPageTranslationShortcut } from "@/utils/page-translation-shortcut
 import { ensureInitializedConfig } from "./config"
 import { getPageTranslationEnabled, setPageTranslationEnabled } from "./page-translation-state"
 
-export const MENU_ID_TRANSLATE = "wang-zhong-wang-translate-page"
-export const MENU_ID_TRANSLATE_SELECTION = "wang-zhong-wang-translate-selection"
+export const MENU_ID_TRANSLATE = "wang-ningmei-translate-page"
+export const MENU_ID_TRANSLATE_SELECTION = "wang-ningmei-translate-selection"
 
 /** Register event listeners synchronously while the MV3 worker starts. */
 export function registerContextMenuListeners() {
