@@ -1,5 +1,4 @@
 import type { ConfigBackup, ConfigBackupMetadata } from "@/types/backup"
-import { Icon } from "@iconify/react/dist/iconify.js"
 import { useMutation } from "@tanstack/react-query"
 import { useAtomValue, useSetAtom } from "jotai"
 import { useState } from "react"
@@ -32,6 +31,7 @@ import {
 } from "@/components/ui/base-ui/item"
 import { Spinner } from "@/components/ui/base-ui/spinner"
 import { toastManager } from "@/components/ui/base-ui/toast"
+import { Icon } from "@/components/ui/icon"
 import { ViewConfig } from "@/entrypoints/options/components/view-config"
 import { useExportConfig } from "@/hooks/use-export-config"
 import { configAtom, writeConfigAtom } from "@/utils/atoms/config"

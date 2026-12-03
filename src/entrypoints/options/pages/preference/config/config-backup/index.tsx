@@ -1,4 +1,3 @@
-import { Icon } from "@iconify/react/dist/iconify.js"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useAtomValue } from "jotai"
 import { Button } from "@/components/ui/base-ui/button"
@@ -11,6 +10,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/base-ui/empty"
 import { toastManager } from "@/components/ui/base-ui/toast"
+import { Icon } from "@/components/ui/icon"
 import { ConfigDetailSection } from "@/entrypoints/options/components/config-detail-section"
 import { PageLayout } from "@/entrypoints/options/components/page-layout"
 import { configAtom } from "@/utils/atoms/config"

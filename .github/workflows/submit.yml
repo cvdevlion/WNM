@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to submit (e.g., v1.20.0)"
+        description: "Release tag to submit (e.g., v0.1.0)"
         required: true
         type: string
       dryRun:
@@ -41,10 +41,12 @@ jobs:
         run: pnpm test:core
 
       - name: Build and Zip Extension
-        run: pnpm zip
+        run: |
+          pnpm zip
+          pnpm zip:edge
 
       - name: Upload Extension Zip to Release
-        run: gh release upload "${{ inputs.tag }}" .output/*-chrome.zip --clobber
+        run: gh release upload "${{ inputs.tag }}" .output/*-chrome.zip .output/*-edge.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -52,7 +54,7 @@ jobs:
         run: |
           pnpm wxt submit \
             --chrome-zip .output/*-chrome.zip \
-            --edge-zip .output/*-chrome.zip
+            --edge-zip .output/*-edge.zip
         env:
           DRY_RUN: ${{ inputs.dryRun }}
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
