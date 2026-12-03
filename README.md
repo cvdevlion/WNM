@@ -1,111 +1,140 @@
-# 汪凝眉
+<div align="center">
 
-![汪凝眉小狗图标](public/icon/128.png)
+<img src="public/icon/128.png" alt="汪凝眉" width="96" height="96" />
 
-一个开源、多语言、专注日常网页阅读的浏览器翻译扩展。
+# 汪凝眉 · Wang Ningmei
 
-项目目前处于首版稳定化阶段，技术基线来自 Read Frog（陪读蛙）`v1.45.1`，但产品方向已经分叉：汪凝眉不建设语言学习系统或全场景内容平台，首先把网页翻译本身做得清晰、稳定、易用。
+**清简双语，从容阅览。**
 
-## 核心方向
+一款开源、本地优先的多语言网页翻译浏览器扩展，专注于纯净的日常网页阅读体验。
 
-- 原文、双语对照、仅译文三种阅读模式。
-- 自动识别源语言，支持大多数常见目标语言。
-- 成熟的网页 DOM 遍历、动态内容处理、缓存、重试和原文恢复能力。
-- 用户自行配置 OpenAI-compatible、DeepSeek 等 AI 服务。
-- 不提供项目方共享密钥、额度、账户或翻译代理。
-- Chrome 与 Edge Manifest V3 优先。
-- 默认不启用产品遥测。
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-176e69.svg)](LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-245a55.svg)](#快速开始)
+[![Browsers](https://img.shields.io/badge/Browser-Chrome%20%7C%20Edge%20%7C%20Firefox-3a747d.svg)](#快速开始)
+[![TypeScript](https://img.shields.io/badge/TypeScript-React%2019-3178c6.svg)](#技术栈)
 
-首版不包含视频字幕、文本转语音、Notebase、学习记录、Google Drive、翻译中心、PDF、EPUB、OCR 或漫画翻译。
+</div>
 
-## 当前进度
+---
 
-- 已固定上游 `v1.45.1` 基线及同步策略。
-- 已完成 Chrome 与 Edge 的正式构建验证。
-- 已移除生产构建对 Google OAuth、PostHog 配置的强制要求。
-- 安装后只打开扩展自身设置页，不访问上游引导网站。
-- 已隐藏学习、字幕、语音、账户和社区等非核心入口。
-- 已停止注册字幕、侧边栏、翻译中心等非核心入口；划词翻译和输入翻译已作为聚焦入口启用。
-- 已移除 Cookie、身份认证、侧边栏和 offscreen 权限；仅为网页翻译保留右键菜单权限。
-- 已完成第一版“聪明小狗 + 双页对话”原创图标。
-- 已完成首版工具栏弹窗重构，采用温暖阅读工具风格。
-- 已将“翻译开关 + 模式切换”收束为原文、对照、译文三态控件。
-- 弹窗只展示网页翻译服务，可直接选择用户自己的翻译或 AI 提供商。
-- 已使用真实 Edge MV3 构建验证三态切换：对照模式插入译文，恢复原文后译文节点归零。
-- 已重构设置页信息架构，新增概览页，并把网页翻译、API 提供商、偏好设置设为主要路径。
-- 设置页已统一为温暖纸张、深墨文字、橙色强调与深青侧栏的阅读工具视觉。
-- API 页面只分配网页翻译服务，不再展示内置账户服务、字幕、划词、输入翻译和自定义学习动作。
-- 已使用真实 Edge MV3 构建验证设置持久化：切换到“仅译文”后写入本地存储，刷新仍然生效。
-- 已加入右键网页翻译入口，可在“翻译当前网页”和“显示原文”之间随页面状态自动切换。
-- 已加入右键选中文本翻译入口，并为划词卡片提供复制译文、复制双语、朗读、切换语言与切换服务。
-- 产品名称已定为「汪凝眉」（英文 Wang Ningmei）。
+## 核心特性
 
-## 下一步
+- **三种阅读模式**：支持「原文 / 双语对照 / 仅显译文」一键切换，内置动态 DOM 追踪、局部失败重试、本地译文缓存与无痕恢复原文能力。
+- **可定制网页悬浮窗**：页内提供磨砂玻璃质感悬浮控件，支持精巧 / 标准 / 舒展三档尺寸、朱砂印 / 青玉纹 / 极简文 / 汪凝眉四款徽标、不透明度调节，以及展开态与收起态一键关闭。
+- **划词翻译 & 输入框三击转译**：划选文本即时浮现精巧翻译入口与可拖拽译文卡片；在常规网页输入框内连按三下空格，即可将整段内容转译为目标语言（自动豁免密码、验证码、支付与代码编辑器）。
+- **悬停译段与站点策略**：支持指针悬停/长按单段译制，支持按站点或源语种配置自动翻译、豁免站点、短文本过滤、请求并发速率与合批策略。
+- **多引擎与本地优先**：兼容 DeepSeek、OpenAI、Anthropic、Google Gemini、OpenAI-Compatible 自定义接口、Ollama 本地模型，以及 Microsoft / Google / DeepL 等传统引擎。所有 API 密钥仅存储于本地浏览器，无托管账号、无中转代理、无产品遥测。
+- **四套深浅主题 & 中文排版**：内置「宣纸松烟 / 月白青玉 / 素简黑白 / 暮山暖陶」四套深浅双态主题，支持中文译文字体（黑体、宋体、楷体、仿宋、隶书）、色值与自定义 CSS 样式。
 
-首版目标：用户能在 Chrome / Edge 开发者模式加载扩展，配置自己的翻译服务，在常见网页上稳定使用原文 / 对照 / 仅译文。
+---
 
-1. **冻结范围**  
-   不再增加字幕、语音、账户、笔记、总结。划词卡片里不属于首版的能力（如朗读）一并收口。
+## 界面预览
 
-2. **删除未启用模块**  
-   字幕、TTS、侧栏、翻译中心、Notebase、Google Drive、PostHog 和官方 API 默认值目前只是没注册进构建，源码仍在。下一阶段要物理删除，并同步砍权限、依赖和测试。
+<table>
+  <tr>
+    <td width="34%" align="center" valign="top">
+      <img src="assets/screenshots/popup-bilingual.png" alt="工具栏弹窗" />
+      <br />
+      <sub>工具栏弹窗 · 语向与阅读模式控制</sub>
+    </td>
+    <td width="66%" align="center" valign="top">
+      <img src="assets/screenshots/options-home.png" alt="设置概览页" />
+      <br />
+      <sub>设置概览 · 宣纸松烟（浅色）</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/options-floating-studio.png" alt="悬浮窗外观定制工作台" />
+      <br />
+      <sub>网页悬浮窗外观定制工作台 · 月白青玉（深色）</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/options-themes.png" alt="四套深浅主题体系" />
+      <br />
+      <sub>偏好设置 · 四套深浅主题预设与配置快照管理</sub>
+    </td>
+  </tr>
+</table>
 
-3. **生产隔离核对**  
-   确认生产包不再请求 `readfrog.app`、不再初始化分析、不再带入上游账户路径。
+---
 
-4. **真实网站回归**  
-   用现有 `scripts/verify-*.mjs` 覆盖新闻、文档、论坛、GitHub 等站点，重点打磨双语排版、动态 DOM、Shadow DOM 和失败重试。
+## 快速开始
 
-5. **发布准备**  
-   自有 CHANGELOG、权限说明、Apache 署名、Chrome / Edge 安装包。GitHub Actions 只保留本仓库真正需要的工作流。
+### 环境要求
 
-![汪凝眉弹窗的双语对照模式](assets/screenshots/popup-bilingual.png)
+- [Node.js](https://nodejs.org/) `22.x`（`>=22.21.1 <23`）
+- [pnpm](https://pnpm.io/) `11.x`
 
-![汪凝眉设置页概览](assets/screenshots/options-home.png)
-
-## 本地构建
-
-仓库声明的开发版本为 Node 26.5.1 与 pnpm 11.18.2。依赖安装会把符合要求的 Node 放在项目依赖目录中，不要求修改浏览器用户的系统环境。
+### 本地构建
 
 ```bash
+git clone https://github.com/cvdevlion/wzw.git
+cd wzw
 pnpm install --frozen-lockfile
-pnpm build
-pnpm build:edge
+
+# 构建对应浏览器版本
+pnpm build          # Chrome MV3  -> .output/chrome-mv3
+pnpm build:edge     # Edge MV3    -> .output/edge-mv3
+pnpm build:firefox  # Firefox MV3 -> .output/firefox-mv3
+
+# 打包发布归档
+pnpm zip:all
 ```
 
-构建输出：
+### 在浏览器中加载
 
-- Chrome：`.output/chrome-mv3`
-- Edge：`.output/edge-mv3`
+- **Chrome / Edge**：打开 `chrome://extensions` 或 `edge://extensions`，开启右上角「开发者模式」，点击「加载已解压的扩展程序」，选择 `.output/chrome-mv3` 或 `.output/edge-mv3` 目录。
+- **Firefox**：打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 `.output/firefox-mv3/manifest.json`。
 
-在浏览器的扩展管理页开启开发者模式，选择“加载已解压的扩展”，再选择对应目录即可。
+加载完成后，在扩展设置页的 **API 提供商** 中配置你自己的翻译服务或本地模型（Ollama），即可直接体验。
 
-当前代码不需要 Python。若以后引入仅用于开发的 Python 工具，虚拟环境必须创建在项目根目录的 `.venv`，不得依赖本机全局 Python 包。
+---
 
-## 检查
+## 隐私与权限
+
+- **本地存储**：所有配置、API 密钥、译文缓存与历史快照均仅保存在当前浏览器的本地存储与 IndexedDB 中。
+- **最小权限**：仅声明核心运行所需的最小 Manifest V3 权限（`storage`、`tabs`、`contextMenus`），不包含 Cookie、身份认证或遥测采集代码。
+- **配置便携**：支持随时导出/导入 JSON 配置文件（可按需选择是否包含 API 密钥），并按小时自动保留历史配置快照。
+
+---
+
+## 开发与校验
 
 ```bash
+# 本地热更新开发
+pnpm dev          # Chrome
+pnpm dev:edge     # Edge
+pnpm dev:firefox  # Firefox
+
+# 代码规范与类型检查
 pnpm lint
+pnpm fmt:check
+
+# 自动化单元测试（跳过依赖外网的免费接口冒烟用例）
 SKIP_FREE_API=true pnpm test:release
-node scripts/verify-extension-ui.mjs
-node scripts/verify-options-ui.mjs final
-node scripts/verify-context-menu.mjs
-node scripts/verify-selection-translation.mjs
+
+# 真实浏览器视觉与权限回归校验
+pnpm verify:manifest-permissions
+pnpm verify:theme-presets
+pnpm verify:options-layout
 ```
 
-`SKIP_FREE_API=true` 会跳过依赖在线服务的上游免费 API 测试，这是仓库已有约定。
-发布回归使用单个 Vitest worker，避免大量 jsdom 与扩展后台测试并行时产生资源竞争和退出超时；日常开发仍可按受影响文件运行测试。
-真实浏览器脚本复用本机 Edge，并在本地拦截翻译服务响应，不会消耗用户 API 额度。
-设置页脚本还会通过真实控件切换翻译模式，读取扩展本地存储并在刷新后确认设置仍然生效。
+---
 
-## 文档
+## 技术栈
 
-- [基线审计与实施顺序](AUDIT.md)
-- [首版功能范围矩阵](FEATURE_MATRIX.md)
-- [上游来源与同步策略](UPSTREAM.md)
+- **框架与构建**：[WXT](https://wxt.dev/) · Vite · TypeScript · Manifest V3
+- **界面与交互**：React 19 · Tailwind CSS · Base UI · Jotai · CodeMirror
+- **翻译与存储**：Vercel AI SDK · Dexie (IndexedDB) · i18next · Zod
+- **工程质量**：Oxlint · Oxfmt · Vitest · Playwright
 
-## 上游与许可
+---
 
-本项目基于 [Read Frog](https://github.com/mengxi-ream/read-frog)，起始提交为 `de42e2dd950a2d0e31f5760de08fcd728c970ced`。
+## 贡献与许可
 
-项目继续采用 Apache License 2.0。上游版权和许可信息必须保留；“汪凝眉”名称、图标和后续界面设计不代表 Read Frog 官方版本。
+欢迎提交 Issue 与 Pull Request，贡献规范请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+本项目基于 [GNU General Public License v3.0 (GPL-3.0)](LICENSE) 协议开源。
