@@ -4,30 +4,6 @@ import type {
   DedicatedLLMProviderTypes,
   LLMProviderConfig,
 } from "@/types/config/provider"
-import { createAlibaba } from "@ai-sdk/alibaba"
-import { createAmazonBedrock } from "@ai-sdk/amazon-bedrock"
-import { createAnthropic } from "@ai-sdk/anthropic"
-import { createAzure } from "@ai-sdk/azure"
-import { createCerebras } from "@ai-sdk/cerebras"
-import { createCohere } from "@ai-sdk/cohere"
-import { createDeepInfra } from "@ai-sdk/deepinfra"
-import { createDeepSeek } from "@ai-sdk/deepseek"
-import { createFireworks } from "@ai-sdk/fireworks"
-import { createGoogleGenerativeAI } from "@ai-sdk/google"
-import { createGroq } from "@ai-sdk/groq"
-import { createHuggingFace } from "@ai-sdk/huggingface"
-import { createMistral } from "@ai-sdk/mistral"
-import { createMoonshotAI } from "@ai-sdk/moonshotai"
-import { createOpenResponses } from "@ai-sdk/open-responses"
-import { createOpenAI } from "@ai-sdk/openai"
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
-import { createPerplexity } from "@ai-sdk/perplexity"
-import { createReplicate } from "@ai-sdk/replicate"
-import { createTogetherAI } from "@ai-sdk/togetherai"
-import { createVercel } from "@ai-sdk/vercel"
-import { createXai } from "@ai-sdk/xai"
-import { createOllama } from "ai-sdk-ollama"
-import { match } from "ts-pattern"
 import { storage } from "#imports"
 import {
   DEFAULT_AZURE_API_MODE,
@@ -41,29 +17,37 @@ import { CONFIG_STORAGE_KEY } from "../constants/config"
 import { getProviderHeadersWithOverride } from "./headers"
 import { resolveModelId } from "./model-id"
 
-const DEDICATED_PROVIDER_FACTORY_BY_TYPE = {
-  openai: createOpenAI,
-  azure: createAzure,
-  deepseek: createDeepSeek,
-  google: createGoogleGenerativeAI,
-  anthropic: createAnthropic,
-  xai: createXai,
-  bedrock: createAmazonBedrock,
-  groq: createGroq,
-  deepinfra: createDeepInfra,
-  mistral: createMistral,
-  togetherai: createTogetherAI,
-  cohere: createCohere,
-  fireworks: createFireworks,
-  cerebras: createCerebras,
-  replicate: createReplicate,
-  perplexity: createPerplexity,
-  vercel: createVercel,
-  ollama: createOllama,
-  alibaba: createAlibaba,
-  moonshotai: createMoonshotAI,
-  huggingface: createHuggingFace,
-} as const satisfies Record<DedicatedLLMProviderTypes, unknown>
+type DedicatedProviderFactory = (options: Record<string, unknown>) => {
+  languageModel: (modelId: string, settings?: Record<string, unknown>) => any
+  chat?: (modelId: string) => any
+}
+
+const DEDICATED_PROVIDER_LOADERS: Record<
+  DedicatedLLMProviderTypes,
+  () => Promise<DedicatedProviderFactory>
+> = {
+  openai: async () => (await import("@ai-sdk/openai")).createOpenAI,
+  azure: async () => (await import("@ai-sdk/azure")).createAzure,
+  deepseek: async () => (await import("@ai-sdk/deepseek")).createDeepSeek,
+  google: async () => (await import("@ai-sdk/google")).createGoogleGenerativeAI,
+  anthropic: async () => (await import("@ai-sdk/anthropic")).createAnthropic,
+  xai: async () => (await import("@ai-sdk/xai")).createXai,
+  bedrock: async () => (await import("@ai-sdk/amazon-bedrock")).createAmazonBedrock,
+  groq: async () => (await import("@ai-sdk/groq")).createGroq,
+  deepinfra: async () => (await import("@ai-sdk/deepinfra")).createDeepInfra,
+  mistral: async () => (await import("@ai-sdk/mistral")).createMistral,
+  togetherai: async () => (await import("@ai-sdk/togetherai")).createTogetherAI,
+  cohere: async () => (await import("@ai-sdk/cohere")).createCohere,
+  fireworks: async () => (await import("@ai-sdk/fireworks")).createFireworks,
+  cerebras: async () => (await import("@ai-sdk/cerebras")).createCerebras,
+  replicate: async () => (await import("@ai-sdk/replicate")).createReplicate,
+  perplexity: async () => (await import("@ai-sdk/perplexity")).createPerplexity,
+  vercel: async () => (await import("@ai-sdk/vercel")).createVercel,
+  ollama: async () => (await import("ai-sdk-ollama")).createOllama,
+  alibaba: async () => (await import("@ai-sdk/alibaba")).createAlibaba,
+  moonshotai: async () => (await import("@ai-sdk/moonshotai")).createMoonshotAI,
+  huggingface: async () => (await import("@ai-sdk/huggingface")).createHuggingFace,
+}
 
 function getProviderSpecificSettings(providerConfig: LLMProviderConfig) {
   const settings =
@@ -103,50 +87,56 @@ async function getLanguageModelById(providerId: string) {
 
   const headers = getProviderHeadersWithOverride(providerConfig.provider, providerConfig.headers)
   const providerSpecificSettings = getProviderSpecificSettings(providerConfig)
-
-  const provider = match(providerConfig)
-    .when(isOpenAICompatibleLLMProviderConfig, (matchedConfig) =>
-      createOpenAICompatible({
-        name: matchedConfig.provider,
-        baseURL: matchedConfig.baseURL,
-        supportsStructuredOutputs: true,
-        ...(matchedConfig.apiKey && { apiKey: matchedConfig.apiKey }),
-        ...(headers && { headers }),
-      }),
-    )
-    .when(isOpenResponsesLLMProviderConfig, (matchedConfig) =>
-      createOpenResponses({
-        name: matchedConfig.provider,
-        url: matchedConfig.url,
-        ...(matchedConfig.apiKey && { apiKey: matchedConfig.apiKey }),
-        ...(headers && { headers }),
-      }),
-    )
-    .when(isDedicatedLLMProviderConfig, (matchedConfig) =>
-      DEDICATED_PROVIDER_FACTORY_BY_TYPE[matchedConfig.provider]({
-        ...providerSpecificSettings,
-        ...(matchedConfig.baseURL && { baseURL: matchedConfig.baseURL }),
-        ...(matchedConfig.apiKey && { apiKey: matchedConfig.apiKey }),
-        ...(headers && { headers }),
-      }),
-    )
-    .exhaustive()
-
   const modelId = resolveModelId(providerConfig.model)
 
   if (!modelId) {
     throw new Error("Model is undefined")
   }
 
-  if (providerConfig.provider === "azure" && getAzureApiMode(providerConfig) === "chat") {
-    return (provider as ReturnType<typeof createAzure>).chat(modelId)
+  if (isOpenAICompatibleLLMProviderConfig(providerConfig)) {
+    const { createOpenAICompatible } = await import("@ai-sdk/openai-compatible")
+    const provider = createOpenAICompatible({
+      name: providerConfig.provider,
+      baseURL: providerConfig.baseURL,
+      supportsStructuredOutputs: true,
+      ...(providerConfig.apiKey && { apiKey: providerConfig.apiKey }),
+      ...(headers && { headers }),
+    })
+    return provider.languageModel(modelId)
   }
 
-  if (providerConfig.provider === "ollama") {
-    return (provider as ReturnType<typeof createOllama>).languageModel(modelId, { think: false })
+  if (isOpenResponsesLLMProviderConfig(providerConfig)) {
+    const { createOpenResponses } = await import("@ai-sdk/open-responses")
+    const provider = createOpenResponses({
+      name: providerConfig.provider,
+      url: providerConfig.url,
+      ...(providerConfig.apiKey && { apiKey: providerConfig.apiKey }),
+      ...(headers && { headers }),
+    })
+    return provider.languageModel(modelId)
   }
 
-  return provider.languageModel(modelId)
+  if (isDedicatedLLMProviderConfig(providerConfig)) {
+    const createProvider = await DEDICATED_PROVIDER_LOADERS[providerConfig.provider]()
+    const provider = createProvider({
+      ...providerSpecificSettings,
+      ...(providerConfig.baseURL && { baseURL: providerConfig.baseURL }),
+      ...(providerConfig.apiKey && { apiKey: providerConfig.apiKey }),
+      ...(headers && { headers }),
+    })
+
+    if (providerConfig.provider === "azure" && getAzureApiMode(providerConfig) === "chat") {
+      return provider.chat!(modelId)
+    }
+
+    if (providerConfig.provider === "ollama") {
+      return provider.languageModel(modelId, { think: false })
+    }
+
+    return provider.languageModel(modelId)
+  }
+
+  throw new Error(`Unsupported LLM provider: ${(providerConfig as { provider?: string }).provider}`)
 }
 
 export async function getModelById(providerId: string) {

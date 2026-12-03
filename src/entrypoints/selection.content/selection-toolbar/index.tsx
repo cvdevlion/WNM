@@ -1,21 +1,13 @@
-import type {
-  EbookBridgeSelectionDirection,
-  EbookBridgeSelectionPayload,
-} from "@read-frog/definitions"
 import type { ModalDialogHostController } from "./modal-dialog-host"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react"
 import {
   SELECTION_CONTENT_OVERLAY_LAYERS,
   SELECTION_CONTENT_OVERLAY_ROOT_ATTRIBUTE,
 } from "@/entrypoints/selection.content/overlay-layers"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { NOTRANSLATE_CLASS } from "@/utils/constants/dom-labels"
-import {
-  EXTERNAL_SELECTION_CLEAR_EVENT,
-  EXTERNAL_SELECTION_OPEN_EVENT,
-  MARGIN,
-} from "@/utils/constants/selection"
+import { MARGIN } from "@/utils/constants/selection"
 import { cn } from "@/utils/styles/utils"
 import { matchDomainPattern } from "@/utils/url"
 import { buildContextSnapshot, readSelectionSnapshot } from "../utils"
@@ -37,14 +29,6 @@ import {
   viewportPointToHostPoint,
 } from "./positioning"
 import { TranslateButton } from "./translate-button"
-
-const EXTERNAL_SELECTION_DIRECTION_MAP: Record<EbookBridgeSelectionDirection, SelectionDirection> =
-  {
-    "top-left": SelectionDirection.TOP_LEFT,
-    "top-right": SelectionDirection.TOP_RIGHT,
-    "bottom-left": SelectionDirection.BOTTOM_LEFT,
-    "bottom-right": SelectionDirection.BOTTOM_RIGHT,
-  }
 
 const SELECTION_GUARD_INTERACTIVE_SELECTOR = [
   "button",
@@ -212,9 +196,12 @@ export function SelectionToolbar() {
   const clearSelectionState = useSetAtom(clearSelectionStateAtom)
   const selectionToolbar = useAtomValue(configFieldsAtomMap.selectionToolbar)
   const dropdownOpenRef = useRef(false)
-  // Bumped per external (ebook bridge) selection so the position is re-applied
-  // even when the toolbar is already visible (visibility doesn't flip then).
-  const [externalSelectionTick, setExternalSelectionTick] = useState(0)
+  const isSiteDisabled = selectionToolbar.disabledSelectionToolbarPatterns?.some((pattern) =>
+    matchDomainPattern(window.location.href, pattern),
+  )
+  const { features } = selectionToolbar
+  const hasAnyEnabledFeature = features.translate.enabled
+  const isToolbarActive = selectionToolbar.enabled && !isSiteDisabled && hasAnyEnabledFeature
 
   const placeHostForSelection = useCallback(
     (ranges: Parameters<ModalDialogHostController["placeForRanges"]>[0]) => {
@@ -292,7 +279,7 @@ export function SelectionToolbar() {
 
   useLayoutEffect(() => {
     updatePosition({ remeasureSelection: true })
-  }, [updatePosition, externalSelectionTick])
+  }, [updatePosition])
 
   useEffect(() => {
     if (!isSelectionToolbarVisible) {
@@ -347,6 +334,13 @@ export function SelectionToolbar() {
   }, [isSelectionToolbarVisible, updatePosition])
 
   useEffect(() => {
+    if (!isToolbarActive) {
+      setIsSelectionToolbarVisible(false)
+      return undefined
+    }
+
+    let pendingMouseUpRafId: number | null = null
+
     const handleMouseUp = (e: MouseEvent) => {
       if (isPointerDownInsideOverlayRef.current) {
         isPointerDownInsideOverlayRef.current = false
@@ -358,7 +352,11 @@ export function SelectionToolbar() {
 
       // Use requestAnimationFrame to delay selection check
       // This ensures selectionchange event fires first if text selection was cleared
-      requestAnimationFrame(() => {
+      if (pendingMouseUpRafId !== null) {
+        cancelAnimationFrame(pendingMouseUpRafId)
+      }
+      pendingMouseUpRafId = requestAnimationFrame(() => {
+        pendingMouseUpRafId = null
         const isInputOrTextarea =
           document.activeElement instanceof HTMLInputElement ||
           document.activeElement instanceof HTMLTextAreaElement
@@ -490,11 +488,21 @@ export function SelectionToolbar() {
     document.addEventListener("selectionchange", handleSelectionChange)
 
     return () => {
+      if (pendingMouseUpRafId !== null) {
+        cancelAnimationFrame(pendingMouseUpRafId)
+        pendingMouseUpRafId = null
+      }
       document.removeEventListener("mouseup", handleMouseUp)
       document.removeEventListener("mousedown", handleMouseDown)
       document.removeEventListener("selectionchange", handleSelectionChange)
     }
-  }, [clearSelectionState, placeHostForSelection, setIsSelectionToolbarVisible, setSelectionState])
+  }, [
+    clearSelectionState,
+    isToolbarActive,
+    placeHostForSelection,
+    setIsSelectionToolbarVisible,
+    setSelectionState,
+  ])
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -504,76 +512,13 @@ export function SelectionToolbar() {
     return () => window.removeEventListener(DropEvent, handler)
   }, [])
 
-  // External selections relay in-book selections that never touch this frame's
-  // Selection API, so they enter through CustomEvents and reuse the same state
-  // mutations as handleMouseUp. The upstream ebook bridge is disabled.
-  useEffect(() => {
-    const handleExternalSelectionOpen = (e: Event) => {
-      const detail = (e as CustomEvent<EbookBridgeSelectionPayload>).detail
-      if (!detail) {
-        return
-      }
-
-      const paragraphs =
-        detail.contextParagraphs.length > 0 ? detail.contextParagraphs : [detail.text]
-
-      preserveSelectionStateRef.current = false
-      setSelectionState({
-        selection: { text: detail.text, ranges: [] },
-        context: {
-          text: paragraphs.join("\n\n"),
-          paragraphs,
-        },
-      })
-      selectionDirectionRef.current = EXTERNAL_SELECTION_DIRECTION_MAP[detail.direction]
-      selectionPositionRef.current = detail.anchor
-      selectionAnchorTrackerRef.current = null
-      selectionScrollTargetsRef.current = []
-      setIsSelectionToolbarVisible(true)
-      // Force a reposition: visibility may already be true, in which case the
-      // updatePosition layout effect would not re-run on its own.
-      setExternalSelectionTick((tick) => tick + 1)
-    }
-
-    const handleExternalSelectionClear = () => {
-      // Bridged clears only fire for in-book actions (mousedown, collapsed
-      // selection, page turn) — the same intent as a top-frame mousedown
-      // outside the overlay, so reset the preserve flag like handleMouseDown
-      // does instead of letting a stale flag swallow the dismissal.
-      preserveSelectionStateRef.current = false
-
-      clearSelectionState()
-      selectionPositionRef.current = null
-      selectionAnchorTrackerRef.current = null
-      selectionScrollTargetsRef.current = []
-      // Don't hide toolbar when dropdown is open to prevent unwanted dismissal
-      if (!dropdownOpenRef.current) setIsSelectionToolbarVisible(false)
-    }
-
-    window.addEventListener(EXTERNAL_SELECTION_OPEN_EVENT, handleExternalSelectionOpen)
-    window.addEventListener(EXTERNAL_SELECTION_CLEAR_EVENT, handleExternalSelectionClear)
-
-    return () => {
-      window.removeEventListener(EXTERNAL_SELECTION_OPEN_EVENT, handleExternalSelectionOpen)
-      window.removeEventListener(EXTERNAL_SELECTION_CLEAR_EVENT, handleExternalSelectionClear)
-    }
-  }, [clearSelectionState, setIsSelectionToolbarVisible, setSelectionState])
-
-  // Check if current site is disabled
-  const isSiteDisabled = selectionToolbar.disabledSelectionToolbarPatterns?.some((pattern) =>
-    matchDomainPattern(window.location.href, pattern),
-  )
-
-  const { features } = selectionToolbar
-  const hasAnyEnabledFeature = features.translate.enabled
-
   return (
     <div
       ref={tooltipContainerRef}
       className={`${NOTRANSLATE_CLASS} pointer-events-none fixed inset-0 ${SELECTION_CONTENT_OVERLAY_LAYERS.selectionOverlay}`}
       {...{ [SELECTION_CONTENT_OVERLAY_ROOT_ATTRIBUTE]: "" }}
     >
-      {selectionToolbar.enabled && !isSiteDisabled && hasAnyEnabledFeature && (
+      {isToolbarActive && (
         <div
           ref={tooltipRef}
           inert={!isSelectionToolbarVisible}

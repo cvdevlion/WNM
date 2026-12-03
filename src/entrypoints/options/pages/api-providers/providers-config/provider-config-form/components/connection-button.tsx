@@ -14,10 +14,8 @@ import { useEffect, useRef, useState } from "react"
 import LoadingDots from "@/components/loading-dots"
 import { Button } from "@/components/ui/base-ui/button"
 import { getObjectWithoutAPIKeys } from "@/utils/config/api"
-import { DEFAULT_CONFIG } from "@/utils/constants/config"
-import { executeTranslate } from "@/utils/host/translate/execute-translate"
 import { i18n } from "@/utils/i18n"
-import { getTranslatePrompt } from "@/utils/prompts/translate"
+import { sendMessage } from "@/utils/message"
 import { getProviderReadinessIssue } from "@/utils/provider-readiness"
 import { classifyProviderConnectionFailure } from "@/utils/providers/connection-feedback"
 import { getProviderConnectionURL } from "@/utils/providers/connection-url"
@@ -114,12 +112,7 @@ export function ConnectionTestButton({ providerConfig }: { providerConfig: APIPr
     // API keys must never enter the mutation key or devtools cache.
     mutationKey: ["apiConnection", getObjectWithoutAPIKeys(providerConfig)],
     mutationFn: async (_variables: ConnectionTestVariables) => {
-      return await executeTranslate(
-        "Hi",
-        DEFAULT_CONFIG.language,
-        providerConfig,
-        getTranslatePrompt,
-      )
+      return await sendMessage("testProviderConnection", { providerConfig })
     },
   })
 

@@ -25,9 +25,16 @@ export const storageAdapter = {
     await storage.setMeta(`local:${key}`, meta)
   },
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T preserves caller callback typing for typed storage values.
-  watch<T>(key: string, callback: (newValue: T) => void) {
+  watch<T>(key: string, callback: (newValue: T) => void, schema?: ZodSchema<T>) {
     const unwatch = storage.watch<T>(`local:${key}`, (newValue) => {
-      if (isNonNullish(newValue)) callback(newValue)
+      if (!isNonNullish(newValue)) return
+      if (schema) {
+        const parsed = schema.safeParse(newValue)
+        if (!parsed.success) return
+        callback(parsed.data)
+        return
+      }
+      callback(newValue)
     })
     return unwatch
   },

@@ -6,7 +6,6 @@ import { getProviderConfigById } from "../config/helpers"
 
 export const FEATURE_KEYS = [
   "translate",
-  "videoSubtitles",
   "selectionToolbar.translate",
   "inputTranslation",
 ] as const
@@ -25,11 +24,6 @@ export const FEATURE_PROVIDER_DEFS = {
     getProviderId: (c: Config) => c.translate.providerId,
     configPath: ["translate", "providerId"],
   },
-  videoSubtitles: {
-    isProvider: isTranslateProvider,
-    getProviderId: (c: Config) => c.videoSubtitles.providerId,
-    configPath: ["videoSubtitles", "providerId"],
-  },
   "selectionToolbar.translate": {
     isProvider: isTranslateProvider,
     getProviderId: (c: Config) => c.selectionToolbar.features.translate.providerId,
@@ -45,7 +39,6 @@ export const FEATURE_PROVIDER_DEFS = {
 /** Maps FeatureKey (with dots) to i18n-safe key (with underscores) for `options.apiProviders.featureProviders.features.*` */
 export const FEATURE_KEY_I18N_MAP = {
   translate: "translate",
-  videoSubtitles: "videoSubtitles",
   "selectionToolbar.translate": "selectionToolbar_translate",
   inputTranslation: "inputTranslation",
 } as const satisfies Record<FeatureKey, string>
@@ -81,11 +74,6 @@ export function resolveProviderConfigOrNull(
   const providerId = def.getProviderId(config)
   return getProviderConfigById(config.providersConfig, providerId) ?? null
 }
-
-/**
- * Convert a feature→providerId mapping into a Partial<Config> using FEATURE_PROVIDER_DEFS.configPath.
- * Generic — works for any scenario that assigns provider IDs to features.
- */
 
 export function buildFeatureProviderPatch(
   assignments: Partial<Record<FeatureKey, string>>,

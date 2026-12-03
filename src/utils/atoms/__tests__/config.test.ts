@@ -14,9 +14,9 @@ describe("mergeWithArrayOverwrite", () => {
           autoTranslateLanguages: ["eng"],
         },
       },
-      floatingButton: {
-        ...DEFAULT_CONFIG.floatingButton,
-        disabledFloatingButtonPatterns: ["gmail.com"],
+      selectionToolbar: {
+        ...DEFAULT_CONFIG.selectionToolbar,
+        disabledSelectionToolbarPatterns: ["gmail.com"],
       },
     }
 
@@ -29,22 +29,20 @@ describe("mergeWithArrayOverwrite", () => {
         },
         mode: "replace",
       },
-      floatingButton: {
-        disabledFloatingButtonPatterns: ["youtube.com"],
+      selectionToolbar: {
+        disabledSelectionToolbarPatterns: ["youtube.com"],
       },
     }
 
     const result = mergeWithArrayOverwrite(config, patch)
 
-    // Arrays should be completely replaced
     expect(result.translate.page.autoTranslatePatterns).toEqual(["new.com", "test.org"])
     expect(result.translate.page.autoTranslateLanguages).toEqual([])
-    expect(result.floatingButton.disabledFloatingButtonPatterns).toEqual(["youtube.com"])
+    expect(result.selectionToolbar.disabledSelectionToolbarPatterns).toEqual(["youtube.com"])
 
     expect(result.translate.mode).toBe("replace")
-    expect(result.floatingButton.enabled).toBe(true)
+    expect(result.selectionToolbar.enabled).toBe(true)
 
-    // Ensure immutability
     expect(result).not.toBe(config)
     expect(result.translate.page.autoTranslatePatterns).not.toBe(
       config.translate.page.autoTranslatePatterns,
@@ -52,18 +50,14 @@ describe("mergeWithArrayOverwrite", () => {
   })
 
   it("should handle edge cases and type conversions", () => {
-    // Array to non-array conversion
     expect(mergeWithArrayOverwrite({ arr: [1, 2] }, { arr: "string" })).toEqual({ arr: "string" })
 
-    // Non-array to array conversion
     expect(mergeWithArrayOverwrite({ val: "text" }, { val: ["a", "b"] })).toEqual({
       val: ["a", "b"],
     })
 
-    // Empty array overwrite
     expect(mergeWithArrayOverwrite({ items: ["x"] }, { items: [] })).toEqual({ items: [] })
 
-    // Null/undefined handling
     expect(mergeWithArrayOverwrite({ a: null }, { a: 1, b: undefined })).toEqual({
       a: 1,
       b: undefined,

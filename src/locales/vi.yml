@@ -1,12 +1,6 @@
 name: Wang Ningmei
 extName: Wang Ningmei - Dịch trang web
 extDescription: Tiện ích mã nguồn mở hỗ trợ dịch trang web đa ngôn ngữ với trải nghiệm đọc rõ ràng và thoải mái.
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: Đăng nhập
-  webApp: Ứng dụng web
-  logout: Đăng xuất
-  logoutError: Đăng xuất thất bại. Vui lòng thử lại.
 dataTypes:
   string: Văn bản
   number: Số
@@ -17,10 +11,6 @@ contextMenu:
   showOriginal: Hiển thị bản gốc
   alwaysTranslateSite: Luôn dịch trang web này
   stopAlwaysTranslateSite: Dừng tự động dịch trang web này
-sidePanel:
-  firefoxUserActionHint: Trong Firefox, hãy mở Read Frog từ thanh bên của trình duyệt.
-  firefoxUserActionHelpText: Xem cách mở thanh bên Firefox
-  firefoxUserActionHelpUrl: https://support.mozilla.org/vi/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   pageRules: Quy tắc trang
   theme: Chủ đề
@@ -59,26 +49,7 @@ popup:
       translationOnly:
         current: Hiện tại chỉ bản dịch
         action: Nhấp để chuyển sang song ngữ
-  hub:
-    tooltip: Dịch văn bản với nhiều mô hình đồng thời
-  discord:
-    tooltip: Tham gia Discord để kết nối với các nhà phát triển và truy cập sớm các tính năng mới
-  blog:
-    notification: Có gì mới trong Read Frog
-  aiSmartContext: Ngữ cảnh thông minh AI
   aiSmartContextDescription: Sử dụng ngữ cảnh trang web để cải thiện chất lượng dịch. Yêu cầu nhà cung cấp dịch LLM.
-  more:
-    title: Thêm
-    help: Trợ giúp
-    tutorial: Hướng dẫn
-    emailUs: Gửi email cho chúng tôi
-    featureRequest: Đề xuất tính năng
-    bugReport: Báo lỗi
-    community: Cộng đồng
-    joinDiscord: Tham gia Discord
-    joinWechat: Tham gia nhóm WeChat
-    starGithub: Đánh dấu sao trên Github
-    rateUs: Đánh giá chúng tôi
 errorRecovery:
   title: Đã xảy ra sự cố
   description: Chế độ khôi phục đang hoạt động. Bạn có thể xuất cài đặt hiện tại để sao lưu, sau đó đặt lại cài đặt và thử lại.
@@ -115,36 +86,6 @@ options:
     settings: Cài đặt
     features: Tính năng
     product: Sản phẩm
-  tools:
-    translationHub: Trung tâm Dịch thuật
-  product:
-    roadmap: Lộ trình
-  helpAndCommunity:
-    title: Trợ giúp và cộng đồng
-    pageDescription: Tìm hiểu cách dùng Read Frog, nhờ nhóm hỗ trợ, hoặc tham gia cộng đồng cùng những người dùng khác.
-    help:
-      title: Trợ giúp
-    tutorial:
-      title: Hướng dẫn
-      description: Đọc tài liệu để biết cách sử dụng Read Frog
-    email:
-      title: Gửi email cho chúng tôi
-      description: Liên hệ trực tiếp với nhóm qua contact@readfrog.app
-    featureRequest:
-      title: Đề xuất tính năng
-      description: Đề xuất ý tưởng và bình chọn cho tính năng nhóm sẽ làm tiếp theo
-    bugReport:
-      title: Báo lỗi
-      description: Mở phiếu hỗ trợ và theo dõi cho đến khi được khắc phục
-    community:
-      title: Cộng đồng
-    discord:
-      title: Discord
-      description: Trò chuyện trực tiếp với nhóm và những người dùng khác
-    wechat:
-      title: Nhóm WeChat
-      description: Quét mã QR để tham gia nhóm thảo luận trên WeChat
-      qrCodeAlt: Mã QR WeChat
   apiProviders:
     title: Nhà cung cấp API
     pageDescription: Thiết lập dịch vụ dùng cho dịch trang web. Khóa API chỉ được lưu trong trình duyệt này.
@@ -186,7 +127,7 @@ options:
         confirm: Xóa
         cancel: Hủy
       atLeastOneLLMProvider: Cần ít nhất một nhà cung cấp dịch LLM.
-      duplicateProviderName: 'Tên nhà cung cấp trùng lặp "$1"'
+      duplicateProviderName: Tên nhà cung cấp trùng lặp "$1"
       defaultProvider:
         translate: Đặt làm nhà cung cấp dịch mặc định
       models:
@@ -230,7 +171,6 @@ options:
       invalidJson: Định dạng JSON không hợp lệ
     providers:
       name:
-        builtInAi: AI tích hợp
         customChatComplete: Tùy chỉnh Chat Complete
         customResponses: Tùy chỉnh Responses
       attribution:
@@ -283,12 +223,10 @@ options:
         translate: Dịch trang
         selectionToolbar_translate: Dịch thanh công cụ chọn
         inputTranslation: Dịch đầu vào
-        videoSubtitles: Phụ đề video
       descriptions:
         translate: Dịch toàn bộ trang ở chế độ song ngữ hoặc thay thế bản gốc.
         selectionToolbar_translate: Dịch đoạn văn bản bạn chọn từ thanh công cụ bôi đen.
         inputTranslation: Dịch nội dung bạn gõ trong ô nhập trước khi gửi.
-        videoSubtitles: Dịch phụ đề hiện ra trong trình phát video.
     languageDetection:
       title: Phát hiện ngôn ngữ
       description: Ảnh hưởng đến phát hiện ngôn ngữ tự động dịch, phát hiện ngôn ngữ bỏ qua và độ chính xác chọn giọng nói.
@@ -447,8 +385,8 @@ options:
         description: Bật các tính năng thử nghiệm có thể chưa ổn định
       analytics:
         title: Giúp cải thiện trải nghiệm người dùng
-        tooltip: Khi bật, Read Frog sẽ gửi các tín hiệu sử dụng ẩn danh để phát hiện lỗi, xác minh tính ổn định của tính năng, tối ưu hiệu năng và độ tinh chỉnh UX, đồng thời giúp chúng tôi ưu tiên những gì cần xây tiếp theo.
-        description: Cải thiện Read Frog bằng cách giúp chúng tôi tìm lỗi, tinh chỉnh giao diện và hơn thế nữa
+        tooltip: Khi bật, Wang Ningmei sẽ gửi các tín hiệu sử dụng ẩn danh để phát hiện lỗi, xác minh tính ổn định của tính năng, tối ưu hiệu năng và độ tinh chỉnh UX, đồng thời giúp chúng tôi ưu tiên những gì cần xây tiếp theo.
+        description: Cải thiện Wang Ningmei bằng cách giúp chúng tôi tìm lỗi, tinh chỉnh giao diện và hơn thế nữa
   shortcuts:
     title: Phím tắt
     pageDescription: Đặt các phím kích hoạt bản dịch khi bạn đọc.
@@ -468,8 +406,6 @@ options:
     nodeTranslation:
       title: Dịch đoạn văn
       description: Di chuột hoặc nhấn giữ một đoạn để chỉ dịch đoạn đó.
-  overlayTools:
-    title: Công cụ nổi
   inputTranslation:
     title: Dịch trong ô nhập
     pageDescription: Viết xong rồi nhấn nhanh phím cách ba lần để dịch toàn bộ nội dung trong ô.
@@ -508,40 +444,6 @@ options:
       cycle:
         title: Đổi hướng mỗi lần
         description: Mỗi lần kích hoạt sẽ hoán đổi hai ngôn ngữ, nên lần kích hoạt sau sẽ đưa văn bản về ngôn ngữ bạn đã gõ.
-  floatingButton:
-    title: Nút nổi
-    pageDescription: Đặt vị trí nút nổi, hành động khi nhấp và những trang web cần ẩn nút.
-    demoImageAlt: Demo nút nổi
-    enable:
-      title: Bật nút nổi
-      description: Hiển thị nút nổi trên các trang web để truy cập nhanh các tính năng Read Frog
-    display:
-      title: Hiển thị
-      side:
-        title: Vị trí nút
-        description: Chọn cạnh của trang để ghim nút nổi
-        left: Bên trái
-        right: Bên phải
-      disabledSites:
-        title: Trang web đã tắt
-        description: Cấu hình các trang web mà nút nổi nên bị tắt
-        enterUrlPattern: Nhập mẫu URL
-        urlPattern: Mẫu URL
-    clickAction:
-      title: Hành động khi nhấn
-      description: Chọn hành động khi nhấn vào nút nổi
-      panel: Mở bảng điều khiển bên
-      translate: Bật/tắt dịch trang
-    closeMenu:
-      disableForSite: Tắt cho trang web này
-      disableGlobally: Tắt toàn cục
-    tooltips:
-      togglePageTranslation: Bật/tắt dịch trang
-      floatingButtonOptions: Tùy chọn nút nổi
-      lockPosition: Khóa vị trí
-      unlockPosition: Mở khóa vị trí
-      settings: Cài đặt
-      feedback: Gửi phản hồi
   selectionToolbar:
     focusedDescription: Chọn bật dịch văn bản đã chọn, dịch vụ sử dụng và các trang cần ẩn.
     title: Thanh công cụ chọn
@@ -555,14 +457,6 @@ options:
       translate:
         title: Dịch
         description: Hiển thị nút dịch trên thanh công cụ
-      speak:
-        title: Đọc
-        description: Hiển thị nút đọc, dùng để đọc to văn bản đã chọn
-      saveSuggestion:
-        title: Gợi ý lưu
-        description: Sau khi dịch vùng chọn bằng nhà cung cấp AI, gợi ý các từ để lưu vào Notebase
-        action: Hành động
-        actionDescription: Hành động tạo ra gợi ý
     display:
       title: Hiển thị
       opacity:
@@ -583,123 +477,6 @@ options:
       missingSelection: Không có văn bản được chọn
       providerDisabled: Nhà cung cấp đã chọn bị tắt
       providerUnavailable: Nhà cung cấp đã chọn không khả dụng
-    customActions:
-      title: Hành động AI tùy chỉnh
-      pageDescription: Viết prompt của riêng bạn và chạy trên văn bản đã chọn từ thanh công cụ chọn văn bản.
-      description: Thêm các hành động AI có cấu trúc của riêng bạn cho văn bản được chọn
-      configTitle: Cấu hình hành động
-      builtIn: Tích hợp
-      add: Thêm hành động AI
-      edit: Chỉnh sửa hành động AI
-      empty: Chưa có hành động AI tùy chỉnh
-      noEnabledLlmProvider: Hãy bật ít nhất một nhà cung cấp LLM trước khi tạo hành động AI tùy chỉnh
-      form:
-        name: Tên
-        customize: Tùy chỉnh
-        customizeTooltip: Không thể thay đổi prompt của tác vụ tích hợp. Nhấp vào nút này để tạo bản sao có thể chỉnh sửa và thay đổi prompt.
-        icon: Biểu tượng
-        iconField:
-          chooseAriaLabel: Chọn biểu tượng
-          chooseTitle: Chọn một biểu tượng
-          inputPlaceholder: Nhập tên biểu tượng
-          helpAriaLabel: Trợ giúp thêm về biểu tượng
-          helpTitle: Không tìm thấy biểu tượng bạn muốn?
-          helpStepBrowsePrefix: Duyệt biểu tượng trên
-          helpStepBrowseSuffix: ""
-          helpStepCopyPrefix: "Sao chép tên biểu tượng, ví dụ "
-          helpStepCopySuffix: ", rồi dán vào ô nhập liệu."
-        provider: Nhà cung cấp (yêu cầu hỗ trợ đầu ra có cấu trúc)
-        selectProvider: Chọn nhà cung cấp
-        systemPrompt: System Prompt
-        prompt: Prompt
-        outputSchema: Schema đầu ra
-        addField: Thêm trường
-        fieldName: Tên trường
-        fieldType: Loại trường
-        fieldDescription: Mô tả
-        fieldDescriptionPlaceholder: Mô tả nội dung mà trường này nên chứa...
-        fieldSpeaking: Bật đọc thành tiếng
-        actions: Thao tác
-        cancel: Hủy
-        save: Lưu
-        defaultFieldName: kết quả
-        fieldNamePlaceholder: tên_trường
-        autoFieldPrefix: trường
-        addFieldDialog:
-          title: Thêm trường đầu ra
-        editFieldDialog:
-          title: Chỉnh sửa trường đầu ra
-          save: Lưu
-        deleteFieldDialog:
-          title: Xóa trường đầu ra?
-          description: Trường đầu ra này sẽ bị xóa.
-          confirm: Xóa
-          cancel: Hủy
-        notebase:
-          title: Kết nối Notebase
-          description: Lưu kết quả có cấu trúc của hành động này vào Notebase từ xa.
-          loginRequiredTitle: Đăng nhập để cấu hình Notebase
-          loginRequiredDescription: Hãy đăng nhập trên readfrog.app trước khi chọn notebase hoặc chỉnh sửa ánh xạ.
-          loginRequiredConnectedDescription: Kết nối này được tạo bởi tài khoản bên dưới. Nếu đăng nhập bằng cùng tài khoản, ánh xạ trường sẽ được khôi phục. Nếu đăng nhập bằng tài khoản khác, các ánh xạ cũ sẽ bị xóa khi bạn tạo hoặc kết nối Notebase.
-          loginAction: Đăng nhập
-          connectedAccountLabel: Tài khoản đã kết nối
-          currentAccountLabel: Tài khoản hiện tại
-          unknownConnectedAccount: Tài khoản không xác định
-          tableLabel: Notebase
-          tablePlaceholder: Chọn một notebase
-          tableClearOption: Không kết nối notebase
-          clearConnectionAction: Xóa kết nối
-          refreshAction: Làm mới
-          emptyTitle: Chưa có Notebase nào
-          emptyDescription: Hãy tạo một notebase trên readfrog.app rồi quay lại đây để ánh xạ các trường.
-          openNotebaseAction: Mở Notebase
-          accessDeniedTitle: Không thể truy cập Notebase
-          accessDeniedDescription: Tài khoản này không có quyền tải dữ liệu Notebase.
-          listErrorTitle: Không tải được danh sách Notebase
-          listErrorDescription: Hãy thử làm mới danh sách Notebase sau ít phút nữa.
-          accountMismatchTitle: Kết nối Notebase thuộc tài khoản khác
-          accountMismatchDescription: Kết nối này gắn với tài khoản bên dưới. Hãy xóa kết nối hoặc chọn một Notebase mà tài khoản hiện tại có thể truy cập.
-          tableUnavailableTitle: Notebase đã chọn không còn khả dụng
-          tableUnavailableDescription: Notebase này không còn tồn tại hoặc không mở được. Hãy xóa kết nối hoặc chọn một Notebase khác.
-          tableUnavailableOption: không khả dụng
-          schemaErrorTitle: Không tải được schema notebase
-          schemaErrorDescription: Hãy thử làm mới lại sau ít phút nữa.
-          schemaLoading: Đang tải schema notebase...
-          mappingsLabel: Ánh xạ trường
-          mappingsEmpty: Chưa có ánh xạ nào. Hãy thêm một ánh xạ khi bạn sẵn sàng lưu các trường.
-          addMappingAction: Thêm ánh xạ
-          removeMappingAction: Xóa ánh xạ
-          localFieldLabel: Trường của hành động
-          localFieldPlaceholder: Chọn một trường của hành động
-          remoteFieldLabel: Trường Notebase
-          remoteFieldPlaceholder: Chọn một trường notebase
-          columnUnavailableOption: đã xóa
-          invalidMappingsTitle: Một số ánh xạ cần được xử lý
-          invalidMappingsDescription: Các ánh xạ không hợp lệ vẫn được giữ lại. Hãy sửa chúng trước khi lưu vào Notebase.
-          mappingMissingLocal: Trường của hành động đã ánh xạ không còn tồn tại.
-          mappingMissingRemote: Trường notebase đã ánh xạ không còn tồn tại.
-          mappingMissingSchema: Hãy làm mới schema notebase để xác thực ánh xạ này.
-          mappingIncompatible: Kiểu trường không còn khớp nữa.
-        tokens:
-          selection: Nội dung văn bản đã chọn
-          paragraphs: Nội dung các đoạn giao với vùng chọn, được nối bằng dòng trống, sẽ bị cắt còn 2000 ký tự đầu khi gửi vào hành động AI tùy chỉnh
-          targetLanguage: Ngôn ngữ đích của người dùng
-          webTitle: Tiêu đề trang web
-          webContent: Nội dung trang web được trích xuất từ trang hiện tại (bị cắt còn 2000 ký tự đầu)
-        delete: Xóa
-        deleteDialog:
-          title: Xóa hành động tùy chỉnh?
-          description: Hành động này không thể hoàn tác.
-          confirm: Xóa
-          cancel: Hủy
-      errors:
-        nameRequired: Tên là bắt buộc
-        duplicateName: 'Tên hành động trùng lặp "$1"'
-        invalidIcon: Chuỗi biểu tượng Iconify không hợp lệ
-        providerRequired: Vui lòng chọn một nhà cung cấp LLM đã bật
-        outputSchemaRequired: Thêm ít nhất một trường đầu ra
-        fieldKeyRequired: Tên trường là bắt buộc
-        duplicateFieldKey: Tên trường phải là duy nhất
   contextMenu:
     title: Menu ngữ cảnh
     pageDescription: Kiểm soát mục Wang Ningmei trong menu chuột phải của trình duyệt.
@@ -784,7 +561,7 @@ options:
       description: Tùy chỉnh các loại Prompt khác nhau cho phép bạn tự điều chỉnh loại Prompt trong quá trình dịch. Prompt là văn bản mà người dùng gửi cho LLM.
       managePrompts: Quản lý prompt
       communityPrompts: Nhận hoặc chia sẻ prompt từ cộng đồng
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/821
+      communityPromptsUrl: ""
       addPrompt: Thêm Prompt
       default: Mặc định
       importSuccess: Nhập thành công
@@ -905,124 +682,8 @@ options:
       searchPlaceholder: Tìm theo id, mô tả hoặc mẫu URL
       showMore: Hiển thị thêm
       count: Đang hiển thị $1 / $2 quy tắc
-  tts:
-    title: Chuyển văn bản thành giọng nói
-    pageDescription: Đọc to đoạn văn bản bạn chọn bằng giọng tự nhiên.
-    voice:
-      title: Giọng nói
-      selectPlaceholder: Chọn giọng nói
-      noVoicesFound: Không tìm thấy giọng nói
-      language:
-        title: Giọng nói theo ngôn ngữ
-        description: Chọn một ngôn ngữ, rồi chọn giọng đọc ngôn ngữ đó. Đặt lại sẽ trả về giọng mà Read Frog chọn cho ngôn ngữ này.
-        reset: Đặt lại
-        previewSample: Xin chào từ Read Frog! Đây là cách tôi sẽ phát âm khi đọc to.
-      fallback:
-        title: Giọng dự phòng
-        description: Ngôn ngữ nào bạn chưa gán giọng riêng sẽ được đọc bằng giọng này.
-    speech:
-      title: Đọc to
-      rate:
-        title: Tốc độ
-        description: Giọng đọc nhanh hay chậm hơn nhịp vốn có của nó bao nhiêu, từ -100 đến 100 phần trăm.
-      pitch:
-        title: Cao độ
-        description: Giọng nói cao hay thấp hơn cao độ vốn có của nó bao nhiêu, từ -100 đến 100 Hz.
-      volume:
-        title: Âm lượng
-        description: Giọng đọc to hay nhỏ hơn mức vốn có của nó bao nhiêu, từ -100 đến 100 phần trăm.
-      error: Hãy nhập một số nguyên từ $1 đến $2
-  videoSubtitles:
-    title: Phụ đề video
-    pageDescription: Dịch phụ đề khi đang xem, với nhà cung cấp, kiểu hiển thị và thiết lập yêu cầu riêng.
-    preference:
-      title: Cơ bản
-      enable:
-        title: Bật phụ đề video
-        description: Thêm nút dịch vào thanh điều khiển của trình phát. Hiện chỉ hỗ trợ YouTube.
-      autoStart:
-        title: Mở video là dịch
-        description: Bắt đầu dịch ngay khi video tải xong, không cần bấm nút.
-      aiSegmentation:
-        title: AI phân đoạn thông minh
-        description: AI cắt lại phụ đề thành những dòng đọc như câu hoàn chỉnh. AI cũng quyết định thời điểm hiện, nên dòng có thể lệch. Cần nhà cung cấp dịch LLM.
-    aiQuota:
-      title: Hạn mức phụ đề AI
-      description: Mức sử dụng hạn mức chuyển lời phụ đề AI trong tháng của bạn
-      loginRequired: Đăng nhập để xem hạn mức phụ đề AI của bạn
-      logIn: Đăng nhập
-      betaRequired: Phụ đề AI đang ở giai đoạn beta và chưa được bật cho tài khoản của bạn
-      betaApply: Đăng ký sử dụng
-      loadError: Không thể tải hạn mức. Vui lòng thử lại sau.
-      summary: Đã dùng $1 trong $2 phút, còn lại $3
-    style:
-      title: Kiểu phụ đề
-      description: Chế độ hiển thị, vị trí, phông chữ, màu sắc và nền, chỉnh ngay trên bản xem trước
-      customizeStyle: Tùy chỉnh kiểu
-      displayMode:
-        title: Chế độ hiển thị
-        bilingual: Song ngữ
-        originalOnly: Chỉ bản gốc
-        translationOnly: Chỉ bản dịch
-      translationPosition:
-        title: Vị trí bản dịch
-        above: Phía trên
-        below: Phía dưới
-      generalSettings: Cài đặt chung
-      mainSubtitle: Phụ đề chính
-      translationSubtitle: Phụ đề dịch
-      fontFamily: Phông chữ
-      fontScale: Cỡ chữ
-      color: Màu sắc
-      fontWeight: Độ đậm chữ
-      backgroundOpacity: Độ trong suốt nền
-      reset: Đặt lại về mặc định
-    customPrompts:
-      title: Lời nhắc phụ đề tùy chỉnh
-      description: Mẫu lời nhắc chỉ dùng cho dịch phụ đề, tách biệt với lời nhắc dịch trang web
-      managePrompts: Quản lý prompt
-      editPrompt:
-        promptCellInput:
-          input: Văn bản phụ đề cần dịch
-          targetLanguage: Ngôn ngữ đích
-          webTitle: Tiêu đề trang web
-          webDescription: Mô tả trang web từ siêu dữ liệu trang
-          videoSummary: Tóm tắt video (yêu cầu ngữ cảnh thông minh AI)
-    subtitlesQueue:
-      title: Hàng đợi phụ đề
-      description: Yêu cầu phụ đề gửi đi nhanh đến mức nào và mỗi yêu cầu mang bao nhiêu dòng
-      manageQueue: Quản lý hàng đợi
-      requestQueueConfig:
-        title: Tốc độ dịch
-        capacity:
-          description: "Số yêu cầu tối đa cùng lúc: bao nhiêu yêu cầu được gửi đi một lượt"
-        rate:
-          description: "Số yêu cầu mỗi giây: tốc độ đều sau đợt gửi dồn. Dùng được số thập phân, 0.25 là 4 giây một yêu cầu"
-      batchQueueConfig:
-        title: Dịch theo lô
-        description: Cấu hình giới hạn ký tự và số dòng phụ đề tối đa cho dịch theo lô (chỉ có hiệu lực với dịch LLM)
-        maxCharactersPerBatch:
-          description: "Số ký tự tối đa: mỗi yêu cầu tới AI mang bao nhiêu văn bản"
-        maxItemsPerBatch:
-          description: "Số dòng tối đa: bao nhiêu dòng phụ đề gộp chung một yêu cầu. Nhà cung cấp không dùng AI bỏ qua cả hai"
-    cache:
-      title: Bộ nhớ đệm
-      clearCache:
-        title: Xóa bộ nhớ đệm AI phân đoạn
-        description: Kết quả phân đoạn đã lưu, video đã xem không phải cắt lại
-        clearing: Đang xóa...
-        dialog:
-          title: Xóa bộ nhớ đệm AI phân đoạn
-          trigger: Xóa bộ nhớ đệm
-          confirm: Xác nhận
-          cancel: Hủy
-          description: Tất cả kết quả AI phân đoạn đã lưu trong bộ nhớ đệm sẽ bị xóa. Lần tới khi phát video có bật AI phân đoạn, phụ đề sẽ được xử lý lại.
-  whatsNew:
-    title: Có gì mới
-  rateUs:
-    title: Đánh giá chúng tôi
   configMigration:
-    versionTooNew: Phiên bản cấu hình đã nhập mới hơn, vui lòng nâng cấp Read Frog lên phiên bản mới nhất
+    versionTooNew: Phiên bản cấu hình đã nhập mới hơn, vui lòng nâng cấp Wang Ningmei lên phiên bản mới nhất
     validationError: Xác thực cấu hình thất bại
 side:
   sourceLang: Ngôn ngữ nguồn
@@ -1040,11 +701,6 @@ translateService:
 translatePrompt:
   title: Kiểu dịch AI
   description: Chọn một Prompt để sử dụng trong quá trình dịch. Thêm hoặc sửa đổi Prompt tùy chỉnh trên trang tùy chọn.
-languageLevel: Trình độ ngôn ngữ nguồn của bạn
-languageLevels:
-  beginner: Người mới bắt đầu
-  intermediate: Trung cấp
-  advanced: Nâng cao
 noAPIKeyConfig:
   warning: Nếu bạn muốn sử dụng mô hình AI, vui lòng đặt API key trên trang tùy chọn trước
   warningWithLink:
@@ -1058,13 +714,6 @@ languageDetection:
 translation:
   sameLanguage: Ngôn ngữ nguồn và đích phải khác nhau
   autoModeSameLanguage: Ngôn ngữ phát hiện '$1' giống với ngôn ngữ đích
-speak:
-  fetchingAudio: Đang tạo âm thanh...
-  playingAudio: Đang phát âm thanh...
-  failedToGenerateSpeech: Không thể tạo giọng nói
-  noTextSelected: Không có văn bản nào được chọn
-  openaiNotConfigured: Nhà cung cấp OpenAI chưa được cấu hình hoặc chưa được bật
-  openaiApiKeyNotConfigured: API key OpenAI chưa được cấu hình
 action:
   copy: Sao chép
   copied: Đã sao chép
@@ -1073,47 +722,13 @@ action:
   regenerate: Tạo lại
   viewContextDetails: Ngữ cảnh
   customizeCustomAction: Tùy chỉnh hành động $1
-  saveToNotebase: Lưu vào Notebase
-  saveToNotebaseSaving: Đang lưu...
-  saveToNotebaseSuccess: Đã lưu vào Notebase
-  saveToNotebaseFailed: Không thể lưu vào Notebase
-  saveToNotebaseLoginRequired: Hãy đăng nhập trên readfrog.app để lưu vào Notebase
-  saveToNotebaseAccessDenied: Tài khoản này không thể truy cập Notebase đã chọn
-  saveToNotebaseLimitExceeded: Cần nâng cấp để lưu thêm ghi chú Notebase
-  saveToNotebaseTableUnavailable: Notebase đã chọn không còn khả dụng
-  saveToNotebaseConnectionInvalid: Kết nối Notebase này đã lỗi thời. Hãy làm mới trong Custom AI Actions và sửa các ánh xạ.
-  saveToNotebaseNoMappings: Hãy thêm ít nhất một ánh xạ hợp lệ trước khi lưu
-  saveToNotebaseCreateTitle: Tạo Notebase?
-  saveToNotebaseCreateDescription: Tạo một Notebase có các cột khớp với Custom Action này, rồi lưu kết quả hiện tại làm ghi chú đầu tiên.
-  saveToNotebaseCreateAndSave: Tạo và lưu
-  saveToNotebaseCreateAndSaveShort: Tạo và lưu
-  saveToNotebaseLoginAndCreate: Đăng nhập và tự tạo
-  saveToNotebaseLoginAndSave: Đăng nhập và lưu
-  saveToNotebaseConnectExisting: Kết nối Notebase hiện có
-  saveToNotebaseGoConfigure: Cấu hình
-  saveToNotebaseLoginConnectedTitle: Đăng nhập để lưu?
-  saveToNotebaseLoginConnectedDescription: Custom Action này đang kết nối với tài khoản bên dưới. Sau khi đăng nhập, Read Frog sẽ lưu vào Notebase hiện có nếu có thể, hoặc tạo Notebase mới cho tài khoản đã đăng nhập.
-  saveToNotebaseConnectionUnavailableTitle: Kết nối Notebase không khả dụng
-  saveToNotebaseMissingNotebaseDescription: Notebase cũ không còn tồn tại hoặc tài khoản này không mở được. Hãy tạo Notebase mới và lưu kết quả này, hoặc kết nối Notebase hiện có trong Custom AI Actions.
-  saveToNotebaseAccountUnavailableDescription: Tài khoản đã đăng nhập không khớp với tài khoản đã kết nối bên dưới. Tạo và lưu sẽ thay thế kết nối trước đó cùng các ánh xạ trường. Bạn cũng có thể kết nối Notebase hiện có trong Custom AI Actions.
-  saveToNotebasePendingLogin: Đăng nhập để hoàn tất lưu
-  saveToNotebasePendingLoginDescription: Sau khi đăng nhập, Read Frog sẽ tự động tạo Notebase và lưu kết quả này.
-  saveToNotebasePendingConnectedLoginDescription: Sau khi đăng nhập, Read Frog sẽ lưu vào Notebase đã kết nối nếu có thể. Nếu tài khoản này không dùng được, Read Frog sẽ tạo Notebase mới và lưu kết quả này.
   upgrade: Nâng cấp
   openCustomActions: Mở Custom AI Actions
-  openNotebase: Mở Notebase
   contextDetailsTitleLabel: Tiêu đề
   contextDetailsParagraphsLabel: Các đoạn văn
   translation: Dịch
   speak: Đọc
   playing: Đang phát
-saveSuggestion:
-  title: Có thể bạn muốn lưu
-  description: Lưu những từ dưới đây vào Notebase để ôn tập bất cứ lúc nào.
-  save: Lưu
-  saved: Đã lưu
-  staleSuggestion: Gợi ý này đã cũ
-  toggleLabel: Hiện gợi ý lưu
 thinking:
   label: Đang suy luận
   complete: Suy luận hoàn tất
@@ -1121,50 +736,6 @@ thinking:
   collapse: Thu gọn suy luận
 shortcutKeySelector:
   placeholder: Vui lòng nhập phím tắt
-subtitles:
-  loadingAiSubtitles: Đang tải phụ đề AI… (dự kiến 3 phút)
-  requestAiSubtitles: Yêu cầu phụ đề AI (Beta)
-  usingAiSubtitles: Đang dùng phụ đề AI
-  toggle:
-    enabled: Đã bật dịch phụ đề
-    disabled: Đã tắt dịch phụ đề
-  actions:
-    downloadTranslated: Tải phụ đề đã dịch
-    downloadTranslatedPreparing: Đang chuẩn bị phụ đề, video dài có thể mất nhiều thời gian hơn
-    downloadTranslatedTranslating: Đang dịch phụ đề
-    downloadTranslatedComplete: Đã tải phụ đề đã dịch
-    downloadSource: Tải phụ đề gốc
-  state:
-    loading: Read Frog đang tải phụ đề
-    translating: Đang dịch…
-    error: Đã xảy ra lỗi
-  errors:
-    http429: 429 Đã gửi quá nhiều yêu cầu đến API phụ đề Youtube, vui lòng thử lại sau
-    http404: 404 Không tìm thấy phụ đề Youtube
-    http403: 403 Không được phép truy cập phụ đề Youtube
-    http500: 500 Lỗi máy chủ Youtube
-    httpUnknown: Lỗi HTTP $1
-    invalidResponse: Định dạng phản hồi phụ đề Youtube không hợp lệ
-    networkError: Xảy ra lỗi mạng khi lấy phụ đề
-    fetchSubTimeout: Quá thời gian lấy phụ đề Youtube
-    buttonNotFound: Không tìm thấy nút phụ đề
-    noSubtitlesFound: Video hiện tại không có phụ đề
-    videoNotFound: Không tìm thấy phần tử video
-    controlsBarNotFound: Không tìm thấy thanh điều khiển
-    aiRateLimited: Quá nhiều yêu cầu, vui lòng thử lại sau
-    aiAuthFailed: Xác thực API thất bại, vui lòng kiểm tra API key của bạn
-    aiServiceUnavailable: Dịch vụ dịch thuật tạm thời không khả dụng
-    aiQuotaExceeded: Đã dùng hết hạn mức phụ đề AI trong tháng
-    aiRequestFailed: Yêu cầu phụ đề AI thất bại, vui lòng thử lại sau
-    aiNoResponse: Dịch vụ AI không phản hồi, hiển thị văn bản gốc
-    translatedExportFailed: Không thể tạo phụ đề đã dịch
-    translatedExportIncomplete: Không thể dịch tất cả các dòng phụ đề
-    translatedExportSameLanguage: Ngôn ngữ nguồn và ngôn ngữ đích giống nhau
-hostedAi:
-  errors:
-    rateLimited: Quá nhiều yêu cầu, vui lòng thử lại sau.
-    guestRateLimited: Đã đạt giới hạn khách. Đăng nhập để nhận thêm lượt dùng AI miễn phí.
-    userRateLimited: Quá nhiều yêu cầu. Bạn đã vượt quá giới hạn miễn phí, vui lòng thử lại sau.
 hotkey:
   control: Ctrl
   alt: Option

@@ -1,6 +1,7 @@
 import { i18n } from "@/utils/i18n"
 import { PageLayout } from "../../components/page-layout"
 import { CacheSection } from "./cache"
+import { PageTranslationShowcase } from "./floating-control-showcase"
 import { HoverTranslationSection } from "./hover-translation"
 import { PersonalizedPromptsSection } from "./personalized-prompts"
 import { PreferenceSection } from "./preference"
@@ -13,15 +14,20 @@ export function TranslationPage() {
     <PageLayout
       title={i18n.t("options.translation.title")}
       description={i18n.t("options.translation.pageDescription")}
-      innerClassName="flex flex-col gap-10"
+      innerClassName="flex flex-col gap-8"
     >
-      <PreferenceSection />
-      <HoverTranslationSection />
+      <PageTranslationShowcase />
+      <div className="options-bento-grid">
+        <PreferenceSection />
+        <HoverTranslationSection />
+      </div>
       <TranslationStyleSection />
-      <PersonalizedPromptsSection />
-      <TranslationControlSection />
-      <TranslationQueueSection />
-      <CacheSection />
+      <div className="options-bento-grid">
+        <PersonalizedPromptsSection />
+        <TranslationControlSection />
+        <TranslationQueueSection />
+        <CacheSection />
+      </div>
     </PageLayout>
   )
 }

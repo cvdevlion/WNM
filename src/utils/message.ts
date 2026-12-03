@@ -1,13 +1,4 @@
-import type { LangCodeISO6393 } from "@read-frog/definitions"
-import type { GuideDictionaryNotebaseCompletionInput } from "./guide/dictionary-notebase"
-import type {
-  FeatureUsageContext,
-  FeatureUsedEventProperties,
-  PromptExperimentVariant,
-  TranslationActionContext,
-  TranslationConfiguredPrompt,
-  TranslationRequestedInput,
-} from "@/types/analytics"
+import type { LangCodeISO6393 } from "@/types/languages"
 import type {
   BackgroundGenerateTextPayload,
   BackgroundGenerateTextResponse,
@@ -15,36 +6,14 @@ import type {
 import type { Config } from "@/types/config/config"
 import type { ProviderConfig } from "@/types/config/provider"
 import type { TranslationTextFormat } from "@/types/config/translate"
-import type {
-  EdgeTTSHealthStatus,
-  EdgeTTSSynthesizeRequest,
-  EdgeTTSSynthesizeWireResponse,
-} from "@/types/edge-tts"
 import type { ProxyRequest, ProxyResponse } from "@/types/proxy-fetch"
 import type { TranslationState } from "@/types/translation-state"
-import type {
-  TTSPlaybackStartRequest,
-  TTSPlaybackStartResponse,
-  TTSPlaybackStopRequest,
-} from "@/types/tts-playback"
-import type { EdgeTTSVoice } from "@/utils/server/edge-tts/types"
 import { defineExtensionMessaging } from "@webext-core/messaging"
 
 interface ProtocolMap {
   // navigation
   openPage: (data: { url: string; active?: boolean }) => void
   openOptionsPage: (data?: { route?: `/${string}` }) => void
-  toggleSidePanel: (data?: { source?: "content-script" | "extension-user-action" }) => Promise<
-    | { ok: true; action: "opened" | "closed" }
-    | {
-        ok: false
-        reason:
-          | "missing-window"
-          | "unsupported"
-          | "toggle-failed"
-          | "requires-extension-user-action"
-      }
-  >
   // config
   getInitialConfig: () => Config | null
   // translation state
@@ -52,15 +21,8 @@ interface ProtocolMap {
   getPageTranslationStateByTabId: (data: { tabId: number }) => TranslationState | null
   getEnablePageTranslationFromContentScript: () => Promise<boolean>
   getPageTranslationStateFromContentScript: () => Promise<TranslationState | null>
-  tryToSetEnablePageTranslationByTabId: (data: {
-    tabId: number
-    enabled: boolean
-    analyticsContext?: FeatureUsageContext
-  }) => void
-  tryToSetEnablePageTranslationOnContentScript: (data: {
-    enabled: boolean
-    analyticsContext?: FeatureUsageContext
-  }) => void
+  tryToSetEnablePageTranslationByTabId: (data: { tabId: number; enabled: boolean }) => void
+  tryToSetEnablePageTranslationOnContentScript: (data: { enabled: boolean }) => void
   setAndNotifyPageTranslationStateChangedByManager: (data: {
     enabled: boolean
     url?: string
@@ -81,33 +43,8 @@ interface ProtocolMap {
   getDetectedCode: () => LangCodeISO6393
   detectedPageLanguageChanged: (data: { detectedCode: LangCodeISO6393 }) => void
   // ask host to start page translation
-  askManagerToTogglePageTranslation: (data: {
-    enabled: boolean
-    analyticsContext?: FeatureUsageContext
-  }) => void
+  askManagerToTogglePageTranslation: (data: { enabled: boolean }) => void
   openSelectionTranslationFromContextMenu: (data: { selectionText: string }) => void
-  openSelectionCustomActionFromContextMenu: (data: {
-    actionId: string
-    selectionText: string
-  }) => void
-  readAloudSelectionFromContextMenu: (data: { selectionText: string }) => void
-  // analytics
-  trackFeatureUsedEvent: (data: FeatureUsedEventProperties) => void
-  trackTranslationRequestedEvent: (data: TranslationRequestedInput) => void
-  resolvePromptExperimentVariant: (data: {
-    configuredPrompt: TranslationConfiguredPrompt
-  }) => PromptExperimentVariant | null
-  exposePromptExperiment: (data: {
-    actionContext: TranslationActionContext
-    expectedVariant: PromptExperimentVariant
-  }) => boolean
-  clearPromptExperimentAction: (data: { actionId: string }) => void
-  // user guide
-  pinStateChanged: (data: { isPinned: boolean }) => void
-  getPinState: () => boolean
-  returnPinState: (data: { isPinned: boolean }) => void
-  guideDictionaryNotebaseStateChanged: (data: { completed: boolean }) => void
-  completeGuideDictionaryNotebase: (data: GuideDictionaryNotebaseCompletionInput) => void
   // request
   enqueueTranslateRequest: (data: {
     text: string
@@ -127,18 +64,8 @@ interface ProtocolMap {
     // for cancelPageTranslationRequests. Absent for non-page requests
     // (input/selection translation), which are never cancellable.
     sessionId?: string
-    promptExperimentVariant?: PromptExperimentVariant
-    translationActionContext?: TranslationActionContext
     forceRetranslation?: boolean
-  }) => Promise<
-    | string
-    | {
-        retryWithPromptExperimentVariant: PromptExperimentVariant
-      }
-    | {
-        retryWithoutPromptExperiment: true
-      }
-  >
+  }) => Promise<string>
   // Drain queued/in-flight page-translation requests of one session (#1881).
   // The background composes the scope as `${sender.tab.id}:${sessionId}`, so a
   // tab can only ever cancel its own requests.
@@ -148,26 +75,11 @@ interface ProtocolMap {
     webContent: string
     providerConfig: ProviderConfig
   }) => Promise<string | null>
-  enqueueSubtitlesTranslateRequest: (data: {
-    text: string
-    langConfig: Config["language"]
-    providerConfig: ProviderConfig
-    scheduleAt: number
-    hash: string
-    webTitle?: string | null
-    webDescription?: string | null
-    summary?: string | null
-  }) => Promise<string>
-  getSubtitlesSummary: (data: {
-    videoTitle: string
-    subtitlesContext: string
-    providerConfig: ProviderConfig
-  }) => Promise<string | null>
   backgroundGenerateText: (
     data: BackgroundGenerateTextPayload,
   ) => Promise<BackgroundGenerateTextResponse>
-  // AI subtitle segmentation
-  aiSegmentSubtitles: (data: { jsonContent: string; providerId: string }) => Promise<string>
+  // provider connection test (executed in background to keep AI SDKs out of options)
+  testProviderConnection: (data: { providerConfig: ProviderConfig }) => Promise<string>
   // microsoft batch translation
   microsoftBatchTranslate: (data: {
     texts: string[]
@@ -178,18 +90,6 @@ interface ProtocolMap {
   backgroundFetch: (data: ProxyRequest) => Promise<ProxyResponse>
   // cache management
   clearAllTranslationRelatedCache: () => Promise<void>
-  clearAiSegmentationCache: () => Promise<void>
-  // edge tts
-  edgeTtsSynthesize: (data: EdgeTTSSynthesizeRequest) => Promise<EdgeTTSSynthesizeWireResponse>
-  edgeTtsListVoices: () => Promise<EdgeTTSVoice[]>
-  edgeTtsHealthCheck: () => Promise<EdgeTTSHealthStatus>
-  // tts playback
-  ttsPlaybackPrepare: () => Promise<{ ok: true }>
-  ttsPlaybackStart: (data: TTSPlaybackStartRequest) => Promise<TTSPlaybackStartResponse>
-  ttsPlaybackStop: (data: TTSPlaybackStopRequest) => Promise<{ ok: true }>
-  // offscreen internal
-  ttsOffscreenPlay: (data: TTSPlaybackStartRequest) => Promise<TTSPlaybackStartResponse>
-  ttsOffscreenStop: (data: TTSPlaybackStopRequest) => Promise<{ ok: true }>
 }
 
 export const { sendMessage, onMessage } = defineExtensionMessaging<ProtocolMap>()

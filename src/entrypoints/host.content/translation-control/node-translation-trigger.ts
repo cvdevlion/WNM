@@ -8,7 +8,7 @@ const MOUSEMOVE_THROTTLE_MS = 300
 const MOUSEMOVE_DISTANCE_THRESHOLD = 3
 
 export interface NodeTranslationTriggerOptions {
-  getConfig: () => Promise<Config | null>
+  getConfig: () => Config | null | Promise<Config | null>
   onTrigger: (point: Point, config: Config) => void | Promise<void>
   shouldIgnoreEvent?: () => boolean
 }
@@ -101,10 +101,26 @@ export function registerNodeTranslationTriggerListeners({
     }
   }
 
-  const getCurrentConfig = async (): Promise<Config | null> => {
-    const config = await getConfig()
+  const getCurrentConfig = (): Config | null | Promise<Config | null> => {
     if (signal.aborted) return null
+    const config = getConfig()
+    if (config && typeof (config as Promise<Config | null>).then === "function") {
+      return (config as Promise<Config | null>).then((resolved) => (signal.aborted ? null : resolved))
+    }
     return config
+  }
+
+  const resolveConfig = (
+    handler: (config: Config | null) => void,
+  ): void => {
+    const result = getCurrentConfig()
+    if (result && typeof (result as Promise<Config | null>).then === "function") {
+      void (result as Promise<Config | null>).then((resolved) => {
+        if (!signal.aborted) handler(resolved)
+      })
+    } else {
+      handler(result as Config | null)
+    }
   }
 
   const triggerNodeTranslation = (point: Point, config: Config) => {
@@ -180,19 +196,18 @@ export function registerNodeTranslationTriggerListeners({
   document.addEventListener(
     "mousedown",
     (event) => {
-      void (async () => {
-        if (shouldIgnoreEvent()) return
-        if (event.button !== 0) return
-        if (isEditableTarget(event.target)) return
-        if (isDocumentSurfaceTarget(event.target)) {
-          resetClickAndHoldState()
-          clearClickAndHoldTimer()
-          return
-        }
+      if (shouldIgnoreEvent()) return
+      if (event.button !== 0) return
+      if (isEditableTarget(event.target)) return
+      if (isDocumentSurfaceTarget(event.target)) {
+        resetClickAndHoldState()
+        clearClickAndHoldTimer()
+        return
+      }
 
-        const point = { x: event.clientX, y: event.clientY }
+      const point = { x: event.clientX, y: event.clientY }
 
-        const config = await getCurrentConfig()
+      resolveConfig((config) => {
         if (
           !config ||
           !config.translate.node.enabled ||
@@ -206,23 +221,23 @@ export function registerNodeTranslationTriggerListeners({
 
         clearClickAndHoldTimer()
         clickAndHoldTimerId = setTimeout(() => {
-          void (async () => {
-            if (shouldIgnoreEvent()) return
-            if (!isMousePressed || !mousePressPosition || clickAndHoldTriggered) return
+          if (shouldIgnoreEvent()) return
+          if (!isMousePressed || !mousePressPosition || clickAndHoldTriggered) return
 
-            const currentConfig = await getCurrentConfig()
+          resolveConfig((currentConfig) => {
             if (
               !currentConfig ||
               !currentConfig.translate.node.enabled ||
-              currentConfig.translate.node.hotkey !== "clickAndHold"
+              currentConfig.translate.node.hotkey !== "clickAndHold" ||
+              !mousePressPosition
             )
               return
 
             triggerNodeTranslation(mousePressPosition, currentConfig)
             clickAndHoldTriggered = true
-          })()
+          })
         }, NODE_TRANSLATION_HOLD_TRIGGER_MS)
-      })()
+      })
     },
     { signal },
   )
@@ -243,11 +258,10 @@ export function registerNodeTranslationTriggerListeners({
   document.addEventListener(
     "keydown",
     (event) => {
-      void (async () => {
-        if (shouldIgnoreEvent()) return
-        if (isEditableTarget(event.target)) return
+      if (shouldIgnoreEvent()) return
+      if (isEditableTarget(event.target)) return
 
-        const config = await getCurrentConfig()
+      resolveConfig((config) => {
         if (
           !config ||
           !config.translate.node.enabled ||
@@ -264,14 +278,13 @@ export function registerNodeTranslationTriggerListeners({
             isHotkeyPressed = true
             activeHotkeyEventKey = hotkeyEventKey
             timerId = setTimeout(() => {
-              void (async () => {
-                if (shouldIgnoreEvent()) return
-                if (!isHotkeySessionPure || !isHotkeyPressed) {
-                  timerId = null
-                  return
-                }
+              if (shouldIgnoreEvent()) return
+              if (!isHotkeySessionPure || !isHotkeyPressed) {
+                timerId = null
+                return
+              }
 
-                const currentConfig = await getCurrentConfig()
+              resolveConfig((currentConfig) => {
                 if (
                   !currentConfig ||
                   !currentConfig.translate.node.enabled ||
@@ -290,7 +303,7 @@ export function registerNodeTranslationTriggerListeners({
                 triggerNodeTranslation(resolveTriggerPoint(), currentConfig)
                 actionTriggered = true
                 timerId = null
-              })()
+              })
             }, NODE_TRANSLATION_HOLD_TRIGGER_MS)
 
             if (!isHotkeySessionPure && timerId) {
@@ -305,7 +318,7 @@ export function registerNodeTranslationTriggerListeners({
             timerId = null
           }
         }
-      })()
+      })
     },
     { signal },
   )
@@ -313,11 +326,10 @@ export function registerNodeTranslationTriggerListeners({
   document.addEventListener(
     "keyup",
     (event) => {
-      void (async () => {
-        if (shouldIgnoreEvent()) return
-        if (isEditableTarget(event.target)) return
+      if (shouldIgnoreEvent()) return
+      if (isEditableTarget(event.target)) return
 
-        const config = await getCurrentConfig()
+      resolveConfig((config) => {
         if (
           !config ||
           !config.translate.node.enabled ||
@@ -336,20 +348,21 @@ export function registerNodeTranslationTriggerListeners({
               timerId = null
             }
             if (!actionTriggered) {
-              const currentConfig = await getCurrentConfig()
-              if (
-                !currentConfig ||
-                !currentConfig.translate.node.enabled ||
-                currentConfig.translate.node.hotkey === "clickAndHold"
-              )
-                return
+              resolveConfig((currentConfig) => {
+                if (
+                  !currentConfig ||
+                  !currentConfig.translate.node.enabled ||
+                  currentConfig.translate.node.hotkey === "clickAndHold"
+                )
+                  return
 
-              triggerNodeTranslation(resolveTriggerPoint(), currentConfig)
+                triggerNodeTranslation(resolveTriggerPoint(), currentConfig)
+              })
             }
           }
           resetHotkeySession()
         }
-      })()
+      })
     },
     { signal },
   )

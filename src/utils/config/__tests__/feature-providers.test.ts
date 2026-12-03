@@ -2,12 +2,9 @@ import type { ProviderConfig } from "@/types/config/provider"
 import { describe, expect, it } from "vitest"
 import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { buildFeatureProviderPatch } from "@/utils/constants/feature-providers"
-import { isProviderSelectorItem } from "@/utils/providers/provider-display"
-import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
 import {
   computeLanguageDetectionFallbackAfterDeletion,
   computeProviderFallbacksAfterDeletion,
-  computeSelectionToolbarCustomActionFallbacksAfterDeletion,
   findFeatureMissingProvider,
   resolveLanguageDetectionConfigForModeChange,
 } from "../helpers"
@@ -53,35 +50,12 @@ describe("feature providers", () => {
     })
   })
 
-  describe("getSelectableProvidersForCapability", () => {
-    it("keeps the legacy system provider metadata free of upstream artwork", () => {
-      const providers = getSelectableProvidersForCapability("selectionToolbar.customAction", [])
-      expect(providers).toEqual([
-        expect.objectContaining({
-          kind: "system",
-          id: "read-frog-free-ai",
-          logo: expect.any(Function),
-        }),
-      ])
-      const legacyProvider = providers[0]
-      expect(legacyProvider && isProviderSelectorItem(legacyProvider)).toBe(true)
-      if (!legacyProvider || !isProviderSelectorItem(legacyProvider)) {
-        throw new Error("Legacy provider selector metadata was not returned")
-      }
-      expect(legacyProvider.logo("light")).toBe("")
-    })
-  })
-
   describe("computeProviderFallbacksAfterDeletion", () => {
     it("returns fallback assignments for every affected feature when candidates exist", () => {
       const config = {
         ...DEFAULT_CONFIG,
         translate: {
           ...DEFAULT_CONFIG.translate,
-          providerId: "deleted-provider",
-        },
-        videoSubtitles: {
-          ...DEFAULT_CONFIG.videoSubtitles,
           providerId: "deleted-provider",
         },
         selectionToolbar: {
@@ -110,7 +84,6 @@ describe("feature providers", () => {
 
       expect(fallbacks).toEqual({
         translate: "microsoft-translate-default",
-        videoSubtitles: "microsoft-translate-default",
         "selectionToolbar.translate": "microsoft-translate-default",
         inputTranslation: "microsoft-translate-default",
       })
@@ -214,131 +187,6 @@ describe("feature providers", () => {
       const remainingProviders = [getProviderById("microsoft-translate-default")]
 
       expect(findFeatureMissingProvider(remainingProviders, config)).toBe("languageDetection")
-    })
-  })
-
-  describe("computeSelectionToolbarCustomActionFallbacksAfterDeletion", () => {
-    it("reassigns the built-in Dictionary provider without changing custom actions", () => {
-      const config = {
-        ...DEFAULT_CONFIG,
-        selectionToolbar: {
-          ...DEFAULT_CONFIG.selectionToolbar,
-          builtInActions: {
-            dictionary: {
-              ...DEFAULT_CONFIG.selectionToolbar.builtInActions.dictionary,
-              providerId: "deleted-provider",
-            },
-          },
-        },
-      }
-
-      const result = computeSelectionToolbarCustomActionFallbacksAfterDeletion(
-        "deleted-provider",
-        config,
-        [getProviderById("deepseek-default")],
-      )
-
-      expect(result?.builtInActions.dictionary.providerId).toBe("deepseek-default")
-      expect(result?.customActions).toEqual([])
-    })
-
-    it("reassigns affected custom actions to the first enabled llm provider", () => {
-      const config = {
-        ...DEFAULT_CONFIG,
-        selectionToolbar: {
-          ...DEFAULT_CONFIG.selectionToolbar,
-          customActions: [
-            {
-              id: "action-a",
-              name: "Action A",
-              enabled: true,
-              icon: "tabler:sparkles",
-              providerId: "deleted-provider",
-              systemPrompt: "",
-              prompt: "{{selection}}",
-              outputSchema: [
-                {
-                  id: "field-a",
-                  name: "summary",
-                  type: "string" as const,
-                  description: "",
-                  speaking: false,
-                },
-              ],
-            },
-          ],
-        },
-      }
-
-      const remainingProviders = [
-        {
-          ...getProviderById("openai-default"),
-          enabled: false,
-        },
-        getProviderById("deepseek-default"),
-      ]
-
-      const result = computeSelectionToolbarCustomActionFallbacksAfterDeletion(
-        "deleted-provider",
-        config,
-        remainingProviders,
-      )
-
-      expect(result?.customActions).toEqual([
-        expect.objectContaining({
-          id: "action-a",
-          providerId: "deepseek-default",
-        }),
-      ])
-    })
-
-    it("falls back to the legacy system provider when no enabled llm provider is available", () => {
-      const config = {
-        ...DEFAULT_CONFIG,
-        selectionToolbar: {
-          ...DEFAULT_CONFIG.selectionToolbar,
-          customActions: [
-            {
-              id: "action-a",
-              name: "Action A",
-              enabled: true,
-              icon: "tabler:sparkles",
-              providerId: "deleted-provider",
-              systemPrompt: "",
-              prompt: "{{selection}}",
-              outputSchema: [
-                {
-                  id: "field-a",
-                  name: "summary",
-                  type: "string" as const,
-                  description: "",
-                  speaking: false,
-                },
-              ],
-            },
-          ],
-        },
-      }
-
-      const remainingProviders = [
-        {
-          ...getProviderById("openai-default"),
-          enabled: false,
-        },
-      ]
-
-      const result = computeSelectionToolbarCustomActionFallbacksAfterDeletion(
-        "deleted-provider",
-        config,
-        remainingProviders,
-      )
-
-      expect(result?.customActions).toEqual([
-        expect.objectContaining({
-          id: "action-a",
-          providerId: "read-frog-free-ai",
-        }),
-      ])
     })
   })
 

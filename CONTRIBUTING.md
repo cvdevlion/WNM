@@ -1,12 +1,10 @@
-# Contributing to ReadFrog
+# Contributing to 汪凝眉 (@wangningmei/extension)
 
 Thank you for your interest in contributing!
 
-By submitting a pull request or any contribution to this repository, you agree that your contribution will be licensed under:
+## Guidelines
 
-- GNU GPLv3, and
-- A separate commercial license granted by FEELIO TECHNOLOGIES LTD.
-
-You represent that you have the right to submit the contribution and that it does not infringe any third-party rights.
-
-If you do not agree to these terms, please do not submit contributions.
+- Follow conventional commit messages (e.g., `fix(translate): ...`, `feat(options): ...`).
+- Keep changes focused on local-first multilingual web translation (no telemetry, hosted accounts, or shared API keys).
+- Run `pnpm lint`, `pnpm test:release`, and `pnpm build` before opening a pull request.
+- Contributions to this repository are licensed under the project's `LICENSE` (GNU GPLv3).

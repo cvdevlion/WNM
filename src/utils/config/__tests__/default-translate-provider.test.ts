@@ -24,7 +24,6 @@ function translateProviderIdsOf(config: Config) {
     config.translate.providerId,
     config.selectionToolbar.features.translate.providerId,
     config.inputTranslation.providerId,
-    config.videoSubtitles.providerId,
   ]
 }
 
@@ -49,7 +48,6 @@ describe("promoteGoogleTranslateDefaultIfReachable", () => {
     expect(setLocalConfigMock).toHaveBeenCalledTimes(1)
     const written = setLocalConfigMock.mock.calls[0]?.[0] as Config
     expect(translateProviderIdsOf(written)).toEqual([
-      GOOGLE_TRANSLATE_PROVIDER_ID,
       GOOGLE_TRANSLATE_PROVIDER_ID,
       GOOGLE_TRANSLATE_PROVIDER_ID,
       GOOGLE_TRANSLATE_PROVIDER_ID,
@@ -78,7 +76,6 @@ describe("promoteGoogleTranslateDefaultIfReachable", () => {
       "openai-default",
       GOOGLE_TRANSLATE_PROVIDER_ID,
       GOOGLE_TRANSLATE_PROVIDER_ID,
-      GOOGLE_TRANSLATE_PROVIDER_ID,
     ])
   })
 
@@ -88,7 +85,6 @@ describe("promoteGoogleTranslateDefaultIfReachable", () => {
     config.translate.providerId = "openai-default"
     config.selectionToolbar.features.translate.providerId = "openai-default"
     config.inputTranslation.providerId = "openai-default"
-    config.videoSubtitles.providerId = "openai-default"
     getLocalConfigMock.mockResolvedValue(config)
 
     await promote()

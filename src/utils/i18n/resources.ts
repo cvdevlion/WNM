@@ -1,21 +1,11 @@
-/// <reference types="@modyfi/vite-plugin-yaml/modules" />
-import type { Resource } from "i18next"
-import en from "@/locales/en.yml"
-import es from "@/locales/es.yml"
-import ja from "@/locales/ja.yml"
-import ko from "@/locales/ko.yml"
-import ru from "@/locales/ru.yml"
-import tr from "@/locales/tr.yml"
-import vi from "@/locales/vi.yml"
-import zhCN from "@/locales/zh-CN.yml"
-import zhTW from "@/locales/zh-TW.yml"
+import { browser } from "#imports"
+import { logger } from "@/utils/logger"
 
 /**
  * The interface languages the runtime i18next engine can switch between.
  *
  * MUST stay in sync with the `uiLanguage` enum in `@/types/config/config` and the
- * files under `src/locales/`. `@wxt-dev/i18n/module` still reads those same files to
- * emit `_locales/*` for manifest name/description localization (browser-locale-bound).
+ * files under `src/locales/`.
  */
 export const SUPPORTED_UI_LOCALES = [
   "en",
@@ -33,50 +23,50 @@ export type SupportedUiLocale = (typeof SUPPORTED_UI_LOCALES)[number]
 
 export const DEFAULT_UI_LOCALE: SupportedUiLocale = "en"
 
-interface LocaleTree {
+export interface LocaleTree {
   [key: string]: string | LocaleTree
 }
 
-/**
- * Convert WXT-style positional substitutions to i18next interpolation, applied to
- * every string leaf at build time:
- *   - `$$`      → literal `$`   (WXT escape; none currently in the YAML, handled anyway)
- *   - `$1`..`$9`→ `{{0}}`..`{{8}}` (0-indexed to match the facade's array mapping)
- *
- * Intentionally left untouched:
- *   - existing named tokens like `{{targetLanguage}}` (LLM prompt templates; no `$`)
- *   - Chrome context-menu placeholders like `%s`
- */
-function convertPlaceholders(value: string): string {
-  return value.replace(/\$\$|\$(\d)/g, (_match, digit: string | undefined) =>
-    digit === undefined ? "$" : `{{${Number(digit) - 1}}}`,
-  )
-}
-
-function convertTree(node: LocaleTree): LocaleTree {
-  const out: LocaleTree = {}
-  for (const [key, val] of Object.entries(node)) {
-    out[key] = typeof val === "string" ? convertPlaceholders(val) : convertTree(val)
-  }
-  return out
-}
-
-const rawResources: Record<SupportedUiLocale, LocaleTree> = {
-  en,
-  es,
-  ja,
-  ko,
-  ru,
-  tr,
-  vi,
-  "zh-CN": zhCN,
-  "zh-TW": zhTW,
-}
+const loadedLocales = new Map<SupportedUiLocale, LocaleTree>()
+const pendingLoads = new Map<SupportedUiLocale, Promise<LocaleTree>>()
 
 /**
- * i18next resource bundle: `{ [locale]: { translation: <nested string tree> } }`.
- * Single default namespace ("translation"); keys are traversed with keySeparator ".".
+ * Fetch a pre-converted locale JSON emitted into `locales/<lng>.json` at build
+ * time. Loading only the active locale avoids duplicating all 9 YAML files into
+ * every content script and UI bundle.
  */
-export const resources: Resource = Object.fromEntries(
-  Object.entries(rawResources).map(([lng, tree]) => [lng, { translation: convertTree(tree) }]),
-)
+export async function loadLocaleResource(locale: SupportedUiLocale): Promise<LocaleTree> {
+  const cached = loadedLocales.get(locale)
+  if (cached) return cached
+
+  const inFlight = pendingLoads.get(locale)
+  if (inFlight) return inFlight
+
+  const loadPromise = (async (): Promise<LocaleTree> => {
+    try {
+      const runtime = browser?.runtime as { getURL?: (path: string) => string } | undefined
+      if (typeof runtime?.getURL !== "function") {
+        return {}
+      }
+
+      const url = runtime.getURL(`locales/${locale}.json`)
+      const response = await fetch(url)
+      if (!response.ok) {
+        logger.warn(`[i18n] Failed to fetch locale "${locale}": HTTP ${response.status}`)
+        return {}
+      }
+
+      const data = (await response.json()) as LocaleTree
+      loadedLocales.set(locale, data)
+      return data
+    } catch (error) {
+      logger.warn(`[i18n] Failed to load locale "${locale}"`, error)
+      return {}
+    } finally {
+      pendingLoads.delete(locale)
+    }
+  })()
+
+  pendingLoads.set(locale, loadPromise)
+  return loadPromise
+}

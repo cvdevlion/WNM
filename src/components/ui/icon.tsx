@@ -1,0 +1,127 @@
+import type { IconProps as TablerIconProps } from "@tabler/icons-react"
+import {
+  IconAdjustments,
+  IconAdjustmentsHorizontal,
+  IconAlertCircle,
+  IconAlertCircleFilled,
+  IconAlertTriangle,
+  IconApi,
+  IconArrowDown,
+  IconArrowRight,
+  IconArrowsExchange,
+  IconArrowUpRight,
+  IconBook2,
+  IconBraces,
+  IconCheck,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronUp,
+  IconCircleCheck,
+  IconCircleCheckFilled,
+  IconColumns2,
+  IconCommand,
+  IconCopy,
+  IconCursorText,
+  IconDeviceDesktop,
+  IconDots,
+  IconEye,
+  IconFileExport,
+  IconFileImport,
+  IconFileOff,
+  IconFileText,
+  IconHelp,
+  IconHome,
+  IconKey,
+  IconLanguage,
+  IconList,
+  IconListSearch,
+  IconLoader2,
+  IconMoon,
+  IconPencil,
+  IconPlus,
+  IconRefresh,
+  IconRestore,
+  IconSelect,
+  IconServerCog,
+  IconSettings,
+  IconShieldLock,
+  IconSparkles,
+  IconStar,
+  IconSun,
+  IconTrash,
+  IconX,
+} from "@tabler/icons-react"
+import type { ComponentType } from "react"
+
+const ICON_MAP: Record<string, ComponentType<TablerIconProps>> = {
+  "ri:translate": IconLanguage,
+  "tabler:adjustments": IconAdjustments,
+  "tabler:adjustments-horizontal": IconAdjustmentsHorizontal,
+  "tabler:alert-circle": IconAlertCircle,
+  "tabler:alert-circle-filled": IconAlertCircleFilled,
+  "tabler:alert-triangle": IconAlertTriangle,
+  "tabler:api": IconApi,
+  "tabler:arrow-down": IconArrowDown,
+  "tabler:arrow-right": IconArrowRight,
+  "tabler:arrow-up-right": IconArrowUpRight,
+  "tabler:arrows-exchange": IconArrowsExchange,
+  "tabler:book-2": IconBook2,
+  "tabler:braces": IconBraces,
+  "tabler:check": IconCheck,
+  "tabler:chevron-down": IconChevronDown,
+  "tabler:chevron-left": IconChevronLeft,
+  "tabler:chevron-right": IconChevronRight,
+  "tabler:chevron-up": IconChevronUp,
+  "tabler:circle-check": IconCircleCheck,
+  "tabler:circle-check-filled": IconCircleCheckFilled,
+  "tabler:columns-2": IconColumns2,
+  "tabler:command": IconCommand,
+  "tabler:copy": IconCopy,
+  "tabler:cursor-text": IconCursorText,
+  "tabler:device-desktop": IconDeviceDesktop,
+  "tabler:dots": IconDots,
+  "tabler:eye": IconEye,
+  "tabler:file-export": IconFileExport,
+  "tabler:file-import": IconFileImport,
+  "tabler:file-off": IconFileOff,
+  "tabler:file-text": IconFileText,
+  "tabler:help": IconHelp,
+  "tabler:home": IconHome,
+  "tabler:key": IconKey,
+  "tabler:language": IconLanguage,
+  "tabler:list": IconList,
+  "tabler:list-search": IconListSearch,
+  "tabler:loader-2": IconLoader2,
+  "tabler:moon": IconMoon,
+  "tabler:pencil": IconPencil,
+  "tabler:plus": IconPlus,
+  "tabler:refresh": IconRefresh,
+  "tabler:restore": IconRestore,
+  "tabler:select": IconSelect,
+  "tabler:server-cog": IconServerCog,
+  "tabler:settings": IconSettings,
+  "tabler:shield-lock": IconShieldLock,
+  "tabler:sparkles": IconSparkles,
+  "tabler:star": IconStar,
+  "tabler:sun": IconSun,
+  "tabler:trash": IconTrash,
+  "tabler:x": IconX,
+}
+
+export interface IconProps extends Omit<TablerIconProps, "stroke"> {
+  icon: string
+  strokeWidth?: number | string
+  stroke?: number | string
+}
+
+/**
+ * Local bundled SVG icon component backed by `@tabler/icons-react`.
+ * Eliminates runtime network requests to third-party Iconify CDNs so icons work
+ * offline, respect CSP, and never leak UI usage metadata.
+ */
+export function Icon({ icon, strokeWidth, stroke, ...props }: IconProps) {
+  const Component = ICON_MAP[icon] ?? IconHelp
+  const resolvedStroke = stroke ?? strokeWidth ?? 1.8
+  return <Component stroke={resolvedStroke} {...props} />
+}

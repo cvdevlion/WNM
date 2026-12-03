@@ -1,6 +1,5 @@
 import type { WebPageContext } from "@/types/content"
 import { getDocumentDescription } from "@/utils/content/metadata"
-import { logger } from "@/utils/logger"
 import { truncateWebPageContent } from "./webpage-content"
 
 export interface CachedWebPageContext extends WebPageContext {
@@ -8,30 +7,98 @@ export interface CachedWebPageContext extends WebPageContext {
   webContent: string
 }
 
-let cachedWebPageContext: CachedWebPageContext | null = null
+const SKIPPED_CONTEXT_TAGS = new Set([
+  "SCRIPT",
+  "STYLE",
+  "NOSCRIPT",
+  "TEMPLATE",
+  "SVG",
+  "NAV",
+  "FOOTER",
+  "ASIDE",
+  "IFRAME",
+  "CANVAS",
+  "AUDIO",
+  "VIDEO",
+])
 
-function createDefuddleSnapshotDocument() {
-  const clonedDoc = document.implementation.createHTMLDocument(document.title)
-  clonedDoc.documentElement.innerHTML = document.documentElement.outerHTML
-  return clonedDoc
+const BLOCK_BREAK_TAGS = new Set([
+  "P",
+  "DIV",
+  "SECTION",
+  "ARTICLE",
+  "MAIN",
+  "HEADER",
+  "LI",
+  "BLOCKQUOTE",
+  "PRE",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "TR",
+  "BR",
+])
+
+let cachedWebPageContext: CachedWebPageContext | null = null
+let pendingContextUrl: string | null = null
+let pendingContextPromise: Promise<CachedWebPageContext | null> | null = null
+
+function findPrimaryContentRoot(doc: Document): Element | null {
+  return (
+    doc.querySelector("article") ??
+    doc.querySelector("main") ??
+    doc.querySelector('[role="main"]') ??
+    doc.body
+  )
 }
 
-async function extractWebpageContent(): Promise<string> {
-  try {
-    const { default: Defuddle, createMarkdownContent } = await import("defuddle/full")
-    const snapshotDoc = createDefuddleSnapshotDocument()
-    const result = new Defuddle(snapshotDoc, {
-      separateMarkdown: true,
-      url: window.location.href,
-      useAsync: false,
-    }).parse()
+/**
+ * Lightweight semantic DOM text extractor used to supply page context to LLMs.
+ * Avoids cloning `documentElement.outerHTML` or bundling heavy HTML-to-Markdown
+ * libraries into every content script.
+ */
+function extractWebpageContent(doc: Document): string {
+  const root = findPrimaryContentRoot(doc)
+  if (!root) return ""
 
-    if (result.contentMarkdown) return result.contentMarkdown
-    if (result.content) return createMarkdownContent(result.content, window.location.href)
-  } catch (error) {
-    logger.warn("Defuddle parsing failed, falling back to body text:", error)
+  const chunks: string[] = []
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent?.replace(/\s+/g, " ").trim()
+      if (text) chunks.push(text)
+      return
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) return
+    const el = node as Element
+    if (SKIPPED_CONTEXT_TAGS.has(el.tagName)) return
+    if (el.getAttribute("aria-hidden") === "true" || el.hasAttribute("hidden")) return
+
+    const isBlock = BLOCK_BREAK_TAGS.has(el.tagName)
+    if (isBlock && chunks.length > 0 && chunks[chunks.length - 1] !== "\n") {
+      chunks.push("\n")
+    }
+
+    for (const child of el.childNodes) {
+      walk(child)
+    }
+
+    if (isBlock && chunks.length > 0 && chunks[chunks.length - 1] !== "\n") {
+      chunks.push("\n")
+    }
   }
-  return document.body?.textContent || ""
+
+  walk(root)
+  const extracted = chunks
+    .join(" ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+
+  return extracted || doc.body?.textContent?.trim() || ""
 }
 
 export async function getOrCreateWebPageContext(): Promise<CachedWebPageContext | null> {
@@ -42,11 +109,28 @@ export async function getOrCreateWebPageContext(): Promise<CachedWebPageContext 
     return cachedWebPageContext
   }
 
-  cachedWebPageContext = {
-    url: currentUrl,
-    webTitle: document.title || "",
-    webDescription: getDocumentDescription(document),
-    webContent: truncateWebPageContent(await extractWebpageContent()),
+  if (pendingContextPromise && pendingContextUrl === currentUrl) {
+    return pendingContextPromise
   }
-  return cachedWebPageContext
+
+  pendingContextUrl = currentUrl
+  pendingContextPromise = Promise.resolve().then(() => {
+    const context: CachedWebPageContext = {
+      url: currentUrl,
+      webTitle: document.title || "",
+      webDescription: getDocumentDescription(document),
+      webContent: truncateWebPageContent(extractWebpageContent(document)),
+    }
+    cachedWebPageContext = context
+    return context
+  })
+
+  try {
+    return await pendingContextPromise
+  } finally {
+    if (pendingContextUrl === currentUrl) {
+      pendingContextUrl = null
+      pendingContextPromise = null
+    }
+  }
 }

@@ -18,7 +18,6 @@ import {
   isTranslateProviderConfig,
 } from "@/types/config/provider"
 import { FEATURE_KEYS, FEATURE_PROVIDER_DEFS } from "@/utils/constants/feature-providers"
-import { getSelectionToolbarActions, patchSelectionToolbarAction } from "@/utils/custom-actions"
 import { getProviderIdsForCapability } from "@/utils/providers/provider-registry"
 
 export function getProviderConfigById<T extends ProviderConfig>(
@@ -112,10 +111,6 @@ export function resolveLanguageDetectionConfigForModeChange(
   }
 }
 
-/**
- * Compute fallback provider assignments when a provider is deleted.
- * For each feature using the deleted provider, picks the first compatible remaining provider.
- */
 export function computeProviderFallbacksAfterDeletion(
   deletedProviderId: string,
   config: Config,
@@ -153,48 +148,6 @@ export function findFeatureMissingProvider(
   return null
 }
 
-/**
- * Reassign selection toolbar actions that reference the deleted provider.
- * Fallback target must be the first enabled LLM provider.
- * Returns null when no action is affected or when no fallback exists.
- */
-export function computeSelectionToolbarCustomActionFallbacksAfterDeletion(
-  deletedProviderId: string,
-  config: Config,
-  remainingProviders: ProvidersConfig,
-): Config["selectionToolbar"] | null {
-  const affectedActions = getSelectionToolbarActions(config.selectionToolbar).filter(
-    (action) => action.providerId === deletedProviderId,
-  )
-
-  if (affectedActions.length === 0) {
-    return null
-  }
-
-  const fallbackProviderId = getProviderIdsForCapability(
-    "selectionToolbar.customAction",
-    remainingProviders,
-    { requireEnable: true },
-  )[0]
-  if (!fallbackProviderId) {
-    return null
-  }
-
-  return affectedActions.reduce(
-    (selectionToolbar, action) =>
-      patchSelectionToolbarAction(selectionToolbar, action.id, {
-        providerId: fallbackProviderId,
-      }),
-    config.selectionToolbar,
-  )
-}
-
-/**
- * Compute languageDetection fallback when a provider is deleted.
- * Only applies when mode is "llm" and the deleted provider is the current one.
- * Returns the new providerId (first enabled LLM), or undefined if none available.
- * Returns null when no change is needed.
- */
 export function computeLanguageDetectionFallbackAfterDeletion(
   deletedProviderId: string,
   config: Config,

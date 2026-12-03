@@ -1,31 +1,23 @@
-import { langCodeISO6393Schema, langLevel } from "@read-frog/definitions"
 import { z } from "zod"
+import { langCodeISO6393Schema } from "@/types/languages"
 import { FEATURE_KEYS, FEATURE_PROVIDER_DEFS } from "@/utils/constants/feature-providers"
 import {
   MAX_SELECTION_OVERLAY_OPACITY,
   MIN_SELECTION_OVERLAY_OPACITY,
 } from "@/utils/constants/selection"
-import { MIN_SIDE_CONTENT_WIDTH } from "@/utils/constants/side"
 import {
   doesProviderSupportsCapability,
   getProviderIdsForCapability,
 } from "@/utils/providers/provider-registry"
-import { floatingButtonSchema } from "./floating-button"
 import { languageDetectionConfigSchema } from "./language-detection"
 import { isLLMProvider, providersConfigSchema } from "./provider"
-import {
-  selectionToolbarBuiltInActionsSchema,
-  selectionToolbarCustomActionsSchema,
-} from "./selection-toolbar"
 import { siteRulesConfigSchema } from "./site-rules"
-import { videoSubtitlesSchema } from "./subtitles"
 import { pageTranslationShortcutSchema, translateConfigSchema } from "./translate"
-import { ttsConfigSchema } from "./tts"
+
 // Language schema
 const languageSchema = z.object({
   sourceCode: langCodeISO6393Schema.or(z.literal("auto")),
   targetCode: langCodeISO6393Schema,
-  level: langLevel,
 })
 
 const selectionToolbarFeatureSchema = z.object({
@@ -34,50 +26,14 @@ const selectionToolbarFeatureSchema = z.object({
   shortcut: pageTranslationShortcutSchema,
 })
 
-const selectionToolbarSpeakFeatureSchema = z.object({
-  enabled: z.boolean(),
-})
-
 // Text selection toolbar schema
-const selectionToolbarSchema = z
-  .object({
-    enabled: z.boolean(),
-    disabledSelectionToolbarPatterns: z.array(z.string()),
-    opacity: z.number().min(MIN_SELECTION_OVERLAY_OPACITY).max(MAX_SELECTION_OVERLAY_OPACITY),
-    features: z.object({
-      translate: selectionToolbarFeatureSchema,
-      speak: selectionToolbarSpeakFeatureSchema,
-    }),
-    builtInActions: selectionToolbarBuiltInActionsSchema,
-    customActions: selectionToolbarCustomActionsSchema,
-    saveSuggestion: z.object({
-      enabled: z.boolean(),
-      actionId: z.string().nonempty(),
-    }),
-  })
-  .superRefine((selectionToolbar, ctx) => {
-    const actionId = selectionToolbar.saveSuggestion.actionId
-    const actionExists =
-      actionId === "default-dictionary" ||
-      selectionToolbar.customActions.some((action) => action.id === actionId)
-
-    if (!actionExists) {
-      ctx.addIssue({
-        code: "custom",
-        message: `Save Suggestion action "${actionId}" not found.`,
-        path: ["saveSuggestion", "actionId"],
-      })
-    }
-  })
-
-// side content schema
-const sideContentSchema = z.object({
-  width: z.number().min(MIN_SIDE_CONTENT_WIDTH),
-})
-
-// beta experience schema
-const betaExperienceSchema = z.object({
+const selectionToolbarSchema = z.object({
   enabled: z.boolean(),
+  disabledSelectionToolbarPatterns: z.array(z.string()),
+  opacity: z.number().min(MIN_SELECTION_OVERLAY_OPACITY).max(MAX_SELECTION_OVERLAY_OPACITY),
+  features: z.object({
+    translate: selectionToolbarFeatureSchema,
+  }),
 })
 
 // context menu schema
@@ -102,7 +58,6 @@ const inputTranslationSchema = z.object({
   timeThreshold: z.number().min(100).max(1000),
 })
 
-// Export types for use in components
 export type InputTranslationLang = z.infer<typeof inputTranslationLangSchema>
 
 // site control schema
@@ -112,12 +67,6 @@ const siteControlSchema = z.object({
   whitelistPatterns: z.array(z.string()),
 })
 
-// Interface language for the extension UI, independent of the browser language.
-// "auto" follows the browser UI language; explicit values are the supported locales.
-// MUST stay in sync with SUPPORTED_UI_LOCALES in `@/utils/i18n/resources` and `src/locales/`.
-// `.default("auto")` is load-bearing: it lets configs stored before this field existed still
-// parse successfully, avoiding the destructive fallback-to-DEFAULT_CONFIG path in
-// `writeConfigAtom` / `initializeConfig` during the upgrade window.
 const uiLanguageSchema = z
   .enum(["auto", "en", "es", "ja", "ko", "ru", "tr", "vi", "zh-CN", "zh-TW"])
   .default("auto")
@@ -130,14 +79,9 @@ export const configSchema = z
     providersConfig: providersConfigSchema,
     translate: translateConfigSchema,
     languageDetection: languageDetectionConfigSchema,
-    tts: ttsConfigSchema,
-    floatingButton: floatingButtonSchema,
     selectionToolbar: selectionToolbarSchema,
-    sideContent: sideContentSchema,
-    betaExperience: betaExperienceSchema,
     contextMenu: contextMenuSchema,
     inputTranslation: inputTranslationSchema,
-    videoSubtitles: videoSubtitlesSchema,
     siteControl: siteControlSchema,
     siteRules: siteRulesConfigSchema,
     uiLanguage: uiLanguageSchema,
@@ -164,7 +108,6 @@ export const configSchema = z
       }
     }
 
-    // Validate languageDetection: when mode is "llm", providerId must be a valid enabled LLM provider
     if (data.languageDetection.mode === "llm") {
       const ldProviderId = data.languageDetection.providerId
       if (!ldProviderId) {
@@ -199,39 +142,6 @@ export const configSchema = z
         }
       }
     }
-
-    const actionProviderEntries = [
-      {
-        providerId: data.selectionToolbar.builtInActions.dictionary.providerId,
-        path: ["selectionToolbar", "builtInActions", "dictionary", "providerId"] as const,
-      },
-      ...data.selectionToolbar.customActions.map((action, index) => ({
-        providerId: action.providerId,
-        path: ["selectionToolbar", "customActions", index, "providerId"] as const,
-      })),
-    ]
-
-    actionProviderEntries.forEach(({ providerId, path }) => {
-      if (
-        !doesProviderSupportsCapability(
-          "selectionToolbar.customAction",
-          data.providersConfig,
-          providerId,
-          { requireEnable: true },
-        )
-      ) {
-        ctx.addIssue({
-          code: "invalid_value",
-          values: getProviderIdsForCapability(
-            "selectionToolbar.customAction",
-            data.providersConfig,
-            { requireEnable: true },
-          ),
-          message: `Invalid provider id "${providerId}".`,
-          path: [...path],
-        })
-      }
-    })
   })
 
 export type Config = z.infer<typeof configSchema>

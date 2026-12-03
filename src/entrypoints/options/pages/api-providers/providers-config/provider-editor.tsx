@@ -1,6 +1,6 @@
 import type { APIProviderConfig } from "@/types/config/provider"
 import type { FeatureKey } from "@/utils/constants/feature-providers"
-import { Icon } from "@iconify/react"
+import { Icon } from "@/components/ui/icon"
 import { useSelector } from "@tanstack/react-store"
 import { useAtomValue, useSetAtom } from "jotai"
 import { createContext, use, useState } from "react"
@@ -33,12 +33,7 @@ import {
   getFeatureLabelI18nKey,
 } from "@/utils/constants/feature-providers"
 import { API_PROVIDER_ITEMS } from "@/utils/constants/providers"
-import { getSelectionToolbarActions, patchSelectionToolbarAction } from "@/utils/custom-actions"
 import { i18n } from "@/utils/i18n"
-import {
-  BUILT_IN_AI_PROVIDER_ID,
-  BUILT_IN_AI_PROVIDER_LOGO,
-} from "@/utils/providers/provider-registry"
 import { cn } from "@/utils/styles/utils"
 import { APIKeyField } from "./provider-config-form/api-key-field"
 import { AdvancedOptionsSection } from "./provider-config-form/components/advanced-options-section"
@@ -70,7 +65,6 @@ interface ProviderEditorContextValue {
   actions: {
     assignFeature: (featureKey: FeatureKey) => Promise<void>
     assignLanguageDetection: () => Promise<void>
-    assignCustomAction: (actionId: string) => Promise<void>
     duplicate?: () => Promise<void>
     delete?: () => Promise<void>
   }
@@ -149,30 +143,10 @@ function useProviderEditorValue({
           ...getAssignmentProvidersPatch(),
         })
       },
-      assignCustomAction: async (actionId) => {
-        await setConfig({
-          selectionToolbar: patchSelectionToolbarAction(config.selectionToolbar, actionId, {
-            providerId,
-          }),
-          ...getAssignmentProvidersPatch(),
-        })
-      },
       ...(duplicate ? { duplicate } : {}),
       ...(deleteProvider ? { delete: deleteProvider } : {}),
     },
   }
-}
-
-function BuiltInProvider({ children }: { children: React.ReactNode }) {
-  const value = useProviderEditorValue({
-    identity: {
-      id: BUILT_IN_AI_PROVIDER_ID,
-      logo: BUILT_IN_AI_PROVIDER_LOGO,
-      name: i18n.t("options.apiProviders.providers.name.builtInAi"),
-    },
-  })
-
-  return <ProviderEditorContext value={value}>{children}</ProviderEditorContext>
 }
 
 export function useProviderForm(
@@ -254,19 +228,10 @@ function Attribution({ children }: { children: React.ReactNode }) {
   return <p className="text-sm leading-6 text-muted-foreground">{children}</p>
 }
 
-function SponsorCTA({ children, href }: { children: React.ReactNode; href: string }) {
-  return (
-    <Button variant="brand" render={<a href={href} target="_blank" rel="noreferrer" />}>
-      {children}
-    </Button>
-  )
-}
-
 function ConfigHeader() {
   const form = useApiProviderForm()
   const providerType = useSelector(form.store, (state) => state.values.provider)
-  const apiKey = useSelector(form.store, (state) => state.values.apiKey)
-  return <ProviderConfigHeader providerType={providerType} apiKey={apiKey} />
+  return <ProviderConfigHeader providerType={providerType} />
 }
 
 function NameField() {
@@ -450,35 +415,6 @@ function LanguageDetectionAssignment() {
   )
 }
 
-function CustomActionAssignments() {
-  const {
-    state: {
-      assignmentTarget: { providerId, providerType },
-    },
-    actions,
-  } = useProviderEditor()
-  const config = useAtomValue(configAtom)
-
-  if (providerType && !isLLMProvider(providerType)) {
-    return null
-  }
-
-  return getSelectionToolbarActions(config.selectionToolbar).map((action) => {
-    const isAssigned = action.providerId === providerId
-    return (
-      <AssignmentRow
-        key={action.id}
-        checked={isAssigned}
-        onCheckedChange={(checked) => {
-          if (checked) void actions.assignCustomAction(action.id)
-        }}
-      >
-        {action.name}
-      </AssignmentRow>
-    )
-  })
-}
-
 function DuplicateButton() {
   const duplicate = useRequiredProviderCommand("duplicate")
   return (
@@ -523,7 +459,6 @@ export const ProviderEditor = {
   Form,
   Identity,
   Attribution,
-  SponsorCTA,
   ConfigHeader,
   NameField,
   DescriptionField,
@@ -535,13 +470,8 @@ export const ProviderEditor = {
   AssignmentRow,
   CompatibleFeatureAssignments,
   LanguageDetectionAssignment,
-  CustomActionAssignments,
   DuplicateButton,
   DeleteButton,
-}
-
-export const BuiltInProviderEditor = {
-  Provider: BuiltInProvider,
 }
 
 export const CustomProviderEditor = {

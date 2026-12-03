@@ -1,4 +1,4 @@
-import { Icon } from "@iconify/react"
+import { Icon } from "@/components/ui/icon"
 import { Button } from "@/components/ui/base-ui/button"
 import { useSidebar } from "@/components/ui/base-ui/sidebar"
 

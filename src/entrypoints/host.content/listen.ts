@@ -27,12 +27,12 @@ export function setupUrlChangeListener(signal?: AbortSignal): () => void {
 
   /* ---------- 1. pushState / replaceState ---------- */
   let prev = location.href
-  const originals: Record<string, typeof history.pushState> = {}
+  const originals: Partial<Record<"pushState" | "replaceState", History["pushState"]>> = {}
   ;(["pushState", "replaceState"] as const).forEach((fn) => {
     const orig = history[fn]
     originals[fn] = orig
-    history[fn] = function (...args) {
-      orig.apply(this, args as any)
+    history[fn] = function (...args: Parameters<History["pushState"]>) {
+      orig.apply(this, args)
       const now = location.href
       fire(prev, now, fn)
       prev = now
@@ -55,32 +55,19 @@ export function setupUrlChangeListener(signal?: AbortSignal): () => void {
   window.addEventListener("hashchange", onHashChange, { signal })
 
   /* ---------- 3. Modern Navigation API (only Chrome/Edge) ---------- */
-  // Prefer `currententrychange` over `navigate`, for two reasons:
-  //  • `navigate` also fires for CROSS-document navigations (clicking a plain
-  //    link), so we ran a full same-origin URL-change cycle on a page that was
-  //    about to unload. `currententrychange` only fires for committed
-  //    same-document entry changes.
-  //  • `navigate` fires when navigation is *initiated*, so a cancelled or
-  //    redirected navigation desynced `prev` from the real URL.
-  // Note this is NOT a "wait until the DOM is ready" fix: currententrychange
-  // still fires synchronously inside pushState, before SPA routers swap the
-  // DOM. URL-change consumers must not touch route content — that is why the
-  // page-translation handler only swaps site CSS and leaves new-DOM work to
-  // its MutationObserver.
   let removeNavigateListener: (() => void) | null = null
-  if ("navigation" in window) {
+  const nav = window.navigation as
+    | (EventTarget & { currentEntry?: { url?: string } | null })
+    | undefined
+  if (nav) {
     const onCurrentEntryChange = () => {
-      const navigation = (window as Window & { navigation?: { currentEntry?: { url?: string } } })
-        .navigation
-      const now = navigation?.currentEntry?.url ?? location.href
+      const now = nav.currentEntry?.url ?? location.href
       fire(prev, now, "currententrychange")
       prev = now
     }
-    ;(window as any).navigation.addEventListener("currententrychange", onCurrentEntryChange, {
-      signal,
-    })
+    nav.addEventListener("currententrychange", onCurrentEntryChange, { signal })
     removeNavigateListener = () => {
-      ;(window as any).navigation.removeEventListener("currententrychange", onCurrentEntryChange)
+      nav.removeEventListener("currententrychange", onCurrentEntryChange)
     }
   }
 
@@ -98,10 +85,10 @@ export function setupUrlChangeListener(signal?: AbortSignal): () => void {
 
   /* ---------- Cleanup ---------- */
   return () => {
-    // Restore original history methods
     for (const fn of ["pushState", "replaceState"] as const) {
-      if (originals[fn]) {
-        history[fn] = originals[fn]
+      const original = originals[fn]
+      if (original) {
+        history[fn] = original
       }
     }
 

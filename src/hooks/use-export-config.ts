@@ -1,10 +1,10 @@
 import type { Config } from "@/types/config/config"
 import { useMutation } from "@tanstack/react-query"
 import { kebabCase } from "case-anything"
-import { saveAs } from "file-saver"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { getObjectWithoutAPIKeys } from "@/utils/config/api"
 import { APP_NAME } from "@/utils/constants/app"
+import { downloadBlob } from "@/utils/download"
 import { i18n } from "@/utils/i18n"
 
 interface UseExportConfigOptions {
@@ -31,7 +31,7 @@ export function useExportConfig({ config, schemaVersion, onSuccess }: UseExportC
         2,
       )
       const blob = new Blob([json], { type: "text/json" })
-      saveAs(blob, `${kebabCase(APP_NAME)}-config-v${schemaVersion}.json`)
+      downloadBlob(blob, `${kebabCase(APP_NAME)}-config-v${schemaVersion}.json`)
     },
     onSuccess: () => {
       toastManager.add({

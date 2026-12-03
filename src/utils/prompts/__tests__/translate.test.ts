@@ -1,16 +1,12 @@
 import type { Config } from "@/types/config/config"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { isNoTranslationSentinel, NO_TRANSLATION_SENTINEL } from "@/utils/constants/prompt"
 import { HTML_ATTRIBUTE_MARKER } from "@/utils/host/translate/html-attribute-markers"
-import { getSubtitlesTranslatePrompt } from "../subtitles"
 import { getTranslatePromptFromConfig } from "../translate"
 
 vi.mock("@/utils/config/storage", () => ({
   getLocalConfig: vi.fn<(...args: any[]) => any>(),
 }))
-
-let mockGetLocalConfig: any
 
 const defaultTranslatePromptConfig: Pick<Config["translate"], "customPromptsConfig"> = {
   customPromptsConfig: {
@@ -20,9 +16,8 @@ const defaultTranslatePromptConfig: Pick<Config["translate"], "customPromptsConf
 }
 
 describe("translate prompt tokens", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
-    mockGetLocalConfig = vi.mocked((await import("@/utils/config/storage")).getLocalConfig)
   })
 
   it("replaces new translate prompt tokens from config", () => {
@@ -84,71 +79,6 @@ describe("translate prompt tokens", () => {
 
     expect(result.systemPrompt).toBe("Legacy {{targetLang}} {{title}} {{summary}}")
     expect(result.prompt).toBe("Translate Hola to {{targetLang}}")
-  })
-
-  it.each([
-    ["control", "You are a professional Japanese native translator"],
-    ["rewrite-after-understanding", "Cross-Cultural Content Reconstruction Specialist"],
-    ["precision-rewrite", "Elite Translator and Rewriting Expert"],
-    ["expressive-translation-master", "Master of Expressive Translation"],
-  ] as const)("uses the immutable %s default-prompt snapshot", (variant, marker) => {
-    const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "Japanese", "Hello", {
-      promptExperimentVariant: variant,
-      context: {
-        webTitle: "Prompt test title",
-        webSummary: "Prompt test summary",
-      },
-    })
-
-    expect(result.systemPrompt).toContain(marker)
-    expect(result.systemPrompt).not.toContain("{{targetLang}}")
-    expect(result.systemPrompt).not.toContain("{{title}}")
-    expect(result.systemPrompt).not.toContain("{{summary}}")
-    expect(result.prompt).toContain("Hello")
-  })
-
-  it.each([
-    "control",
-    "rewrite-after-understanding",
-    "precision-rewrite",
-    "expressive-translation-master",
-  ] as const)("keeps the %s experiment prompt instructions in English", (variant) => {
-    const result = getTranslatePromptFromConfig(defaultTranslatePromptConfig, "French", "Hello", {
-      promptExperimentVariant: variant,
-      context: {
-        webTitle: "English-only prompt test",
-        webSummary: "English-only prompt summary",
-      },
-    })
-
-    expect(result.systemPrompt).not.toMatch(/\p{Script=Han}/u)
-    expect(result.prompt).not.toMatch(/\p{Script=Han}/u)
-  })
-
-  it("never applies an experiment snapshot to a selected custom prompt", () => {
-    const result = getTranslatePromptFromConfig(
-      {
-        customPromptsConfig: {
-          promptId: "mine",
-          patterns: [
-            {
-              id: "mine",
-              name: "Mine",
-              systemPrompt: "My custom system prompt",
-              prompt: "My custom prompt: {{input}}",
-            },
-          ],
-        },
-      },
-      "English",
-      "Hola",
-      { promptExperimentVariant: "expressive-translation-master" },
-    )
-
-    expect(result).toEqual({
-      systemPrompt: "My custom system prompt",
-      prompt: "My custom prompt: Hola",
-    })
   })
 
   it("appends mandatory marker rules to the default system prompt", () => {
@@ -218,59 +148,6 @@ describe("translate prompt tokens", () => {
 
     expect(result.systemPrompt).not.toContain("## Protected HTML Marker Rules")
   })
-
-  it("replaces new subtitle prompt tokens from stored config", async () => {
-    mockGetLocalConfig.mockResolvedValue({
-      ...DEFAULT_CONFIG,
-      videoSubtitles: {
-        ...DEFAULT_CONFIG.videoSubtitles,
-        customPromptsConfig: {
-          promptId: "subtitle-prompt",
-          patterns: [
-            {
-              id: "subtitle-prompt",
-              name: "Subtitles",
-              systemPrompt:
-                "Use {{targetLanguage}} with {{webTitle}}, {{webDescription}}, and {{videoSummary}}",
-              prompt:
-                "{{input}} => {{targetLanguage}} / {{webTitle}} / {{webDescription}} / {{videoSummary}}",
-            },
-          ],
-        },
-      },
-    })
-
-    const result = await getSubtitlesTranslatePrompt("Japanese", "Hello world", {
-      context: {
-        webTitle: "Video Title",
-        webDescription: "Video Description",
-        videoSummary: "Video Summary",
-      },
-    })
-
-    expect(result.systemPrompt).toBe(
-      "Use Japanese with Video Title, Video Description, and Video Summary",
-    )
-    expect(result.prompt).toBe(
-      "Hello world => Japanese / Video Title / Video Description / Video Summary",
-    )
-  })
-
-  it("falls back when subtitle prompt context is null or undefined", async () => {
-    mockGetLocalConfig.mockResolvedValue(DEFAULT_CONFIG)
-
-    const result = await getSubtitlesTranslatePrompt("Japanese", "Hello world", {
-      context: {
-        webTitle: null,
-        webDescription: undefined,
-        videoSummary: undefined,
-      },
-    })
-
-    expect(result.systemPrompt).toContain("Video title: No title available")
-    expect(result.systemPrompt).toContain("Video summary: No summary available")
-    expect(result.systemPrompt).not.toContain("Video description:")
-  })
 })
 
 describe("no-translation sentinel", () => {
@@ -301,19 +178,6 @@ describe("no-translation sentinel", () => {
     // Output example: Paragraph B's slot is the sentinel, not "Translation B".
     expect(result.systemPrompt).toContain(`${NO_TRANSLATION_SENTINEL}\n\n%%`)
     expect(result.systemPrompt).not.toContain("Translation B")
-  })
-
-  it("never leaks the sentinel into subtitle prompts, which share the batch rules", async () => {
-    mockGetLocalConfig.mockResolvedValue(DEFAULT_CONFIG)
-
-    const result = await getSubtitlesTranslatePrompt("Japanese", "Hello world", {
-      context: { webTitle: "Video", webDescription: "Desc", videoSummary: "Sum" },
-    })
-
-    // The subtitle pipeline has no sentinel mapping; the marker must never
-    // appear in its prompts (rule or example).
-    expect(result.systemPrompt).not.toContain(NO_TRANSLATION_SENTINEL)
-    expect(result.systemPrompt).not.toContain("Already-translated Input Rule")
   })
 
   it("appends the sentinel rule after a custom system prompt in batch mode", () => {

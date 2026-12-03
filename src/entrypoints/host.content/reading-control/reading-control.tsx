@@ -9,7 +9,9 @@ import type { TranslationMode } from "@/types/config/translate"
 import type { TranslationState } from "@/types/translation-state"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { browser, storage } from "#imports"
-import { getLocalConfig, setLocalConfig } from "@/utils/config/storage"
+import { ReadingControlEmblem } from "@/components/reading-control-emblem"
+import { resolveReadingControlConfig } from "@/types/config/translate"
+import { getLocalConfig, patchLocalConfig } from "@/utils/config/storage"
 import { i18n } from "@/utils/i18n"
 import { getLanguageName } from "@/utils/language-labels"
 import { onMessage, sendMessage } from "@/utils/message"
@@ -56,6 +58,20 @@ function ChevronIcon({ expanded }: { expanded: boolean }) {
         d={expanded ? "m7 15 5-5 5 5" : "m7 9 5 5 5-5"}
         stroke="currentColor"
         strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function CloseIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M18 6 6 18M6 6l12 12"
+        stroke="currentColor"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -246,6 +262,13 @@ export function ReadingControl({
     [config],
   )
 
+  const dragListenersCleanupRef = useRef<(() => void) | null>(null)
+
+  const detachDragListeners = useCallback(() => {
+    dragListenersCleanupRef.current?.()
+    dragListenersCleanupRef.current = null
+  }, [])
+
   const moveDrag = useCallback((event: PointerEvent) => {
     const pendingDrag = pendingDragRef.current
     if (!pendingDrag || pendingDrag.pointerId !== event.pointerId) {
@@ -278,30 +301,35 @@ export function ReadingControl({
     setPosition(nextPosition)
   }, [])
 
-  const finishDrag = useCallback((event: PointerEvent, persist: boolean) => {
-    const pendingDrag = pendingDragRef.current
-    if (!pendingDrag || pendingDrag.pointerId !== event.pointerId) {
-      return
-    }
-    pendingDragRef.current = null
+  const finishDrag = useCallback(
+    (event: PointerEvent, persist: boolean) => {
+      const pendingDrag = pendingDragRef.current
+      if (!pendingDrag || pendingDrag.pointerId !== event.pointerId) {
+        return
+      }
+      pendingDragRef.current = null
+      detachDragListeners()
 
-    if (pendingDrag.captureTarget.hasPointerCapture(pendingDrag.pointerId)) {
-      pendingDrag.captureTarget.releasePointerCapture(pendingDrag.pointerId)
-    }
+      if (pendingDrag.captureTarget.hasPointerCapture(pendingDrag.pointerId)) {
+        pendingDrag.captureTarget.releasePointerCapture(pendingDrag.pointerId)
+      }
 
-    if (!pendingDrag.active) return
-    setIsDragging(false)
-    suppressCollapsedClickRef.current = true
-    window.setTimeout(() => {
-      suppressCollapsedClickRef.current = false
-    }, 0)
+      if (!pendingDrag.active) return
+      setIsDragging(false)
+      suppressCollapsedClickRef.current = true
+      window.setTimeout(() => {
+        suppressCollapsedClickRef.current = false
+      }, 0)
 
-    if (persist && positionRef.current) {
-      void storage.setItem(READING_CONTROL_POSITION_STORAGE_KEY, positionRef.current)
-    }
-  }, [])
+      if (persist && positionRef.current) {
+        void storage.setItem(READING_CONTROL_POSITION_STORAGE_KEY, positionRef.current)
+      }
+    },
+    [detachDragListeners],
+  )
 
-  useEffect(() => {
+  const attachDragListeners = useCallback(() => {
+    detachDragListeners()
     const handlePointerMove = (event: PointerEvent) => moveDrag(event)
     const handlePointerUp = (event: PointerEvent) => finishDrag(event, true)
     const handlePointerCancel = (event: PointerEvent) => finishDrag(event, false)
@@ -309,18 +337,31 @@ export function ReadingControl({
     window.addEventListener("pointermove", handlePointerMove, true)
     window.addEventListener("pointerup", handlePointerUp, true)
     window.addEventListener("pointercancel", handlePointerCancel, true)
-    return () => {
+    dragListenersCleanupRef.current = () => {
       window.removeEventListener("pointermove", handlePointerMove, true)
       window.removeEventListener("pointerup", handlePointerUp, true)
       window.removeEventListener("pointercancel", handlePointerCancel, true)
     }
-  }, [finishDrag, moveDrag])
+  }, [detachDragListeners, finishDrag, moveDrag])
 
-  if (
-    (!state.enabled && !keepControlInOriginalMode) ||
-    !config ||
-    !config.translate.readingControl.enabled
-  ) {
+  useEffect(() => detachDragListeners, [detachDragListeners])
+
+  const isVisible =
+    (state.enabled || keepControlInOriginalMode) &&
+    Boolean(config?.translate.readingControl.enabled)
+
+  useEffect(() => {
+    if (!isVisible || collapsed) return undefined
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCollapsedWithAnchor(true)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [collapsed, isVisible, setCollapsedWithAnchor])
+
+  if (!isVisible || !config) {
     return null
   }
 
@@ -347,7 +388,8 @@ export function ReadingControl({
       progress: { total: 0, completed: 0, failed: 0, active: 0 },
     })
     try {
-      await setLocalConfig(nextConfig)
+      const persisted = await patchLocalConfig({ translate: { mode } })
+      setConfig(persisted)
       await onResumeTranslation()
     } catch {
       awaitingResumeConfirmationRef.current = false
@@ -371,7 +413,27 @@ export function ReadingControl({
       },
     }
     setConfig(nextConfig)
-    await setLocalConfig(nextConfig)
+    const persisted = await patchLocalConfig({
+      translate: { page: { autoTranslatePatterns } },
+    })
+    setConfig(persisted)
+  }
+
+  const closeReadingControl = async (event?: ReactMouseEvent<HTMLButtonElement>) => {
+    event?.stopPropagation()
+    const nextReadingControl = {
+      ...config.translate.readingControl,
+      enabled: false,
+    }
+    const nextConfig: Config = {
+      ...config,
+      translate: {
+        ...config.translate,
+        readingControl: nextReadingControl,
+      },
+    }
+    setConfig(nextConfig)
+    await patchLocalConfig({ translate: { readingControl: nextReadingControl } })
   }
 
   const retry = async () => {
@@ -405,6 +467,7 @@ export function ReadingControl({
       active: false,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
+    attachDragListeners()
   }
 
   const handleCollapsedClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
@@ -416,6 +479,8 @@ export function ReadingControl({
     setCollapsedWithAnchor(false)
   }
 
+  const readingControlConfig = resolveReadingControlConfig(config.translate.readingControl)
+  const mascotSrc = browser.runtime.getURL("/icon/48.png")
   const statusLabel = state.enabled
     ? i18n.t(STATUS_LABEL_KEYS[status])
     : i18n.t("popup.readingMode.original")
@@ -424,14 +489,21 @@ export function ReadingControl({
     { value: "bilingual", label: i18n.t("popup.readingMode.bilingual") },
     { value: "translationOnly", label: i18n.t("popup.readingMode.translationOnly") },
   ]
-  const controlStyle: CSSProperties | undefined = position
-    ? {
-        left: `${position.left}px`,
-        top: `${position.top}px`,
-        right: "auto",
-        bottom: "auto",
-      }
-    : undefined
+  const activeModeIndex = Math.max(
+    0,
+    modeOptions.findIndex((option) => option.value === activeMode),
+  )
+  const controlStyle: CSSProperties = {
+    ...(position
+      ? {
+          left: `${position.left}px`,
+          top: `${position.top}px`,
+          right: "auto",
+          bottom: "auto",
+        }
+      : {}),
+    opacity: readingControlConfig.opacity / 100,
+  }
 
   return (
     <aside
@@ -441,22 +513,38 @@ export function ReadingControl({
       data-dragging={isDragging}
       data-mode={activeMode}
       data-status={status}
+      data-size={readingControlConfig.size}
+      data-icon-style={readingControlConfig.iconStyle}
       style={controlStyle}
       aria-label={i18n.t("popup.readingMode.title")}
     >
       {collapsed ? (
-        <button
-          type="button"
-          className="wang-reading-control__collapsed-button"
-          onClick={handleCollapsedClick}
-          onPointerDown={startDrag}
-          aria-label={i18n.t("translationHub.expandCard")}
-          title={i18n.t("popup.readingMode.dragControl")}
-        >
-          <span className="wang-reading-control__brand" aria-hidden="true">
-            <img src={browser.runtime.getURL("/icon/48.png")} alt="" draggable={false} />
-          </span>
-        </button>
+        <div className="wang-reading-control__collapsed-shell">
+          <button
+            type="button"
+            className="wang-reading-control__collapsed-button"
+            onClick={handleCollapsedClick}
+            onPointerDown={startDrag}
+            aria-label={i18n.t("translationHub.expandCard")}
+            title={i18n.t("popup.readingMode.dragControl")}
+          >
+            <span className="wang-reading-control__brand" aria-hidden="true">
+              <ReadingControlEmblem
+                style={readingControlConfig.iconStyle}
+                mascotSrc={mascotSrc}
+              />
+            </span>
+          </button>
+          <button
+            type="button"
+            className="wang-reading-control__collapsed-close"
+            onClick={(event) => void closeReadingControl(event)}
+            aria-label={i18n.t("options.translation.translationStyle.readingControl")}
+            title={i18n.t("options.translation.translationStyle.readingControlDescription")}
+          >
+            <CloseIcon size={10} />
+          </button>
+        </div>
       ) : (
         <>
           <header
@@ -465,14 +553,11 @@ export function ReadingControl({
             title={i18n.t("popup.readingMode.dragControl")}
           >
             <span className="wang-reading-control__brand" aria-hidden="true">
-              <img src={browser.runtime.getURL("/icon/48.png")} alt="" draggable={false} />
+              <ReadingControlEmblem style={readingControlConfig.iconStyle} mascotSrc={mascotSrc} />
             </span>
             <div className="wang-reading-control__status">
-              <div className="wang-reading-control__eyebrow">
-                <span className="wang-reading-control__pulse" />
-                PAGE / TRANSLATION
-              </div>
               <div className="wang-reading-control__status-line">
+                <span className="wang-reading-control__pulse" aria-hidden="true" />
                 <strong>{statusLabel}</strong>
                 {state.enabled ? (
                   <span className="wang-reading-control__percent">
@@ -480,15 +565,32 @@ export function ReadingControl({
                   </span>
                 ) : null}
               </div>
+              <span className="wang-reading-control__subtitle">
+                {progress?.total
+                  ? i18n.t("popup.readingMode.progress", [successful, progress.total])
+                  : targetLanguage}
+              </span>
             </div>
-            <button
-              type="button"
-              className="wang-reading-control__icon-button"
-              onClick={() => setCollapsedWithAnchor(true)}
-              aria-label={i18n.t("translationHub.collapseCard")}
-            >
-              <ChevronIcon expanded />
-            </button>
+            <div className="wang-reading-control__header-actions">
+              <button
+                type="button"
+                className="wang-reading-control__icon-button"
+                onClick={() => setCollapsedWithAnchor(true)}
+                aria-label={i18n.t("translationHub.collapseCard")}
+                title={i18n.t("translationHub.collapseCard")}
+              >
+                <ChevronIcon expanded />
+              </button>
+              <button
+                type="button"
+                className="wang-reading-control__icon-button wang-reading-control__icon-button--close"
+                onClick={(event) => void closeReadingControl(event)}
+                aria-label={i18n.t("options.translation.translationStyle.readingControl")}
+                title={i18n.t("options.translation.translationStyle.readingControlDescription")}
+              >
+                <CloseIcon size={14} />
+              </button>
+            </div>
           </header>
           {state.enabled ? (
             <div className="wang-reading-control__progress" aria-hidden="true">
@@ -497,6 +599,11 @@ export function ReadingControl({
           ) : null}
           <div className="wang-reading-control__body">
             <div className="wang-reading-control__modes" role="group">
+              <span
+                className="wang-reading-control__mode-indicator"
+                aria-hidden="true"
+                style={{ transform: `translateX(${activeModeIndex * 100}%)` }}
+              />
               {modeOptions.map((option) => (
                 <button
                   key={option.value}
@@ -510,11 +617,7 @@ export function ReadingControl({
               ))}
             </div>
             <div className="wang-reading-control__meta">
-              <span className="wang-reading-control__count">
-                {progress?.total
-                  ? i18n.t("popup.readingMode.progress", [successful, progress.total])
-                  : targetLanguage}
-              </span>
+              <span className="wang-reading-control__count">{targetLanguage}</span>
               {progress?.failed ? (
                 <button
                   type="button"

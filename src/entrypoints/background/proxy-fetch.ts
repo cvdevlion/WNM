@@ -18,21 +18,16 @@ function encodeArrayBufferToBase64(buffer: ArrayBuffer) {
 }
 
 export function proxyFetch() {
-  // Simplified: No need for in-memory Map, CacheRegistry handles everything
   async function getSessionCache(groupKey: string) {
     return await SessionCacheGroupRegistry.getCacheGroup(groupKey)
   }
 
-  // Global cache invalidation function
   async function invalidateAllCache() {
     logger.info("[ProxyFetch] Invalidating all cache")
     await SessionCacheGroupRegistry.clearAllCacheGroup()
   }
 
-  // Proxy cross-origin fetches for content scripts and other contexts
   onMessage("backgroundFetch", async (message): Promise<ProxyResponse> => {
-    logger.info("[ProxyFetch] Background fetch:", message.data)
-
     const {
       url,
       method,
@@ -43,6 +38,10 @@ export function proxyFetch() {
       cacheConfig,
       responseType = "text",
     } = message.data
+
+    const finalMethod = (method ?? "GET").toUpperCase()
+    // Never log request headers (may contain API keys/Authorization) or full bodies.
+    logger.info("[ProxyFetch] Background fetch:", { method: finalMethod, url })
 
     const {
       enabled: cacheEnabled = false,
@@ -81,16 +80,13 @@ export function proxyFetch() {
       }
     }
 
-    const finalMethod = (method ?? "GET").toUpperCase()
-
-    // Check cache for GET requests
     if (finalMethod === "GET" && cacheEnabled) {
       const cached = await getCached(finalMethod, url)
       if (cached) return cached
     }
 
-    // Aggressive mode: pre-clear cache before mutations to avoid race with subsequent GETs
-    if (finalMethod !== "GET") {
+    // Only invalidate cache when caching is enabled for this request.
+    if (cacheEnabled && finalMethod !== "GET") {
       await invalidateCache(cacheGroupKey)
     }
 
@@ -98,8 +94,6 @@ export function proxyFetch() {
       method: finalMethod,
       headers: headers ? new Headers(headers) : undefined,
       body,
-      // User-configured providers normally authenticate with explicit headers.
-      // Never attach the browser's site cookies unless a caller deliberately asks.
       credentials: credentials ?? "omit",
       redirect,
     })
@@ -110,7 +104,7 @@ export function proxyFetch() {
         ? encodeArrayBufferToBase64(await response.arrayBuffer())
         : await response.text()
 
-    const result = {
+    const result: ProxyResponse = {
       status: response.status,
       statusText: response.statusText,
       headers: responseHeaders,
@@ -118,24 +112,22 @@ export function proxyFetch() {
       bodyEncoding: responseType,
     }
 
-    logger.info("[ProxyFetch] Response without cache:", result)
+    logger.info("[ProxyFetch] Response:", {
+      method: finalMethod,
+      url,
+      status: result.status,
+      bodyLength: responseBody.length,
+    })
 
-    // Handle caching based on response
     if (cacheEnabled) {
       if (finalMethod === "GET") {
-        // For auth requests: 401/403 implies session invalid -> clear cache
         if (result.status === 401 || result.status === 403) {
           await invalidateCache(cacheGroupKey)
-        }
-        // Only cache successful GET responses
-        else if (result.status >= 200 && result.status < 300) {
+        } else if (result.status >= 200 && result.status < 300) {
           await setCached(finalMethod, url, result)
         }
-      } else {
-        // For auth mutations: only invalidate cache if mutation succeeded
-        if (result.status >= 200 && result.status < 300) {
-          await invalidateCache(cacheGroupKey)
-        }
+      } else if (result.status >= 200 && result.status < 300) {
+        await invalidateCache(cacheGroupKey)
       }
     }
 

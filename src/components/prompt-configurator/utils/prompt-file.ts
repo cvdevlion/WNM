@@ -1,6 +1,6 @@
 import type { TranslatePromptObj } from "@/types/config/translate"
-import { saveAs } from "file-saver"
 import { APP_NAME } from "@/utils/constants/app"
+import { downloadBlob } from "@/utils/download"
 
 export type PromptConfig = Omit<TranslatePromptObj, "id">
 export type PromptConfigList = PromptConfig[]
@@ -18,7 +18,7 @@ export function checkPromptConfig(list: PromptConfig[]) {
 export function downloadJSONFile(data: object) {
   const json = JSON.stringify(data, null, 2)
   const blob = new Blob([json], { type: "text/json" })
-  saveAs(blob, `${PROMPTS_FILE}.json`)
+  downloadBlob(blob, `${PROMPTS_FILE}.json`)
 }
 
 export function analysisJSONFile(file: File): Promise<PromptConfigList> {

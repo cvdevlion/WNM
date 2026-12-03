@@ -11,6 +11,22 @@
   color: var(--read-frog-translation);
   font-kerning: normal;
   font-optical-sizing: auto;
+  animation: rf-translation-appear 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes rf-translation-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read-frog-translated-content-wrapper {
+    animation: none;
+  }
 }
 
 .read-frog-translated-block-content {

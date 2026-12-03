@@ -1,31 +1,51 @@
 import type { ReactNode } from "react"
 import i18next, { changeLanguage } from "i18next"
 import { useAtomValue } from "jotai"
-import { Fragment } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
+import { setUiLanguage } from "./index"
 import { resolveUiLocale } from "./locale-map"
 
 /**
  * Applies the configured UI language to the React subtree and re-renders it on change.
- *
- * Placement: MUST sit below the jotai `Provider`/`HydrateAtoms` and `QueryClientProvider`
- * of each entrypoint (jotai recreates its store per Provider instance, so re-keying above
- * it would wipe atom state), and above the page/app content.
- *
- * Mechanism: `i18next.changeLanguage` is synchronous with bundled resources, so we apply it
- * during render (guarded) and re-key the subtree on the RESOLVED locale. This makes the
- * remounted children paint in the new language on their first render — the reason we key on
- * the resolved locale (not the raw `uiLanguage`) is that "auto"→"en" and explicit "en" must
- * not trigger a spurious remount.
+ * When the target locale bundle is already loaded, language switching happens synchronously;
+ * otherwise it fetches the locale JSON asset and remounts once loaded.
  */
 export function LocaleBoundary({ children }: { children: ReactNode }) {
   const uiLanguage = useAtomValue(configFieldsAtomMap.uiLanguage)
   const resolvedLocale = resolveUiLocale(uiLanguage)
+  const [renderedLocale, setRenderedLocale] = useState(resolvedLocale)
 
-  if (i18next.language !== resolvedLocale) {
-    // Synchronous with bundled resources; the returned promise is already resolved.
+  if (
+    i18next.language !== resolvedLocale &&
+    i18next.hasResourceBundle(resolvedLocale, "translation")
+  ) {
     void changeLanguage(resolvedLocale)
   }
 
-  return <Fragment key={resolvedLocale}>{children}</Fragment>
+  useEffect(() => {
+    let cancelled = false
+    if (i18next.language === resolvedLocale && i18next.hasResourceBundle(resolvedLocale, "translation")) {
+      if (renderedLocale !== resolvedLocale) {
+        setRenderedLocale(resolvedLocale)
+      }
+      return undefined
+    }
+
+    void setUiLanguage(uiLanguage).then(() => {
+      if (!cancelled) {
+        setRenderedLocale(resolvedLocale)
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [renderedLocale, resolvedLocale, uiLanguage])
+
+  const activeKey = i18next.hasResourceBundle(resolvedLocale, "translation")
+    ? resolvedLocale
+    : renderedLocale
+
+  return <Fragment key={activeKey}>{children}</Fragment>
 }

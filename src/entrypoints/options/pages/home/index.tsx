@@ -1,5 +1,8 @@
-import { Icon } from "@iconify/react"
+import { useAtom } from "jotai"
 import { Link } from "react-router"
+import { Switch } from "@/components/ui/base-ui/switch"
+import { Icon } from "@/components/ui/icon"
+import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { APP_NAME } from "@/utils/constants/app"
 import { i18n } from "@/utils/i18n"
 import { PageLayout } from "../../components/page-layout"
@@ -29,11 +32,64 @@ const DESTINATIONS = [
 ] as const
 
 export function HomePage() {
+  const [translateConfig, setTranslateConfig] = useAtom(configFieldsAtomMap.translate)
+  const [selectionToolbar, setSelectionToolbar] = useAtom(configFieldsAtomMap.selectionToolbar)
+  const [inputTranslation, setInputTranslation] = useAtom(configFieldsAtomMap.inputTranslation)
+
+  const quickControls = [
+    {
+      id: "floating-control",
+      icon: "tabler:columns-2",
+      title: i18n.t("options.translation.translationStyle.readingControl"),
+      description: i18n.t("options.translation.translationStyle.readingControlDescription"),
+      to: "/page-translation",
+      checked: translateConfig.readingControl.enabled,
+      onChange: (enabled: boolean) => {
+        void setTranslateConfig({
+          readingControl: { ...translateConfig.readingControl, enabled },
+        })
+      },
+    },
+    {
+      id: "selection-toolbar",
+      icon: "tabler:select",
+      title: i18n.t("options.selectionToolbar.title"),
+      description: i18n.t("options.selectionToolbar.enable.description"),
+      to: "/selection-toolbar",
+      checked: selectionToolbar.enabled,
+      onChange: (enabled: boolean) => {
+        void setSelectionToolbar({ ...selectionToolbar, enabled })
+      },
+    },
+    {
+      id: "hover-translation",
+      icon: "tabler:sparkles",
+      title: i18n.t("options.translation.hoverTranslation.title"),
+      description: i18n.t("options.translation.hoverTranslation.enable.description"),
+      to: "/page-translation",
+      checked: translateConfig.node.enabled,
+      onChange: (enabled: boolean) => {
+        void setTranslateConfig({ node: { ...translateConfig.node, enabled } })
+      },
+    },
+    {
+      id: "input-translation",
+      icon: "tabler:cursor-text",
+      title: i18n.t("options.inputTranslation.title"),
+      description: i18n.t("options.inputTranslation.pageDescription"),
+      to: "/input-translation",
+      checked: inputTranslation.enabled,
+      onChange: (enabled: boolean) => {
+        void setInputTranslation({ ...inputTranslation, enabled })
+      },
+    },
+  ]
+
   return (
     <PageLayout
       title={i18n.t("options.home.title")}
       description={i18n.t("options.home.description")}
-      innerClassName="flex flex-col gap-8"
+      innerClassName="flex flex-col gap-7"
       className="options-home-page"
     >
       <section className="options-home-hero">
@@ -66,6 +122,33 @@ export function HomePage() {
           </Link>
         ))}
       </div>
+
+      <section className="options-quick-deck" aria-label={i18n.t("options.home.title")}>
+        <div className="options-quick-deck__grid">
+          {quickControls.map((control) => (
+            <div
+              key={control.id}
+              className="options-quick-card"
+              data-active={control.checked || undefined}
+            >
+              <div className="options-quick-card__head">
+                <span className="options-quick-card__icon">
+                  <Icon icon={control.icon} className="size-4" strokeWidth={1.8} />
+                </span>
+                <Switch
+                  checked={control.checked}
+                  onCheckedChange={control.onChange}
+                  aria-label={control.title}
+                />
+              </div>
+              <Link to={control.to} className="options-quick-card__copy">
+                <strong>{control.title}</strong>
+                <small>{control.description}</small>
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
     </PageLayout>
   )
 }

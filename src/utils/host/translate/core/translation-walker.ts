@@ -1,4 +1,3 @@
-import type { TranslationActionContext } from "@/types/analytics"
 import type { Config } from "@/types/config/config"
 import type { WorkPacer } from "@/utils/scheduler"
 import { createWorkPacer, pauseIfBudgetSpent } from "@/utils/scheduler"
@@ -44,23 +43,12 @@ export async function translateWalkedElement(
   config: Config,
   toggle: boolean = false,
   pacer: WorkPacer = createWorkPacer(),
-  // Liveness gate re-checked after every yield. Because pacing spreads a giant
-  // subtree's expansion across seconds, a session cancelled mid-expansion must
-  // stop here — the WALKED attribute alone does not (stop() never strips it),
-  // so without this the walk keeps inserting wrappers/spinners into the page
-  // the user just cleared (#1881).
   shouldContinue: () => boolean = () => true,
-  actionContext?: TranslationActionContext,
+  isHoverTranslation: boolean = false,
 ): Promise<void> {
-  // Self-pacing: a giant observed subtree (a flat article can label as ONE
-  // huge paragraph unit, #1881) must not expand into thousands of wrapper
-  // insertions in a single task. Intersection-callback batches share one
-  // pacer so a burst of entries is throttled globally.
   await pauseIfBudgetSpent(pacer)
   if (!shouldContinue()) return
 
-  // Translated regions are skipped on non-toggle walks. In-place-swapped
-  // paragraphs leave no wrapper, so also check the anchor marker attribute.
   if (
     !toggle &&
     (element.querySelector(`.${CONTENT_WRAPPER_CLASS}`) || hasLiveTranslationOnlyAnchor(element))
@@ -68,7 +56,6 @@ export async function translateWalkedElement(
     return
   }
 
-  // if the walkId is not the same, return
   if (element.getAttribute(WALKED_ATTRIBUTE) !== walkId) return
 
   const promises: Promise<void>[] = []
@@ -95,17 +82,12 @@ export async function translateWalkedElement(
     const isFlexParent = computedStyle.display.includes("flex")
 
     if (!hasBlockNodeChild) {
-      promises.push(translateNodes([element], walkId, toggle, config, false, actionContext))
+      promises.push(translateNodes([element], walkId, toggle, config, false, isHoverTranslation))
     } else {
-      // prevent children change during iteration
       const children = [...element.childNodes]
       let consecutiveInlineNodes: ChildNode[] = []
       for (const child of children) {
         if (isTransNode(child) && isBlockTransNode(child) && !isTextNode(child)) {
-          // A Node-only forced block may split the translation run without
-          // changing wrapper layout. Natural block children and the combined
-          // Node+Style shape produced by legacy force-block migration retain
-          // the old group-level block wrapper hint.
           promises.push(
             translateNodes(
               consecutiveInlineNodes,
@@ -113,7 +95,7 @@ export async function translateWalkedElement(
               toggle,
               config,
               !isFlexParent && hasBlockLayoutChild,
-              actionContext,
+              isHoverTranslation,
             ),
           )
           consecutiveInlineNodes = []
@@ -125,7 +107,7 @@ export async function translateWalkedElement(
               toggle,
               pacer,
               shouldContinue,
-              actionContext,
+              isHoverTranslation,
             ),
           )
         } else {
@@ -141,7 +123,7 @@ export async function translateWalkedElement(
             toggle,
             config,
             !isFlexParent && hasBlockLayoutChild,
-            actionContext,
+            isHoverTranslation,
           ),
         )
       }
@@ -157,7 +139,7 @@ export async function translateWalkedElement(
             toggle,
             pacer,
             shouldContinue,
-            actionContext,
+            isHoverTranslation,
           ),
         )
       }
@@ -173,14 +155,12 @@ export async function translateWalkedElement(
               toggle,
               pacer,
               shouldContinue,
-              actionContext,
+              isHoverTranslation,
             ),
           )
         }
       }
     }
   }
-  // This simultaneously ensures that when concurrent translation
-  // and external await call this function, all translations are completed
   await Promise.all(promises)
 }

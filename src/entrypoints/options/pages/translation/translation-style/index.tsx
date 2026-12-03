@@ -101,7 +101,9 @@ export function TranslationStyleSection() {
         <Switch
           checked={translateConfig.readingControl.enabled}
           onCheckedChange={(enabled) => {
-            void setTranslateConfig({ readingControl: { enabled } })
+            void setTranslateConfig({
+              readingControl: { ...translateConfig.readingControl, enabled },
+            })
           }}
         />
       </ConfigItem>

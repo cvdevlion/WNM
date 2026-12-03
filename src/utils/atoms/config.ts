@@ -1,18 +1,14 @@
 import type { Config } from "@/types/config/config"
-import { deepmergeCustom } from "deepmerge-ts"
 import { atom } from "jotai"
 import { selectAtom } from "jotai/utils"
 import { configSchema } from "@/types/config/config"
+import { mergeConfigWithArrayOverwrite } from "@/utils/config/storage"
 import { CONFIG_STORAGE_KEY, DEFAULT_CONFIG } from "../constants/config"
-import { logger } from "../logger"
 import { storageAdapter } from "./storage-adapter"
 
 export const configAtom = atom<Config>(DEFAULT_CONFIG)
 
-export const mergeWithArrayOverwrite = deepmergeCustom({
-  // Use the last (source) array
-  mergeArrays: (values) => values[values.length - 1],
-})
+export const mergeWithArrayOverwrite = mergeConfigWithArrayOverwrite
 
 /**
  * Promise-chain queue for serializing storage writes.
@@ -117,17 +113,20 @@ configAtom.onMount = (setAtom: (newValue: Config) => void) => {
     })
 
   // Watch for changes from other extension contexts (popup, options page, other tabs)
-  const unwatch = storageAdapter.watch<Config>(CONFIG_STORAGE_KEY, (value) => {
-    didReceiveStorageUpdate = true
-    setAtom(value)
-  })
+  const unwatch = storageAdapter.watch<Config>(
+    CONFIG_STORAGE_KEY,
+    (value) => {
+      didReceiveStorageUpdate = true
+      setAtom(value)
+    },
+    configSchema,
+  )
 
   // Handle tab reactivation - inactive tabs may miss storage watch events,
   // so we reload from storage when the tab becomes visible again.
   // See: https://github.com/mengxi-ream/read-frog/issues/435
   const handleVisibilityChange = () => {
     if (document.visibilityState === "visible") {
-      logger.info("configAtom onMount handleVisibilityChange when: ", new Date())
       void storageAdapter
         .get<Config>(CONFIG_STORAGE_KEY, DEFAULT_CONFIG, configSchema)
         .then(setAtom)

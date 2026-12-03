@@ -11,8 +11,8 @@
  * the latency-sensitive TTS path, the task is simple, and reasoning toggles are
  * provider-specific while this prompt must stay provider-agnostic.
  */
-import type { LangCodeISO6393 } from "@read-frog/definitions"
-import { LANG_CODE_TO_EN_NAME, langCodeISO6393Schema } from "@read-frog/definitions"
+import type { LangCodeISO6393 } from "@/types/languages"
+import { LANG_CODE_TO_EN_NAME, langCodeISO6393Schema } from "@/types/languages"
 import z from "zod"
 import { logger } from "../logger"
 

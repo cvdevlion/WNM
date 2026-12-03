@@ -1,6 +1,24 @@
 :root {
+  /* Typography */
+  --wang-font-display: Georgia, "Songti SC", "STSong", "SimSun", serif;
+  --wang-font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --wang-font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", monospace;
+
+  /* Motion — snappy custom curves */
+  --wang-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --wang-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --wang-ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --wang-duration-fast: 140ms;
+  --wang-duration-ui: 200ms;
+
+  /* Radii */
+  --wang-radius-card: 18px;
+  --wang-radius-control: 11px;
+
+  /* Preset 1: Paper & Pine (default light — warm Eastern editorial) */
   --wang-paper: #f4eddf;
   --wang-paper-raised: #fffaf0;
+  --wang-paper-glass: rgb(255 250 240 / 84%);
   --wang-ink: #172f2e;
   --wang-ink-soft: #526765;
   --wang-forest: #173f3c;
@@ -12,110 +30,230 @@
   --wang-mint: #b9d8c8;
   --wang-line: #d9cdb9;
   --wang-shadow-color: rgb(23 63 60 / 14%);
+  --wang-glow: rgb(224 179 94 / 20%);
   --wang-nav: #173f3c;
-  --wang-nav-raised: #1b4945;
+  --wang-nav-raised: #1e504c;
   --wang-nav-ink: #fffaf0;
-  --wang-nav-muted: #bed1c8;
-  --wang-radius-card: 18px;
-  --wang-radius-control: 11px;
+  --wang-nav-muted: #c2d6cd;
+  --wang-nav-active-bg: #e0b35e;
+  --wang-nav-active-ink: #143331;
+  --wang-console: #153936;
+  --wang-console-border: rgb(224 179 94 / 22%);
+  --wang-track: color-mix(in srgb, var(--wang-mint) 28%, var(--wang-paper));
+  --wang-success: #257a5c;
+  --wang-danger: #c44a3a;
+
+  /* Harmonize Base UI / Tailwind accent controls (switches, active rings) */
+  --rf-accent-blue: var(--wang-jade);
+  --rf-accent-blue-hover: var(--wang-forest-bright);
+  --rf-ring: color-mix(in srgb, var(--wang-jade) 42%, transparent);
 }
 
 .dark {
-  --wang-paper: #17201f;
-  --wang-paper-raised: #202b29;
+  --wang-paper: #131c1b;
+  --wang-paper-raised: #1b2624;
+  --wang-paper-glass: rgb(27 38 36 / 86%);
   --wang-ink: #f5eddd;
-  --wang-ink-soft: #aebdb7;
+  --wang-ink-soft: #a8bab3;
   --wang-forest: #b9d8c8;
   --wang-forest-bright: #d6eadf;
-  --wang-jade: #72c8bd;
+  --wang-jade: #6fc6b9;
   --wang-amber: #e4b65f;
   --wang-amber-bright: #f1c975;
   --wang-coral: #e47b61;
-  --wang-mint: #315a50;
-  --wang-line: #3b4945;
-  --wang-shadow-color: rgb(0 0 0 / 28%);
-  --wang-nav: #0f302d;
-  --wang-nav-raised: #173b37;
+  --wang-mint: #2c5249;
+  --wang-line: #32423e;
+  --wang-shadow-color: rgb(0 0 0 / 38%);
+  --wang-glow: rgb(228 182 95 / 13%);
+  --wang-nav: #0d2a27;
+  --wang-nav-raised: #153935;
   --wang-nav-ink: #f5eddd;
-  --wang-nav-muted: #aebdb7;
+  --wang-nav-muted: #aec0b9;
+  --wang-nav-active-bg: #e4b65f;
+  --wang-nav-active-ink: #0f2926;
+  --wang-console: #0d211f;
+  --wang-console-border: rgb(228 182 95 / 20%);
+  --wang-track: #102523;
+  --wang-success: #68cba4;
+  --wang-danger: #f08472;
+  --rf-accent-blue: var(--wang-jade);
+  --rf-accent-blue-hover: var(--wang-forest-bright);
+  --rf-ring: color-mix(in srgb, var(--wang-jade) 48%, transparent);
 }
 
+/* Preset 2: Moon & Celadon Jade (cool Ru-ware celadon & gilded-jade lustre) */
 [data-wang-theme="moon"] {
-  --wang-paper: #eef2f1;
-  --wang-paper-raised: #fbfdfc;
-  --wang-ink: #1d3038;
-  --wang-ink-soft: #617078;
-  --wang-forest: #315a68;
-  --wang-forest-bright: #477889;
-  --wang-jade: #3f7881;
-  --wang-amber: #b7a36c;
-  --wang-amber-bright: #d0bd80;
-  --wang-coral: #b66752;
-  --wang-mint: #c9dcda;
-  --wang-line: #ced9d7;
-  --wang-shadow-color: rgb(37 72 82 / 12%);
-  --wang-nav: #315a68;
-  --wang-nav-raised: #3b6876;
-  --wang-nav-ink: #f7fbfa;
-  --wang-nav-muted: #c4d7d9;
+  --wang-paper: #ecf2f3;
+  --wang-paper-raised: #f9fcfc;
+  --wang-paper-glass: rgb(249 252 252 / 86%);
+  --wang-ink: #162a33;
+  --wang-ink-soft: #536973;
+  --wang-forest: #1e4b59;
+  --wang-forest-bright: #2c6778;
+  --wang-jade: #247882;
+  --wang-amber: #d6b669;
+  --wang-amber-bright: #ebd089;
+  --wang-coral: #c46a55;
+  --wang-mint: #bfe0de;
+  --wang-line: #c9d9db;
+  --wang-shadow-color: rgb(22 58 70 / 12%);
+  --wang-glow: rgb(107 195 196 / 20%);
+  --wang-nav: #1b4350;
+  --wang-nav-raised: #245464;
+  --wang-nav-ink: #f4fbfb;
+  --wang-nav-muted: #b6d3d8;
+  --wang-nav-active-bg: #8de0d6;
+  --wang-nav-active-ink: #0f2c34;
+  --wang-console: #163844;
+  --wang-console-border: rgb(141 224 214 / 26%);
+  --wang-track: color-mix(in srgb, var(--wang-mint) 36%, var(--wang-paper));
+  --wang-success: #258074;
+  --wang-danger: #c0584b;
 }
 
 .dark[data-wang-theme="moon"] {
-  --wang-paper: #152126;
-  --wang-paper-raised: #1d2b31;
-  --wang-ink: #edf4f2;
-  --wang-ink-soft: #a8b9bc;
-  --wang-forest: #b8d6dc;
-  --wang-forest-bright: #d4e7e9;
-  --wang-jade: #7fc0c5;
-  --wang-amber: #cbb77b;
-  --wang-amber-bright: #dfca8b;
-  --wang-coral: #d17d68;
-  --wang-mint: #29464b;
-  --wang-line: #384b50;
-  --wang-shadow-color: rgb(0 0 0 / 30%);
-  --wang-nav: #17313b;
-  --wang-nav-raised: #203e48;
-  --wang-nav-ink: #edf4f2;
-  --wang-nav-muted: #a8b9bc;
+  --wang-paper: #0c171e;
+  --wang-paper-raised: #13232c;
+  --wang-paper-glass: rgb(19 35 44 / 88%);
+  --wang-ink: #eaf5f5;
+  --wang-ink-soft: #9bb4bc;
+  --wang-forest: #9fd8dc;
+  --wang-forest-bright: #c7ebec;
+  --wang-jade: #6bd0c9;
+  --wang-amber: #e8c36c;
+  --wang-amber-bright: #f4d78b;
+  --wang-coral: #dd836d;
+  --wang-mint: #1f444d;
+  --wang-line: #28424d;
+  --wang-shadow-color: rgb(0 0 0 / 44%);
+  --wang-glow: rgb(107 208 201 / 14%);
+  --wang-nav: #0f2c38;
+  --wang-nav-raised: #173d4c;
+  --wang-nav-ink: #eaf5f5;
+  --wang-nav-muted: #98bcc4;
+  --wang-nav-active-bg: #6bd0c9;
+  --wang-nav-active-ink: #0a2028;
+  --wang-console: #0b222c;
+  --wang-console-border: rgb(232 195 108 / 26%);
+  --wang-track: #0d2028;
+  --wang-success: #64ccb8;
+  --wang-danger: #ea8878;
 }
 
+/* Preset 3: Quiet Monochrome (light airy minimalist rail / pure obsidian dark) */
 [data-wang-theme="mono"] {
-  --wang-paper: #f1f1ee;
-  --wang-paper-raised: #fcfcf9;
-  --wang-ink: #202321;
-  --wang-ink-soft: #646965;
-  --wang-forest: #313633;
-  --wang-forest-bright: #4c524e;
-  --wang-jade: #303633;
-  --wang-amber: #c9c4b5;
-  --wang-amber-bright: #ded9ca;
-  --wang-coral: #8b5c50;
-  --wang-mint: #d6d9d5;
-  --wang-line: #d4d5cf;
-  --wang-shadow-color: rgb(27 31 28 / 10%);
-  --wang-nav: #303330;
-  --wang-nav-raised: #3b3f3b;
-  --wang-nav-ink: #f8f7f1;
-  --wang-nav-muted: #caccc7;
+  --wang-paper: #f5f5f4;
+  --wang-paper-raised: #ffffff;
+  --wang-paper-glass: rgb(255 255 255 / 90%);
+  --wang-ink: #18181b;
+  --wang-ink-soft: #636369;
+  --wang-forest: #27272a;
+  --wang-forest-bright: #3f3f46;
+  --wang-jade: #18181b;
+  --wang-amber: #a1a1aa;
+  --wang-amber-bright: #d4d4d8;
+  --wang-coral: #a14d3d;
+  --wang-mint: #e4e4e7;
+  --wang-line: #e2e2e5;
+  --wang-shadow-color: rgb(24 24 27 / 8%);
+  --wang-glow: transparent;
+  --wang-nav: #ecece9;
+  --wang-nav-raised: #e2e2de;
+  --wang-nav-ink: #18181b;
+  --wang-nav-muted: #5c5c63;
+  --wang-nav-active-bg: #18181b;
+  --wang-nav-active-ink: #ffffff;
+  --wang-console: #202023;
+  --wang-console-border: rgb(255 255 255 / 14%);
+  --wang-track: #e9e9ec;
+  --wang-success: #2f6f52;
+  --wang-danger: #b5453b;
 }
 
 .dark[data-wang-theme="mono"] {
-  --wang-paper: #171918;
-  --wang-paper-raised: #202321;
-  --wang-ink: #f0f0ea;
-  --wang-ink-soft: #afb3ae;
-  --wang-forest: #d5d8d3;
-  --wang-forest-bright: #eceee9;
-  --wang-jade: #c4c9c4;
-  --wang-amber: #bab6aa;
-  --wang-amber-bright: #d2cec1;
-  --wang-coral: #c17a68;
-  --wang-mint: #343936;
-  --wang-line: #3c403d;
-  --wang-shadow-color: rgb(0 0 0 / 32%);
-  --wang-nav: #232624;
-  --wang-nav-raised: #2d312e;
-  --wang-nav-ink: #f0f0ea;
-  --wang-nav-muted: #afb3ae;
+  --wang-paper: #0e0f10;
+  --wang-paper-raised: #17181a;
+  --wang-paper-glass: rgb(23 24 26 / 90%);
+  --wang-ink: #f4f4f5;
+  --wang-ink-soft: #9ca0a6;
+  --wang-forest: #e4e4e7;
+  --wang-forest-bright: #ffffff;
+  --wang-jade: #e4e4e7;
+  --wang-amber: #b4b4bc;
+  --wang-amber-bright: #d4d4dc;
+  --wang-coral: #d47968;
+  --wang-mint: #2c2d31;
+  --wang-line: #2c2d31;
+  --wang-shadow-color: rgb(0 0 0 / 50%);
+  --wang-glow: transparent;
+  --wang-nav: #141517;
+  --wang-nav-raised: #1e2024;
+  --wang-nav-ink: #f4f4f5;
+  --wang-nav-muted: #989ca3;
+  --wang-nav-active-bg: #f4f4f5;
+  --wang-nav-active-ink: #111214;
+  --wang-console: #141517;
+  --wang-console-border: rgb(255 255 255 / 14%);
+  --wang-track: #1b1c1f;
+  --wang-success: #79c49d;
+  --wang-danger: #e47d70;
+}
+
+/* Preset 4: Dawn Terracotta (warm twilight plum, terracotta & apricot silk) */
+[data-wang-theme="dawn"] {
+  --wang-paper: #f6efea;
+  --wang-paper-raised: #fffaf7;
+  --wang-paper-glass: rgb(255 250 247 / 86%);
+  --wang-ink: #2c1e22;
+  --wang-ink-soft: #6f595e;
+  --wang-forest: #6e353d;
+  --wang-forest-bright: #8a444d;
+  --wang-jade: #b35243;
+  --wang-amber: #e5a96b;
+  --wang-amber-bright: #f4c892;
+  --wang-coral: #c75343;
+  --wang-mint: #e8cfc6;
+  --wang-line: #e2d1c9;
+  --wang-shadow-color: rgb(74 36 42 / 12%);
+  --wang-glow: rgb(229 140 107 / 18%);
+  --wang-nav: #3c242b;
+  --wang-nav-raised: #4f3039;
+  --wang-nav-ink: #fff6f1;
+  --wang-nav-muted: #d5b9be;
+  --wang-nav-active-bg: #efb77e;
+  --wang-nav-active-ink: #2f1a20;
+  --wang-console: #341e25;
+  --wang-console-border: rgb(239 183 126 / 26%);
+  --wang-track: color-mix(in srgb, var(--wang-mint) 36%, var(--wang-paper));
+  --wang-success: #3e8064;
+  --wang-danger: #c6433a;
+}
+
+.dark[data-wang-theme="dawn"] {
+  --wang-paper: #191215;
+  --wang-paper-raised: #241b1f;
+  --wang-paper-glass: rgb(36 27 31 / 88%);
+  --wang-ink: #f8ece6;
+  --wang-ink-soft: #baa4a8;
+  --wang-forest: #e8bcb1;
+  --wang-forest-bright: #f6d7cf;
+  --wang-jade: #e58870;
+  --wang-amber: #edb87d;
+  --wang-amber-bright: #f6d0a0;
+  --wang-coral: #eb7e6b;
+  --wang-mint: #4c2d35;
+  --wang-line: #3d2c32;
+  --wang-shadow-color: rgb(0 0 0 / 46%);
+  --wang-glow: rgb(229 136 112 / 14%);
+  --wang-nav: #28171e;
+  --wang-nav-raised: #372029;
+  --wang-nav-ink: #f8ece6;
+  --wang-nav-muted: #c2a7ae;
+  --wang-nav-active-bg: #edb87d;
+  --wang-nav-active-ink: #241318;
+  --wang-console: #211319;
+  --wang-console-border: rgb(237 184 125 / 24%);
+  --wang-track: #24171c;
+  --wang-success: #75c8a2;
+  --wang-danger: #f08275;
 }

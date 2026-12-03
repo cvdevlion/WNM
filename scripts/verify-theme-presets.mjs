@@ -9,7 +9,7 @@ const edgePath = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.
 const artifactDirectory = path.join(workspaceRoot, "artifacts", "theme-presets")
 const profileRoot = path.join(workspaceRoot, ".tmp")
 const profileDirectory = path.join(profileRoot, `theme-presets-${Date.now()}`)
-const presets = ["paper", "moon", "mono"]
+const presets = ["paper", "moon", "mono", "dawn"]
 const modes = ["light", "dark"]
 
 if (!profileDirectory.startsWith(`${profileRoot}${path.sep}`)) {

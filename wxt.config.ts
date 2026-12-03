@@ -1,32 +1,44 @@
+import fs from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
 import process from "node:process"
-import ViteYaml from "@modyfi/vite-plugin-yaml"
 import { defineConfig } from "wxt"
-import { z } from "zod"
-import {
-  createExtensionClientEnvSchema,
-  isLocalPackagesEnabled,
-  resolveExtensionEnv,
-} from "./src/env/shared"
 
 const WXT_API_KEY_PATTERN = /^WXT_.*API_KEY/
 const ALLOWED_BUNDLED_API_KEYS = new Set<string>()
-const useLocalPackages = isLocalPackagesEnabled(process.env)
-const shouldSkipEnvValidation = process.env.WXT_SKIP_ENV_VALIDATION === "true"
-// Root of the read-frog monorepo whose source is aliased in when developing
-// with local packages. Defaults to the sibling checkout; override with
-// WXT_MONOREPO_PATH to point at a git worktree (relative or absolute).
-const monorepoRoot = process.env.WXT_MONOREPO_PATH
-  ? path.resolve(process.env.WXT_MONOREPO_PATH)
-  : path.resolve(__dirname, "../read-frog-monorepo")
+const MANIFEST_ONLY_LOCALE_KEYS = new Set(["extName", "extDescription"])
+
+interface LocaleTree {
+  [key: string]: string | LocaleTree
+}
+
+function convertPlaceholders(value: string): string {
+  return value.replace(/\$\$|\$(\d)/g, (_match, digit: string | undefined) =>
+    digit === undefined ? "$" : `{{${Number(digit) - 1}}}`,
+  )
+}
+
+function convertLocaleTree(node: LocaleTree): LocaleTree {
+  const out: LocaleTree = {}
+  for (const [key, val] of Object.entries(node)) {
+    out[key] = typeof val === "string" ? convertPlaceholders(val) : convertLocaleTree(val)
+  }
+  return out
+}
+
+function loadJsYaml(): { load: (input: string) => unknown } {
+  const requireFromRoot = createRequire(import.meta.url)
+  const yamlPluginPath = requireFromRoot.resolve("@modyfi/vite-plugin-yaml")
+  const requireFromYamlPlugin = createRequire(yamlPluginPath)
+  return requireFromYamlPlugin("js-yaml") as { load: (input: string) => unknown }
+}
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   srcDir: "src",
   imports: false,
   // First-release surfaces: page translation plus focused selection and
-  // input-box translation. Learning, subtitle, and side-panel entrypoints
-  // have been removed from this tree.
+  // input-box translation.
   filterEntrypoints: [
     "background",
     "host",
@@ -37,13 +49,6 @@ export default defineConfig({
   ],
   modules: ["@wxt-dev/module-react", "@wxt-dev/i18n/module"],
   manifestVersion: 3,
-  // WXT top level alias - will be automatically synced to tsconfig.json paths and Vite alias
-  alias: useLocalPackages
-    ? {
-        "@read-frog/definitions": path.resolve(monorepoRoot, "packages/definitions/src"),
-        "@read-frog/api-contract": path.resolve(monorepoRoot, "packages/api-contract/src"),
-      }
-    : {},
   manifest: ({ mode, browser }) => ({
     name: "__MSG_extName__",
     description: "__MSG_extDescription__",
@@ -57,18 +62,21 @@ export default defineConfig({
     host_permissions: [
       "*://*/*", // Required for scripting.executeScript in any frame
     ],
-    // Allow images/SVGs referenced by content-script UI <img> tags to be loaded from
-    // moz-extension:// URLs on regular pages. Firefox enforces this more strictly.
+    // Allow images/SVGs and runtime i18n locale JSONs to be loaded from extension URLs.
     web_accessible_resources: [
-        {
-          resources: ["assets/*.png", "assets/*.svg", "assets/*.webp", "icon/*.png"],
+      {
+        resources: [
+          "assets/*.png",
+          "assets/*.svg",
+          "assets/*.webp",
+          "icon/*.png",
+          "locales/*.json",
+        ],
         matches: ["*://*/*", "file:///*"],
       },
     ],
     // Firefox-specific settings for MV3
     ...(browser === "firefox" && {
-      // Override default CSP to exclude `upgrade-insecure-requests` (Firefox MV3 default),
-      // which would upgrade custom provider HTTP URLs (e.g. LAN) to HTTPS.
       content_security_policy: {
         extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
       },
@@ -78,17 +86,58 @@ export default defineConfig({
           strict_min_version: "112.0",
           data_collection_permissions: {
             required: ["none"],
-            optional: ["technicalAndInteraction"],
+            optional: [],
           },
         },
       },
     }),
   }),
   zip: {
-    includeSources: ["**/*", ".env.production"],
-    excludeSources: ["docs/**/*", "assets/**/*", "repos/**/*", "readmes/**/*"],
+    includeSources: ["**/*"],
+    excludeSources: ["docs/**/*", "assets/**/*", "repos/**/*"],
   },
   hooks: {
+    // Emit pre-converted i18next JSON bundles into `locales/<lng>.json` so
+    // content scripts & UI load only the active locale instead of duplicating
+    // all 9 YAML files inside every bundle.
+    "build:publicAssets": (_wxt, assets) => {
+      const yaml = loadJsYaml()
+      const localesDir = path.resolve(process.cwd(), "src/locales")
+      for (const file of fs.readdirSync(localesDir)) {
+        if (!file.endsWith(".yml")) continue
+        const locale = file.replace(/\.yml$/, "")
+        const raw = fs.readFileSync(path.join(localesDir, file), "utf8")
+        const parsed = yaml.load(raw) as LocaleTree
+        const converted = convertLocaleTree(parsed)
+        assets.push({
+          relativeDest: `locales/${locale}.json`,
+          contents: JSON.stringify(converted),
+        })
+      }
+    },
+    // `_locales/*/messages.json` is ONLY read by the browser for manifest
+    // `__MSG_extName__` / `__MSG_extDescription__`. Trim all other keys to
+    // avoid shipping ~800 KB of unused duplicate strings.
+    "build:done": (wxt) => {
+      const localesOutDir = path.join(wxt.config.outDir, "_locales")
+      if (!fs.existsSync(localesOutDir)) return
+      for (const entry of fs.readdirSync(localesOutDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue
+        const messagesPath = path.join(localesOutDir, entry.name, "messages.json")
+        if (!fs.existsSync(messagesPath)) continue
+        const messages = JSON.parse(fs.readFileSync(messagesPath, "utf8")) as Record<
+          string,
+          unknown
+        >
+        const trimmed: Record<string, unknown> = {}
+        for (const key of MANIFEST_ONLY_LOCALE_KEYS) {
+          if (key in messages) {
+            trimmed[key] = messages[key]
+          }
+        }
+        fs.writeFileSync(messagesPath, JSON.stringify(trimmed), "utf8")
+      }
+    },
     "vite:build:extendConfig": (entrypoints, viteConfig) => {
       const entrypoint = entrypoints.length === 1 ? entrypoints[0] : undefined
       if (entrypoint?.type !== "content-script") return
@@ -106,8 +155,6 @@ export default defineConfig({
   },
   dev: {
     server: {
-      // Prefer 3333 over WXT's default 3000 while still allowing WXT to pick
-      // another open port when 3333 is already taken.
       port: 3333,
       strictPort: false,
     },
@@ -128,32 +175,11 @@ export default defineConfig({
       ],
     },
     plugins: [
-      // Lets the runtime i18next facade (src/utils/i18n) `import` the `src/locales/*.yml`
-      // files as JS objects so i18next can bundle them for runtime language switching.
-      //
-      // This does NOT replace `@wxt-dev/i18n/module` (still registered in `modules` above).
-      // That module reads the same .yml files via its own fs-based mechanism — a separate
-      // path from this Vite `import` — and is kept ONLY for two build-time jobs it still owns:
-      //   1. Emitting `_locales/*/messages.json`, which the browser uses to localize the
-      //      manifest `__MSG_extName__` / `__MSG_extDescription__` below. That is chosen by
-      //      the browser UI language at load time and is NOT runtime-switchable (platform
-      //      constraint), so it stays with @wxt-dev/i18n.
-      //   2. Generating the `#i18n` key types (.wxt/i18n/structure.d.ts) that the facade
-      //      reuses for autocomplete/type-checking at every `i18n.t('key')` call site.
-      // Runtime UI string lookup itself no longer goes through @wxt-dev/i18n.
-      ViteYaml(),
       ...(configEnv.mode === "production"
         ? [
             {
               name: "check-api-key-env",
               buildStart() {
-                z.object(
-                  // Wang Ningmei has no hosted account, analytics, or shared-AI service.
-                  // Keep validating any explicitly supplied values, but do not require the
-                  // upstream Google OAuth/PostHog production configuration.
-                  createExtensionClientEnvSchema(false, shouldSkipEnvValidation),
-                ).parse(resolveExtensionEnv(process.env))
-
                 const apiKeyVars = Object.keys(process.env)
                   .filter((key) => WXT_API_KEY_PATTERN.test(key))
                   .filter((key) => !ALLOWED_BUNDLED_API_KEYS.has(key))

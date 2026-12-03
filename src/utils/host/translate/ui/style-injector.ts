@@ -64,7 +64,10 @@ function supportsConstructableStyleSheets(
 }
 
 function injectStyleElement(root: StyleRoot, id: string, cssText: string): void {
-  const container = root instanceof Document ? root.head : root
+  const container = root instanceof Document ? (root.head ?? root.documentElement) : root
+  if (!container) {
+    return
+  }
   let styleElement = root.querySelector<HTMLStyleElement>(`#${id}`)
   if (!styleElement) {
     styleElement = document.createElement("style")
@@ -161,15 +164,15 @@ export function removeSiteRuleCSS(root: StyleRoot): void {
 // ============ Custom CSS Injection ============
 
 const customCSSMap = new WeakMap<StyleRoot, CSSStyleSheet>()
-let documentCachedCSS: string | null = null
+const customCSSCacheMap = new WeakMap<StyleRoot, string>()
 
 /** Inject custom CSS into the given root */
 export async function ensureCustomCSS(root: StyleRoot, cssText: string): Promise<void> {
   // Ensure preset styles are injected first (provides CSS variables)
   ensurePresetStyles(root)
 
-  // Document-level cache optimization
-  if (root instanceof Document && documentCachedCSS === cssText) {
+  // Per-root cache optimization (covers both Document and ShadowRoot)
+  if (customCSSCacheMap.get(root) === cssText) {
     return
   }
 
@@ -186,7 +189,5 @@ export async function ensureCustomCSS(root: StyleRoot, cssText: string): Promise
     injectStyleElement(root, "read-frog-custom-styles", cssText)
   }
 
-  if (root instanceof Document) {
-    documentCachedCSS = cssText
-  }
+  customCSSCacheMap.set(root, cssText)
 }

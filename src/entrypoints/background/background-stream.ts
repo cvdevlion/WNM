@@ -1,13 +1,8 @@
 import type { Browser } from "#imports"
 import type {
-  BackgroundNoteSuggestionStreamSnapshot,
-  BackgroundStreamNoteSuggestionSerializablePayload,
   BackgroundStreamPortName,
   BackgroundStreamSnapshot,
-  BackgroundStreamStructuredObjectSerializablePayload,
   BackgroundStreamTextSerializablePayload,
-  BackgroundStructuredObjectOutputField,
-  BackgroundStructuredObjectStreamSnapshot,
   BackgroundTextStreamSnapshot,
   StartMessageParseResult,
   StreamPortHandler,
@@ -17,19 +12,16 @@ import type {
   StreamRuntimeOptions,
   ThinkingSnapshot,
 } from "@/types/background-stream"
-import { Output, parsePartialJson, streamText } from "ai"
+import { streamText } from "ai"
 import { z } from "zod"
 import { BACKGROUND_STREAM_PORTS } from "@/types/background-stream"
-import { createStructuredObjectSchema } from "@/utils/ai/structured-object-schema"
 import { extractAISDKErrorMessage } from "@/utils/error/extract-message"
 import { logger } from "@/utils/logger"
 import { getModelById } from "@/utils/providers/model"
 import { isBuiltInAiProviderId } from "@/utils/providers/provider-registry"
-import { saveSuggestionEnvelopeSchema } from "@/utils/save-suggestion/types"
 
 const invalidStreamStartPayloadMessage = "Invalid stream start payload"
 const aiStreamProtocolErrorMessage = "Invalid AI stream response."
-const aiOutputValidationErrorMessage = "AI output does not match the expected format."
 const aiOutputLengthLimitErrorMessage =
   "The AI output reached the length limit. Please reduce the requested output length and try again."
 
@@ -57,33 +49,6 @@ const streamTextPayloadSchema = z
     providerId: z.string().trim().min(1),
   })
   .loose()
-
-const structuredObjectFieldSchema = z.object({
-  name: z.string().trim().min(1),
-  type: z.enum(["string", "number"]),
-})
-
-const structuredObjectPayloadSchema = z
-  .object({
-    providerId: z.string().trim().min(1),
-    outputSchema: z.array(structuredObjectFieldSchema).min(1),
-  })
-  .loose()
-  .superRefine((payload, ctx) => {
-    const nameSet = new Set<string>()
-
-    payload.outputSchema.forEach((field, index) => {
-      if (nameSet.has(field.name)) {
-        ctx.addIssue({
-          code: "custom",
-          message: `Duplicate output schema name "${field.name}".`,
-          path: ["outputSchema", index, "name"],
-        })
-        return
-      }
-      nameSet.add(field.name)
-    })
-  })
 
 function createStartMessageParser<TSerializablePayload>(payloadSchema: z.ZodTypeAny) {
   return (msg: unknown): StartMessageParseResult<TSerializablePayload> => {
@@ -186,7 +151,6 @@ function createStreamPortHandler<TSerializablePayload, TResponse>(
           port.disconnect()
         } catch {
           // The port may already be closed due to a race with onDisconnect.
-          // This is expected during cleanup and safe to ignore.
         }
         return
       }
@@ -232,7 +196,6 @@ function createStreamPortHandler<TSerializablePayload, TResponse>(
           port.disconnect()
         } catch {
           // The port may already be closed due to a race with onDisconnect.
-          // This is expected during cleanup and safe to ignore.
         }
       }
     }
@@ -296,13 +259,6 @@ function getStreamFinishReason(part: Record<string, unknown>): string | undefine
   return typeof part.finishReason === "string" ? part.finishReason : undefined
 }
 
-/**
- * Reasoning is over once the answer starts coming out, so the first output delta
- * closes the thinking phase. Models that emit no reasoning at all never send
- * `reasoning-end`, and without this they would stay "thinking" for the whole
- * stream while their output is already rendering. Models that interleave need no
- * special case: a later `reasoning-delta` reopens the phase on its own.
- */
 function endThinkingOnOutput(thinking: ThinkingSnapshot): ThinkingSnapshot {
   return thinking.status === "thinking" ? { ...thinking, status: "complete" } : thinking
 }
@@ -396,99 +352,6 @@ async function consumeTextPartStream(
   return createStreamSnapshot(cumulativeText, thinking)
 }
 
-async function consumeStructuredObjectPartStream<TOutput extends Record<string, unknown>>(
-  partStream: AsyncIterable<unknown>,
-  options: {
-    objectSchema: z.ZodType<TOutput>
-    onChunk?: StreamRuntimeOptions<BackgroundStructuredObjectStreamSnapshot>["onChunk"]
-    signal?: AbortSignal
-  },
-): Promise<BackgroundStreamSnapshot<TOutput>> {
-  const { objectSchema, onChunk, signal } = options
-  let cumulativeText = ""
-  let cumulativeValue: Record<string, unknown> = {}
-  let thinking: ThinkingSnapshot = {
-    status: "thinking",
-    text: "",
-  }
-  let hasFinish = false
-  let finishReason: string | undefined
-
-  for await (const rawPart of partStream) {
-    if (signal?.aborted) {
-      throw new DOMException("stream aborted", "AbortError")
-    }
-
-    const part = toAiStreamPart(rawPart)
-    switch (part.type) {
-      case "text-delta": {
-        cumulativeText += getStringPartField(part, "text")
-        thinking = endThinkingOnOutput(thinking)
-        const partial = await parsePartialJson(cumulativeText)
-        if (isRecord(partial.value)) {
-          cumulativeValue = { ...cumulativeValue, ...partial.value }
-          onChunk?.(createStreamSnapshot(cumulativeValue, thinking))
-        }
-        break
-      }
-      case "reasoning-start": {
-        thinking = {
-          ...thinking,
-          status: "thinking",
-        }
-        break
-      }
-      case "reasoning-delta": {
-        thinking = {
-          status: "thinking",
-          text: thinking.text + getStringPartField(part, "text"),
-        }
-        onChunk?.(createStreamSnapshot(cumulativeValue, thinking))
-        break
-      }
-      case "reasoning-end": {
-        thinking = {
-          ...thinking,
-          status: "complete",
-        }
-        onChunk?.(createStreamSnapshot(cumulativeValue, thinking))
-        break
-      }
-      case "reasoning-file": {
-        break
-      }
-      case "finish": {
-        hasFinish = true
-        finishReason = getStreamFinishReason(part)
-        break
-      }
-      case "error": {
-        throw getStreamPartError(part)
-      }
-      default: {
-        break
-      }
-    }
-  }
-
-  validateFinishedStream(hasFinish, finishReason)
-
-  try {
-    const finalJson = await parsePartialJson(cumulativeText)
-    const finalValue = objectSchema.parse(finalJson.value)
-    thinking = {
-      ...thinking,
-      status: "complete",
-    }
-
-    return createStreamSnapshot(finalValue, thinking)
-  } catch (error) {
-    throw new BackgroundStreamError("output_validation_failed", aiOutputValidationErrorMessage, {
-      cause: error,
-    })
-  }
-}
-
 async function createLocalTextPartStream(
   serializablePayload: BackgroundStreamTextSerializablePayload,
   options: StreamRuntimeOptions<BackgroundTextStreamSnapshot> = {},
@@ -534,129 +397,18 @@ export async function runStreamTextInBackground(
   })
 }
 
-async function createLocalStructuredObjectPartStream<TOutput extends Record<string, unknown>>(
-  serializablePayload: BackgroundStreamTextSerializablePayload & {
-    outputSchema?: BackgroundStructuredObjectOutputField[]
-  },
-  objectSchema: z.ZodType<TOutput>,
-  options: StreamRuntimeOptions<BackgroundStructuredObjectStreamSnapshot> = {},
-): Promise<AsyncIterable<unknown>> {
-  const { providerId, outputSchema: _outputSchema, ...streamParams } = serializablePayload
-  const { signal, onError } = options
-
-  const model = await getModelById(providerId)
-  const result = streamText({
-    ...(streamParams as Parameters<typeof streamText>[0]),
-    model,
-    output: Output.object({
-      schema: objectSchema,
-    }),
-    abortSignal: signal,
-    onError: ({ error }) => {
-      onError?.(error)
-    },
-  })
-
-  return result.stream
-}
-
-export async function runStructuredObjectStreamInBackground(
-  serializablePayload: BackgroundStreamStructuredObjectSerializablePayload,
-  options: StreamRuntimeOptions<BackgroundStructuredObjectStreamSnapshot> = {},
-): Promise<BackgroundStructuredObjectStreamSnapshot> {
-  const { signal, onChunk } = options
-
-  if (signal?.aborted) {
-    throw new DOMException("stream aborted", "AbortError")
-  }
-
-  const objectSchema = createStructuredObjectSchema(serializablePayload.outputSchema)
-  if (isBuiltInAiProviderId(serializablePayload.providerId)) {
-    throw new BackgroundStreamError(
-      "invalid_request",
-      "Configure your own AI provider before using AI translation",
-    )
-  }
-
-  const partStream = await createLocalStructuredObjectPartStream(
-    serializablePayload,
-    objectSchema,
-    options,
-  )
-
-  return consumeStructuredObjectPartStream(partStream, {
-    objectSchema,
-    onChunk,
-    signal,
-  })
-}
-
-export async function runNoteSuggestionStreamInBackground(
-  serializablePayload: BackgroundStreamNoteSuggestionSerializablePayload,
-  options: StreamRuntimeOptions<BackgroundNoteSuggestionStreamSnapshot> = {},
-): Promise<BackgroundNoteSuggestionStreamSnapshot> {
-  const { signal, onError } = options
-  const { providerId, prompt, instructions } = serializablePayload
-
-  if (signal?.aborted) {
-    throw new DOMException("stream aborted", "AbortError")
-  }
-
-  // Note suggestion runs on the user's selection-translate LLM provider. The
-  // nested envelope schema is client-owned, so the local structured-object
-  // path is reused with it directly; there is no hosted path.
-  if (isBuiltInAiProviderId(providerId) || !instructions || !prompt) {
-    throw new BackgroundStreamError(
-      "invalid_request",
-      "Note suggestion requires a user-configured LLM provider with instructions and prompt",
-    )
-  }
-
-  const partStream = await createLocalStructuredObjectPartStream(
-    serializablePayload,
-    saveSuggestionEnvelopeSchema,
-    { signal, onError },
-  )
-
-  // The card renders only the final result, so no onChunk forwarding.
-  return consumeStructuredObjectPartStream(partStream, {
-    objectSchema: saveSuggestionEnvelopeSchema,
-    signal,
-  })
-}
-
 const parseStreamTextStartMessage =
   createStartMessageParser<BackgroundStreamTextSerializablePayload>(streamTextPayloadSchema)
-const parseStructuredObjectStartMessage =
-  createStartMessageParser<BackgroundStreamStructuredObjectSerializablePayload>(
-    structuredObjectPayloadSchema,
-  )
-const parseNoteSuggestionStartMessage =
-  createStartMessageParser<BackgroundStreamNoteSuggestionSerializablePayload>(
-    streamTextPayloadSchema,
-  )
 
 export const handleStreamTextPort = createStreamPortHandler<
   BackgroundStreamTextSerializablePayload,
   BackgroundTextStreamSnapshot
 >(runStreamTextInBackground, parseStreamTextStartMessage)
 
-export const handleStreamStructuredObjectPort = createStreamPortHandler<
-  BackgroundStreamStructuredObjectSerializablePayload,
-  BackgroundStructuredObjectStreamSnapshot
->(runStructuredObjectStreamInBackground, parseStructuredObjectStartMessage)
-
-export const handleStreamNoteSuggestionPort = createStreamPortHandler<
-  BackgroundStreamNoteSuggestionSerializablePayload,
-  BackgroundNoteSuggestionStreamSnapshot
->(runNoteSuggestionStreamInBackground, parseNoteSuggestionStartMessage)
-
 export const BACKGROUND_STREAM_PORT_HANDLERS: Readonly<
   Record<BackgroundStreamPortName, StreamPortHandler>
 > = {
   [BACKGROUND_STREAM_PORTS.streamText]: handleStreamTextPort,
-  [BACKGROUND_STREAM_PORTS.streamStructuredObject]: handleStreamStructuredObjectPort,
-  [BACKGROUND_STREAM_PORTS.streamNoteSuggestion]: handleStreamNoteSuggestionPort,
 }
 
 export function dispatchBackgroundStreamPort(port: Browser.runtime.Port): boolean {

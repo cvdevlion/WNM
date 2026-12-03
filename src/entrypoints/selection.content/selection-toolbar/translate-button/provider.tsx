@@ -1,12 +1,9 @@
 import type { Hotkey } from "@tanstack/hotkeys"
 import type { ReactNode } from "react"
-import type { SelectionSession, SelectionToolbarTranslateRequestSlice } from "../atoms"
+import type { SelectionSession } from "../atoms"
 import type { SelectionToolbarInlineError } from "../inline-error"
 import type { SelectionPopoverActions } from "@/components/ui/selection-popover"
-import type { TranslationActionContext } from "@/types/analytics"
-import type { BackgroundTextStreamSnapshot, ThinkingSnapshot } from "@/types/background-stream"
-import type { LLMProviderConfig, ProviderConfig } from "@/types/config/provider"
-import { LANG_CODE_TO_EN_NAME } from "@read-frog/definitions"
+import type { ThinkingSnapshot } from "@/types/background-stream"
 import { HotkeyManager } from "@tanstack/hotkeys"
 import { useAtomValue, useSetAtom } from "jotai"
 import {
@@ -20,37 +17,17 @@ import {
 } from "react"
 import { toastManager } from "@/components/ui/base-ui/toast"
 import { SelectionPopover } from "@/components/ui/selection-popover"
-import {
-  ANALYTICS_FEATURE,
-  ANALYTICS_SURFACE,
-  TRANSLATION_REQUESTED_FEATURE,
-} from "@/types/analytics"
 import { isLLMProviderConfig, isTranslateProviderConfig } from "@/types/config/provider"
-import {
-  classifyTranslationRequest,
-  createFeatureUsageContext,
-  trackFeatureUsed,
-  trackTranslationRequested,
-} from "@/utils/analytics"
-import { classifyProviderConfig } from "@/utils/analytics-provider"
 import { configFieldsAtomMap, writeConfigAtom } from "@/utils/atoms/config"
 import { buildFeatureProviderPatch } from "@/utils/constants/feature-providers"
-import { streamBackgroundText } from "@/utils/content-script/background-stream-client"
 import { prepareTranslationText } from "@/utils/host/translate/text-preparation"
-import { translateTextCore } from "@/utils/host/translate/translate-text"
-import { getOrCreateWebPageContext } from "@/utils/host/translate/webpage-context"
-import { getOrGenerateWebPageSummary } from "@/utils/host/translate/webpage-summary"
 import { i18n } from "@/utils/i18n"
-import { onMessage, sendMessage } from "@/utils/message"
+import { onMessage } from "@/utils/message"
 import {
   isPageTranslationShortcutEmpty,
   isValidConfiguredPageTranslationShortcut,
 } from "@/utils/page-translation-shortcut"
-import { getTranslatePromptFromConfig } from "@/utils/prompts/translate"
-import { resolveModelId } from "@/utils/providers/model-id"
-import { getProviderOptionsWithOverride } from "@/utils/providers/options"
 import { getSelectableProvidersForCapability } from "@/utils/providers/provider-registry"
-import { getTopLevelReasoning } from "@/utils/providers/reasoning"
 import { shadowWrapper } from "../.."
 import { SelectionToolbarErrorAlert } from "../../components/selection-toolbar-error-alert"
 import { SelectionToolbarFooterContent } from "../../components/selection-toolbar-footer-content"
@@ -66,172 +43,16 @@ import {
   isAbortError,
 } from "../inline-error"
 import { useSelectionOpenRequestResolver } from "../use-selection-open-request"
+import {
+  translateSelectionWithStandardProvider,
+  translateSelectionWithStream,
+} from "./selection-translate-runner"
 import { TargetLanguageSelector } from "./target-language-selector"
 import { TranslationContent } from "./translation-content"
 
 interface SelectionTranslatePendingOpenRequest {
   anchor?: { x: number; y: number }
   session: SelectionSession
-  surface:
-    | typeof ANALYTICS_SURFACE.SELECTION_TOOLBAR
-    | typeof ANALYTICS_SURFACE.CONTEXT_MENU
-    | typeof ANALYTICS_SURFACE.SHORTCUT
-}
-
-async function getSelectionWebPagePromptContext(
-  providerConfig: ProviderConfig,
-  enableAIContentAware: boolean,
-) {
-  const webPageContext = await getOrCreateWebPageContext()
-  if (!webPageContext) {
-    return undefined
-  }
-
-  const webSummary = await getOrGenerateWebPageSummary(
-    webPageContext,
-    providerConfig,
-    enableAIContentAware,
-  )
-  return {
-    webTitle: webPageContext.webTitle,
-    webDescription: webPageContext.webDescription,
-    webContent: webPageContext.webContent,
-    webSummary: webSummary ?? undefined,
-  }
-}
-
-async function translateWithTextStream({
-  preparedText,
-  providerId,
-  providerConfig,
-  translateRequest,
-  onChunk,
-  registerAbortController,
-  actionContext,
-}: {
-  preparedText: string
-  providerId: string
-  providerConfig: LLMProviderConfig
-  translateRequest: SelectionToolbarTranslateRequestSlice
-  onChunk: (data: BackgroundTextStreamSnapshot) => void
-  registerAbortController: (abortController: AbortController) => void
-  actionContext: TranslationActionContext
-}) {
-  const targetLangName = LANG_CODE_TO_EN_NAME[translateRequest.language.targetCode]
-  const modelName = resolveModelId(providerConfig.model)
-  const reasoning = getTopLevelReasoning(providerConfig)
-  const providerOptions = getProviderOptionsWithOverride(
-    modelName ?? "",
-    providerConfig.provider,
-    providerConfig.providerOptions,
-    reasoning,
-  )
-  const temperature = providerConfig.temperature
-  const abortController = new AbortController()
-  registerAbortController(abortController)
-
-  const throwIfAborted = () => {
-    if (abortController.signal.aborted) {
-      throw new DOMException("aborted", "AbortError")
-    }
-  }
-
-  const webPageContext = await getSelectionWebPagePromptContext(
-    providerConfig,
-    translateRequest.enableAIContentAware,
-  )
-  throwIfAborted()
-  const configuredPrompt =
-    translateRequest.customPromptsConfig.promptId === null ? "default" : "custom"
-  const promptExperimentVariant =
-    (await sendMessage("resolvePromptExperimentVariant", { configuredPrompt })) ?? undefined
-  throwIfAborted()
-
-  let { systemPrompt, prompt } = getTranslatePromptFromConfig(
-    { customPromptsConfig: translateRequest.customPromptsConfig },
-    targetLangName,
-    preparedText,
-    {
-      promptExperimentVariant,
-      ...(webPageContext
-        ? {
-            context: {
-              webTitle: webPageContext.webTitle,
-              webDescription: webPageContext.webDescription,
-              webContent: webPageContext.webContent,
-              webSummary: webPageContext.webSummary,
-            },
-          }
-        : {}),
-    },
-  )
-
-  if (promptExperimentVariant) {
-    const exposed = await sendMessage("exposePromptExperiment", {
-      actionContext,
-      expectedVariant: promptExperimentVariant,
-    })
-    throwIfAborted()
-    if (!exposed) {
-      ;({ systemPrompt, prompt } = getTranslatePromptFromConfig(
-        { customPromptsConfig: translateRequest.customPromptsConfig },
-        targetLangName,
-        preparedText,
-        webPageContext
-          ? {
-              context: {
-                webTitle: webPageContext.webTitle,
-                webDescription: webPageContext.webDescription,
-                webContent: webPageContext.webContent,
-                webSummary: webPageContext.webSummary,
-              },
-            }
-          : undefined,
-      ))
-    }
-  }
-
-  const translatedText = await streamBackgroundText(
-    {
-      providerId,
-      instructions: systemPrompt,
-      prompt,
-      providerOptions,
-      reasoning,
-      temperature,
-    },
-    {
-      signal: abortController.signal,
-      onChunk,
-    },
-  )
-
-  return translatedText
-}
-
-async function translateWithStandardProvider({
-  text,
-  providerConfig,
-  translateRequest,
-}: {
-  text: string
-  providerConfig: ProviderConfig
-  translateRequest: SelectionToolbarTranslateRequestSlice
-}) {
-  const webPageContext = await getSelectionWebPagePromptContext(
-    providerConfig,
-    translateRequest.enableAIContentAware,
-  )
-  const translatedText = await translateTextCore({
-    text,
-    langConfig: translateRequest.language,
-    providerConfig,
-    enableAIContentAware: translateRequest.enableAIContentAware,
-    extraHashTags: ["selectionTranslation"],
-    webPageContext,
-  })
-
-  return translatedText
 }
 
 interface SelectionTranslationContextValue {
@@ -264,11 +85,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
   const [error, setError] = useState<SelectionToolbarInlineError | null>(null)
   const [isTranslating, setIsTranslating] = useState(false)
   const [rerunNonce, setRerunNonce] = useState(0)
-  const [sourceSurface, setSourceSurface] = useState<
-    | typeof ANALYTICS_SURFACE.SELECTION_TOOLBAR
-    | typeof ANALYTICS_SURFACE.CONTEXT_MENU
-    | typeof ANALYTICS_SURFACE.SHORTCUT
-  >(ANALYTICS_SURFACE.SELECTION_TOOLBAR)
   const [activeSession, setActiveSession] = useState<SelectionSession | null>(null)
   const selectionSession = useAtomValue(selectionSessionAtom)
   const translateRequest = useAtomValue(selectionToolbarTranslateRequestAtom)
@@ -305,21 +121,16 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     setError(null)
   }, [])
 
-  const cancelCurrentTranslation = useCallback(
-    (runId?: number) => {
-      if (runId !== undefined && runIdRef.current !== runId) {
-        return
-      }
+  const cancelCurrentTranslation = useCallback((runId?: number) => {
+    if (runId !== undefined && runIdRef.current !== runId) {
+      return
+    }
 
-      runIdRef.current += 1
-      abortControllerRef.current?.abort()
-      abortControllerRef.current = null
-    },
-    [],
-  )
+    runIdRef.current += 1
+    abortControllerRef.current?.abort()
+    abortControllerRef.current = null
+  }, [])
 
-  // Anchor application is owned by SelectionPopover.Root (via requestOpen) so
-  // a pinned popover reused in place never moves.
   const commitOpenRequest = useCallback((request: SelectionTranslatePendingOpenRequest) => {
     pendingOpenRequestRef.current = request
   }, [])
@@ -328,7 +139,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     const pendingRequest = pendingOpenRequestRef.current
 
     setActiveSession(pendingRequest?.session ?? selectionSession)
-    setSourceSurface(pendingRequest?.surface ?? ANALYTICS_SURFACE.SELECTION_TOOLBAR)
     setIsSelectionToolbarVisible(false)
     pendingOpenRequestRef.current = null
   }, [selectionSession, setIsSelectionToolbarVisible])
@@ -356,28 +166,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
         return
       }
 
-      const analyticsContext = createFeatureUsageContext(
-        ANALYTICS_FEATURE.SELECTION_TRANSLATION,
-        sourceSurface,
-      )
-      const actionContext: TranslationActionContext = {
-        actionId: `selection-${activeSession?.id ?? "unknown"}-${runId}`,
-        feature: TRANSLATION_REQUESTED_FEATURE.SELECTION_TRANSLATION,
-        surface: sourceSurface,
-      }
-
-      const requestedProvider =
-        translateRequest.provider?.kind === "local" ? translateRequest.provider.config : null
-      const providerAnalytics = classifyProviderConfig(requestedProvider)
-      const translationRequestedPromise = trackTranslationRequested({
-        feature: TRANSLATION_REQUESTED_FEATURE.SELECTION_TRANSLATION,
-        surface: sourceSurface,
-        ...classifyTranslationRequest(
-          requestedProvider,
-          translateRequest.customPromptsConfig.promptId,
-        ),
-      })
-
       setIsTranslating(true)
       setTranslatedText(undefined)
       setThinking(null)
@@ -389,11 +177,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           setIsTranslating(false)
           setError(createSelectionToolbarPrecheckError("translate", "providerUnavailable"))
         }
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          outcome: "failure",
-        })
         return
       }
 
@@ -402,11 +185,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           setIsTranslating(false)
           setError(createSelectionToolbarPrecheckError("translate", "providerDisabled"))
         }
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          outcome: "failure",
-        })
         return
       }
 
@@ -416,11 +194,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
             setIsTranslating(false)
             setError(createSelectionToolbarPrecheckError("translate", "providerUnavailable"))
           }
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            outcome: "failure",
-          })
           return
         }
 
@@ -430,23 +203,17 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
             setIsTranslating(false)
             setError(createSelectionToolbarPrecheckError("translate", "providerUnavailable"))
           }
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            outcome: "failure",
-          })
           return
         }
 
         let nextTranslatedText = ""
         if (isLLMProviderConfig(providerConfig)) {
-          await translationRequestedPromise
           setThinking({
             status: "thinking",
             text: "",
           })
 
-          const nextSnapshot = await translateWithTextStream({
+          const nextSnapshot = await translateSelectionWithStream({
             preparedText,
             providerId: providerConfig.id,
             providerConfig,
@@ -460,7 +227,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
             registerAbortController: (abortController) => {
               abortControllerRef.current = abortController
             },
-            actionContext,
           })
 
           nextTranslatedText = nextSnapshot.output
@@ -469,7 +235,7 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           }
         } else {
           setThinking(null)
-          nextTranslatedText = await translateWithStandardProvider({
+          nextTranslatedText = await translateSelectionWithStandardProvider({
             text: preparedText,
             providerConfig,
             translateRequest,
@@ -479,38 +245,19 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
         if (runIdRef.current === runId) {
           setTranslatedText(nextTranslatedText)
         }
-
-        void trackFeatureUsed({
-          ...analyticsContext,
-          ...providerAnalytics,
-          outcome: "success",
-        })
       } catch (caughtError) {
         if (!isAbortError(caughtError) && runIdRef.current === runId) {
           setThinking((prev) => (prev?.text ? { ...prev, status: "complete" } : null))
           setError(createSelectionToolbarRuntimeError("translate", caughtError))
         }
-
-        if (!isAbortError(caughtError)) {
-          void trackFeatureUsed({
-            ...analyticsContext,
-            ...providerAnalytics,
-            outcome: "failure",
-          })
-        }
       } finally {
-        void Promise.resolve(
-          sendMessage("clearPromptExperimentAction", {
-            actionId: actionContext.actionId,
-          }),
-        ).catch(() => undefined)
         if (runIdRef.current === runId) {
           abortControllerRef.current = null
           setIsTranslating(false)
         }
       }
     },
-    [activeSession?.id, resetTranslationState, selectionText, sourceSurface, translateRequest],
+    [resetTranslationState, selectionText, translateRequest],
   )
 
   useEffect(() => {
@@ -564,29 +311,15 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
 
       setIsOpen(nextOpen)
     },
-    [
-      applyPendingSession,
-      cancelCurrentTranslation,
-      resetPopoverSession,
-      resetTranslationState,
-    ],
+    [applyPendingSession, cancelCurrentTranslation, resetPopoverSession, resetTranslationState],
   )
 
-  // Pinned popovers are reused in place for a new selection: the window keeps
-  // its position, size, and pin state while the translation restreams. All
-  // state writes stay in one handler so the translation run-key effect
-  // observes exactly one key change.
   const handleReuseRequest = useCallback(() => {
     cancelCurrentTranslation()
     resetTranslationState()
     applyPendingSession()
-    // Forces a rerun even when the same selection session is retriggered.
     setRerunNonce((prev) => prev + 1)
-  }, [
-    applyPendingSession,
-    cancelCurrentTranslation,
-    resetTranslationState,
-  ])
+  }, [applyPendingSession, cancelCurrentTranslation, resetTranslationState])
 
   const prepareToolbarOpen = useCallback(() => {
     if (!selectionSession) {
@@ -595,7 +328,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
 
     commitOpenRequest({
       session: selectionSession,
-      surface: ANALYTICS_SURFACE.SELECTION_TOOLBAR,
     })
   }, [commitOpenRequest, selectionSession])
 
@@ -608,7 +340,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     return {
       anchor: request.anchor,
       session: request.session,
-      surface: ANALYTICS_SURFACE.CONTEXT_MENU,
     }
   }, [resolveContextMenuOpenRequest])
 
@@ -621,7 +352,6 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
     return {
       anchor: request.anchor,
       session: request.session,
-      surface: ANALYTICS_SURFACE.SHORTCUT,
     }
   }, [resolveShortcutOpenRequest])
 
@@ -710,7 +440,10 @@ export function SelectionTranslationProvider({ children }: { children: ReactNode
           finalFocus={false}
         >
           <SelectionPopover.Header className="border-b">
-            <SelectionToolbarTitleContent title={i18n.t("action.translation")} icon="ri:translate" />
+            <SelectionToolbarTitleContent
+              title={i18n.t("action.translation")}
+              icon="ri:translate"
+            />
             <div className="flex items-center gap-1">
               <TargetLanguageSelector />
               <SelectionPopover.Pin />

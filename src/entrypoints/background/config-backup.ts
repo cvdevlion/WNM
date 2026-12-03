@@ -8,26 +8,32 @@ import { logger } from "@/utils/logger"
 
 const CONFIG_BACKUP_ALARM = "config-backup"
 
-export function setUpConfigBackup() {
-  // Set up periodic alarm for config backup
-  void browser.alarms.create(CONFIG_BACKUP_ALARM, {
-    delayInMinutes: 1,
-    periodInMinutes: BACKUP_INTERVAL_MINUTES,
-  })
-
-  // Listen for alarm events
+/**
+ * Registers the MV3 alarm listener synchronously on SW startup so wake alarms
+ * are never dropped, and creates the periodic alarm only if it does not already
+ * exist (preventing every SW wake from resetting the countdown to 1 minute).
+ */
+export function setUpConfigBackup(): void {
   browser.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === CONFIG_BACKUP_ALARM) {
       await performAutoBackup()
     }
   })
 
-  logger.info("Config auto-backup scheduled every", BACKUP_INTERVAL_MINUTES, "minutes")
+  void (async () => {
+    const existing = await browser.alarms.get(CONFIG_BACKUP_ALARM)
+    if (!existing) {
+      await browser.alarms.create(CONFIG_BACKUP_ALARM, {
+        delayInMinutes: 1,
+        periodInMinutes: BACKUP_INTERVAL_MINUTES,
+      })
+      logger.info("Config auto-backup scheduled every", BACKUP_INTERVAL_MINUTES, "minutes")
+    }
+  })()
 }
 
 async function performAutoBackup() {
   try {
-    // Get current config from storage
     const config = await storage.getItem<Config>(`local:${CONFIG_STORAGE_KEY}`)
 
     if (!config) {
@@ -40,9 +46,7 @@ async function performAutoBackup() {
       return
     }
 
-    // Add backup
     await addBackup(config, EXTENSION_VERSION)
-
     logger.info("Auto backup completed successfully")
   } catch (error) {
     logger.error("Failed to perform auto backup:", error)

@@ -1,5 +1,5 @@
 import type { APIProviderTypes } from "@/types/config/provider"
-import { Icon } from "@iconify/react"
+import { Icon } from "@/components/ui/icon"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import ProviderIcon from "@/components/provider-icon"
 import { useTheme } from "@/components/providers/theme-provider"

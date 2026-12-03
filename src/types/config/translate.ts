@@ -1,4 +1,4 @@
-import { langCodeISO6393Schema } from "@read-frog/definitions"
+import { langCodeISO6393Schema } from "@/types/languages"
 import { z } from "zod"
 import { HOTKEYS } from "@/utils/constants/hotkeys"
 import {
@@ -104,6 +104,40 @@ export const pageTranslationShortcutSchema = z.string().superRefine((shortcut, c
   }
 })
 
+export const READING_CONTROL_SIZES = ["compact", "standard", "large"] as const
+export const readingControlSizeSchema = z.enum(READING_CONTROL_SIZES)
+export type ReadingControlSize = z.infer<typeof readingControlSizeSchema>
+
+export const READING_CONTROL_ICON_STYLES = ["seal", "orb", "minimal", "mascot"] as const
+export const readingControlIconStyleSchema = z.enum(READING_CONTROL_ICON_STYLES)
+export type ReadingControlIconStyle = z.infer<typeof readingControlIconStyleSchema>
+
+export const DEFAULT_READING_CONTROL_SIZE: ReadingControlSize = "standard"
+export const DEFAULT_READING_CONTROL_ICON_STYLE: ReadingControlIconStyle = "seal"
+export const DEFAULT_READING_CONTROL_OPACITY = 96
+
+export const readingControlConfigSchema = z.object({
+  enabled: z.boolean(),
+  size: readingControlSizeSchema.optional(),
+  iconStyle: readingControlIconStyleSchema.optional(),
+  opacity: z.number().min(50).max(100).optional(),
+})
+export type ReadingControlConfig = z.infer<typeof readingControlConfigSchema>
+
+export function resolveReadingControlConfig(config?: Partial<ReadingControlConfig>): {
+  enabled: boolean
+  size: ReadingControlSize
+  iconStyle: ReadingControlIconStyle
+  opacity: number
+} {
+  return {
+    enabled: config?.enabled ?? true,
+    size: config?.size ?? DEFAULT_READING_CONTROL_SIZE,
+    iconStyle: config?.iconStyle ?? DEFAULT_READING_CONTROL_ICON_STYLE,
+    opacity: config?.opacity ?? DEFAULT_READING_CONTROL_OPACITY,
+  }
+}
+
 export const translateConfigSchema = z.object({
   providerId: z.string().nonempty(),
   mode: translationModeSchema,
@@ -134,11 +168,7 @@ export const translateConfigSchema = z.object({
   requestQueueConfig: requestQueueConfigSchema,
   batchQueueConfig: batchQueueConfigSchema,
   translationNodeStyle: translationNodeStyleConfigSchema,
-  readingControl: z
-    .object({
-      enabled: z.boolean(),
-    })
-    .default({ enabled: true }),
+  readingControl: readingControlConfigSchema.default({ enabled: true }),
 })
 
 export type RequestQueueConfig = z.infer<typeof requestQueueConfigSchema>

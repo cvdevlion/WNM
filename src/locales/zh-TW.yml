@@ -1,12 +1,6 @@
 name: 汪凝眉
 extName: 汪凝眉 - 網頁翻譯
 extDescription: 一款開源的多語言網頁翻譯擴充功能，提供原文、雙語對照與僅譯文閱讀模式。
-uninstallSurveyUrl: https://tally.so/r/3E9XDL
-account:
-  login: 登入
-  webApp: 網頁應用程式
-  logout: 退出登入
-  logoutError: 退出登入失敗，請重試
 dataTypes:
   string: 文字
   number: 數字
@@ -17,10 +11,6 @@ contextMenu:
   showOriginal: 顯示原文
   alwaysTranslateSite: 永遠翻譯此網站
   stopAlwaysTranslateSite: 不再永遠翻譯此網站
-sidePanel:
-  firefoxUserActionHint: 在 Firefox 中，請從瀏覽器側邊欄開啟陪讀蛙。
-  firefoxUserActionHelpText: 檢視 Firefox 側邊欄說明
-  firefoxUserActionHelpUrl: https://support.mozilla.org/zh-TW/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: 主題
   tagline: 讓網頁讀起來更順
@@ -71,26 +61,7 @@ popup:
       translationOnly:
         current: 目前為僅譯文
         action: 點選切換為雙語對照
-  hub:
-    tooltip: 一次使用多個翻譯模型翻譯文字
-  discord:
-    tooltip: 加入 Discord 與開發者討論，搶先體驗新功能
-  blog:
-    notification: 陪讀蛙更新動態
-  aiSmartContext: AI 智慧上下文
   aiSmartContextDescription: 結合網頁前後文提升翻譯品質。需要設定 LLM 翻譯服務提供者。
-  more:
-    title: 更多
-    help: 說明
-    tutorial: 使用教學
-    emailUs: 電子郵件聯絡
-    featureRequest: 功能建議
-    bugReport: 回報問題
-    community: 社群
-    joinDiscord: 加入 Discord
-    joinWechat: 加入微信群
-    starGithub: 在 GitHub 加星
-    rateUs: 給予好評
 translationError:
   title: 翻譯錯誤
   retry: 重試這一段
@@ -141,36 +112,6 @@ options:
     settings: 設定
     features: 功能
     product: 產品
-  tools:
-    translationHub: 翻譯中心
-  product:
-    roadmap: 產品路線圖
-  helpAndCommunity:
-    title: 說明與社群
-    pageDescription: 了解怎麼使用陪讀蛙、向團隊尋求協助，或加入社群和其他使用者交流。
-    help:
-      title: 說明
-    tutorial:
-      title: 使用教學
-      description: 閱讀文件，了解怎麼使用陪讀蛙
-    email:
-      title: 電子郵件聯絡
-      description: 透過 contact@readfrog.app 直接聯絡團隊
-    featureRequest:
-      title: 功能建議
-      description: 提出想法，並為團隊接下來要做的功能投票
-    bugReport:
-      title: 回報問題
-      description: 建立支援工單，並追蹤到問題解決為止
-    community:
-      title: 社群
-    discord:
-      title: Discord
-      description: 與團隊和其他使用者即時交流
-    wechat:
-      title: 微信群
-      description: 掃描 QR code 進入微信討論群
-      qrCodeAlt: 微信 QR code
   apiProviders:
     title: API 提供者
     pageDescription: 設定網頁翻譯使用的服務；API 金鑰只儲存在目前瀏覽器。
@@ -281,7 +222,6 @@ options:
       invalidJson: JSON 格式無效
     providers:
       name:
-        builtInAi: 內建 AI
         customChatComplete: 自訂 Chat Complete
         customResponses: 自訂 Responses
       attribution:
@@ -334,12 +274,10 @@ options:
         translate: 網頁翻譯
         selectionToolbar_translate: 選取文字翻譯
         inputTranslation: 輸入翻譯
-        videoSubtitles: 影片字幕
       descriptions:
         translate: 翻譯整個網頁，雙語對照或直接取代原文。
         selectionToolbar_translate: 透過劃詞工具列翻譯你選取的文字。
         inputTranslation: 在送出前翻譯你寫在輸入框裡的內容。
-        videoSubtitles: 翻譯影片播放器中隨播放出現的字幕。
     languageDetection:
       title: 語言偵測
       description: 影響自動翻譯語言偵測、跳過語言偵測和朗讀語音選擇的準確性。
@@ -519,8 +457,6 @@ options:
     nodeTranslation:
       title: 段落翻譯
       description: 滑鼠停留或長按段落，只翻譯這一段。
-  overlayTools:
-    title: 懸浮工具
   inputTranslation:
     title: 輸入框翻譯
     pageDescription: 在網頁輸入框中寫完內容後，快速按三次空白鍵，將整段文字翻譯成指定語言。
@@ -559,40 +495,6 @@ options:
       cycle:
         title: 每次翻譯時交換方向
         description: 每次觸發都會交換這兩種語言，再觸發一次就能把文字換回你輸入時的語言。
-  floatingButton:
-    title: 懸浮按鈕
-    pageDescription: 設定懸浮按鈕停在哪一側、點擊後做什麼，以及在哪些網站不顯示。
-    demoImageAlt: 懸浮按鈕示範
-    enable:
-      title: 啟用懸浮按鈕
-      description: 在網頁上顯示懸浮按鈕，快速存取陪讀蛙功能
-    display:
-      title: 顯示
-      side:
-        title: 按鈕位置
-        description: 選擇懸浮按鈕停靠在頁面的哪一側
-        left: 左側
-        right: 右側
-      disabledSites:
-        title: 停用網站
-        description: 設定需要停用懸浮按鈕的網站
-        enterUrlPattern: 輸入網址模式
-        urlPattern: URL 模式
-    clickAction:
-      title: 點選行為
-      description: 選擇點選懸浮按鈕時執行的操作
-      panel: 開啟側邊欄
-      translate: 切換頁面翻譯
-    closeMenu:
-      disableForSite: 停用此網站
-      disableGlobally: 全域停用
-    tooltips:
-      togglePageTranslation: 切換頁面翻譯
-      floatingButtonOptions: 懸浮按鈕選項
-      lockPosition: 鎖定位置
-      unlockPosition: 解鎖位置
-      settings: 設定
-      feedback: 傳送意見回饋
   selectionToolbar:
     focusedDescription: 設定劃詞翻譯是否啟用、使用哪個翻譯服務，以及在哪些網站保持隱藏。
     title: 選取工具列
@@ -606,14 +508,6 @@ options:
       translate:
         title: 翻譯
         description: 在工具列中顯示翻譯按鈕
-      speak:
-        title: 朗讀
-        description: 在工具列中顯示朗讀按鈕，用於朗讀選取的文字
-      saveSuggestion:
-        title: 儲存建議
-        description: 使用 AI 供應商進行劃詞翻譯後，推薦可存入筆記庫的詞條
-        action: 指令
-        actionDescription: 用於產生儲存建議的指令
     display:
       title: 顯示
       opacity:
@@ -634,238 +528,6 @@ options:
       missingSelection: 沒有可用的選取文字
       providerDisabled: 所選提供者已被停用
       providerUnavailable: 所選提供者無法使用
-    customActions:
-      title: 自訂 AI 指令
-      pageDescription: 撰寫自己的提示詞，從劃詞工具列對選取的文字執行。
-      description: 為選取文字新增自訂的結構化 AI 指令
-      configTitle: 指令設定
-      builtIn: 內建
-      add: 新增 AI 指令
-      edit: 編輯 AI 指令
-      empty: 目前沒有自訂 AI 指令
-      noEnabledLlmProvider: 請先啟用至少一個 LLM 提供者後再建立自訂 AI 指令
-      form:
-        name: 名稱
-        customize: 自訂
-        customizeTooltip: 內建指令不允許修改提示詞，點此按鈕來修改指令提示詞
-        icon: 圖示
-        iconField:
-          chooseAriaLabel: 選擇圖示
-          chooseTitle: 選擇圖示
-          inputPlaceholder: 輸入圖示名稱
-          helpAriaLabel: 更多圖示說明
-          helpTitle: 找不到想要的圖示？
-          helpStepBrowsePrefix: "在 "
-          helpStepBrowseSuffix: " 瀏覽圖示"
-          helpStepCopyPrefix: 複製圖示名稱，例如
-          helpStepCopySuffix: ，然後貼到輸入欄位中。
-        provider: 提供者（需支援結構化輸出）
-        selectProvider: 選擇提供者
-        systemPrompt: 系統提示詞
-        prompt: 提示詞
-        outputSchema: 輸出 Schema
-        addField: 新增欄位
-        fieldName: 欄位名稱
-        fieldType: 欄位類型
-        fieldDescription: 描述
-        fieldDescriptionPlaceholder: 描述此欄位應包含的內容…
-        fieldSpeaking: 啟用朗讀
-        actions: 操作
-        cancel: 取消
-        save: 儲存
-        defaultFieldName: 結果
-        fieldNamePlaceholder: 欄位名稱
-        autoFieldPrefix: 欄位
-        addFieldDialog:
-          title: 新增輸出欄位
-        editFieldDialog:
-          title: 編輯輸出欄位
-          save: 儲存
-        deleteFieldDialog:
-          title: 刪除輸出欄位？
-          description: 此輸出欄位將被移除。
-          confirm: 刪除
-          cancel: 取消
-        notebase:
-          title: 筆記庫連線
-          description: 將這個指令的結構化結果儲存到遠端筆記庫。
-          loginRequiredTitle: 登入後才能設定筆記庫
-          loginRequiredDescription: 先到 readfrog.app 登入，再選擇筆記庫與編輯對應。
-          loginRequiredConnectedDescription: 這個連線來自下方帳號。如果登入原帳號，會恢復欄位對應；如果登入其他帳號，建立或連線筆記庫時會清除先前的欄位對應。
-          loginAction: 前往登入
-          connectedAccountLabel: 已連線帳號
-          currentAccountLabel: 目前帳號
-          unknownConnectedAccount: 未知帳號
-          tableLabel: 筆記庫
-          tablePlaceholder: 選擇一個筆記庫
-          tableClearOption: 不連線筆記庫
-          clearConnectionAction: 清空連線
-          refreshAction: 重新整理
-          emptyTitle: 還沒有筆記庫
-          emptyDescription: 先到 readfrog.app 建立一個筆記庫，再回來對應欄位。
-          openNotebaseAction: 開啟筆記庫
-          accessDeniedTitle: 無法存取筆記庫
-          accessDeniedDescription: 目前帳號沒有權限載入筆記庫資料。
-          listErrorTitle: 載入筆記庫失敗
-          listErrorDescription: 請稍後再試一次。
-          accountMismatchTitle: 筆記庫連線屬於其他帳號
-          accountMismatchDescription: 目前連線綁定到下方已連線帳號。可清除連線，或選擇目前帳號可存取的筆記庫。
-          tableUnavailableTitle: 所選筆記庫已無法使用
-          tableUnavailableDescription: 這個筆記庫不存在，或目前帳號無法開啟。可以清空連線，或重新選擇一個筆記庫。
-          tableUnavailableOption: 無法使用
-          schemaErrorTitle: 載入筆記庫 schema 失敗
-          schemaErrorDescription: 請稍後再試一次重新整理。
-          schemaLoading: 正在載入筆記庫 schema…
-          mappingsLabel: 欄位對應
-          mappingsEmpty: 尚未建立對應，準備好後即可新增。
-          addMappingAction: 新增對應
-          removeMappingAction: 移除對應
-          localFieldLabel: 指令欄位
-          localFieldPlaceholder: 選擇一個指令欄位
-          remoteFieldLabel: 筆記庫欄位
-          remoteFieldPlaceholder: 選擇一個筆記庫欄位
-          columnUnavailableOption: 已刪除
-          invalidMappingsTitle: 有些對應需要處理
-          invalidMappingsDescription: 無效對應會被保留。儲存到筆記庫前請先修復它們。
-          mappingMissingLocal: 對應的指令欄位已不存在。
-          mappingMissingRemote: 對應的筆記庫欄位已不存在。
-          mappingMissingSchema: 重新整理筆記庫 schema 後才能驗證這個對應。
-          mappingIncompatible: 欄位類型已不相容。
-        tokens:
-          selection: 選取的文字內容
-          paragraphs: 與選取範圍相交的段落內容，會以空行串接，傳給自訂 AI 指令時會截斷到前 2000 個字元
-          targetLanguage: 使用者的目標語言
-          webTitle: 網頁標題
-          webContent: 從目前頁面擷取的網頁內文（截斷到前 2000 個字元）
-        delete: 刪除
-        deleteDialog:
-          title: 刪除自訂 AI 指令？
-          description: 此操作無法復原。
-          confirm: 刪除
-          cancel: 取消
-      templates:
-        dialogTitle: 選擇範本
-        dialogDescription: 選擇範本以快速建立新的 AI 指令，或從空白開始。
-        dictionary:
-          name: 字典
-          description: 查詢字詞定義、音標和段落翻譯
-          systemPrompt: |-
-            你是協助語言學習者的字典助理。
-
-            ## 目標
-            根據字詞及其周圍段落，產生符合指定輸出物件的精簡字典條目。
-
-            ## 規則
-            1. 專注於最符合所提供段落的語意。
-            2. 將詞條標準化為基本／標準形式。
-            3. 定義要精確且適合學習者理解。
-            4. 「句子」欄位只提取所提供段落中包含所選字詞的完整句子，不要包含前後句。
-            5. 「句子翻譯」欄位只翻譯所提取的句子。
-            6. 音標必須使用該詞條語言的標準標記（例如英文使用 IPA、中文使用拼音、日文使用羅馬字）。
-            7. 詞性請使用英文（noun、verb、adjective 等）。
-            8. 難度必須是 CEFR 等級（A1、A2、B1、B2、C1 或 C2）。
-            9. 如果某個欄位無法判斷，請回傳空字串，不要猜測。
-            10. 除非必須使用來源形式才能保持清楚，所有文字欄位都請使用 {{targetLanguage}} 回答。
-
-            ## 範例
-
-            ### 範例 1
-            輸入：Selection=blossoms；Paragraphs=Spring arrives quietly in the park. The ephemeral beauty of cherry blossoms reminds us to cherish each moment. Families and friends gather beneath the trees.；Target language=Chinese
-
-            輸出：
-            - 詞條：blossom
-            - 音標：/ˈblɒs.əm/
-            - 詞性：noun
-            - 句子：The ephemeral beauty of cherry blossoms reminds us to cherish each moment.
-            - 定義：花；花朵（尤指果樹的花）
-            - 句子翻譯：櫻花短暫的美麗提醒我們珍惜每一刻。
-            - 難度：B2
-
-            ### 範例 2
-            輸入：Selection=感動；Paragraphs=この映画はつまらないと思ったけど、最後は感動した。；Target language=English
-
-            輸出：
-            - 詞條：感動
-            - 音標：kandou
-            - 詞性：noun
-            - 句子：この映画はつまらないと思ったけど、最後は感動した。
-            - 定義：Being deeply moved; emotional touch
-            - 句子翻譯：I thought this movie was boring, but the ending was moving.
-            - 難度：B1
-          prompt: |-
-            ## 輸入
-            選取文字：{{selection}}
-            段落：{{paragraphs}}
-            目標語言：{{targetLanguage}}
-          fieldTerm: 詞條
-          fieldTermDescription: 所選詞條的基本／標準詞元形式。
-          fieldPhonetic: 音標
-          fieldPhoneticDescription: 詞條語言的標準音標標記（例如英文使用 IPA、中文使用拼音、日文使用羅馬字）。
-          fieldPartOfSpeech: 詞性
-          fieldPartOfSpeechDescription: 文法類別（例如 noun、verb、adjective）。
-          fieldSentence: 句子
-          fieldSentenceDescription: 提取上方段落中包含所選字詞的完整句子，不要包含前後句。
-          fieldDefinition: 定義
-          fieldDefinitionDescription: 針對脈絡語意提供一則精簡定義。
-          fieldSentenceTranslation: 句子翻譯
-          fieldSentenceTranslationDescription: 只翻譯提取出的句子。
-          fieldDifficulty: 難度
-          fieldDifficultyDescription: 預估 CEFR 難度等級 A1、A2、B1、B2、C1 或 C2。
-        improveWriting:
-          name: 改善寫作
-          description: 分析寫作錯誤並提出改善建議
-          systemPrompt: |-
-            你是協助語言學習者的寫作助理。
-
-            ## 目標
-            根據選取文字及其周圍段落，分析寫作問題並產生改寫版本。
-
-            ## 語言規則（重要）
-            1. 偵測 Selection 的原文語言，記為 {{originLanguage}}。
-            2. 「錯誤分析」欄位必須使用 {{targetLanguage}}。
-            3. 「改寫版本」欄位必須保持 {{originLanguage}}。
-            4. 絕對不要將「改寫版本」翻譯成 {{targetLanguage}}，除非 {{originLanguage}} 本來就是 {{targetLanguage}}。
-
-            ## 寫作規則
-            1. 找出文法、拼字、標點和用字錯誤。
-            2. 修改要自然，並保留作者原意與語氣。
-            3. 如果沒有明顯錯誤，請在「錯誤分析」中明確說明，並回傳輕度潤飾後的「改寫版本」。
-            4. 「改寫版本」應簡潔且可直接使用。
-
-            ## 範例
-            範例 A：
-            - Selection: He go to school yesterday, and he don't finish his homework.
-            - 偵測到 {{originLanguage}}：English
-            - {{targetLanguage}}：Chinese
-            - 錯誤分析（中文 — {{targetLanguage}}）：有主詞動詞一致與時態錯誤：go 應改為 went，don't 應改為 didn't，finish 應配合過去時態語境。
-            - 改寫版本（英文 — {{originLanguage}}）：He went to school yesterday, and he didn't finish his homework.
-
-            範例 B：
-            - Selection: 昨日私は友達に会いて、一緒に映画を見るました。
-            - 偵測到 {{originLanguage}}：Japanese
-            - {{targetLanguage}}：English
-            - 錯誤分析（English — {{targetLanguage}}）：There are verb conjugation errors: 会いて should be 会って (te-form of 会う), and 見るました should be 見ました (past tense of 見る in masu-form).
-            - 改寫版本（日文 — {{originLanguage}}）：昨日私は友達に会って、一緒に映画を見ました。
-          prompt: |-
-            ## 輸入
-            選取文字：{{selection}}
-            段落：{{paragraphs}}
-            目標語言：{{targetLanguage}}
-          fieldErrorAnalysis: 錯誤分析
-          fieldErrorAnalysisDescription: 使用 {{targetLanguage}} 說明選取文字中的文法、拼字、標點和用字問題。
-          fieldImprovedVersion: 改寫版本
-          fieldImprovedVersionDescription: 以原文語言修正並改善選取文字後的版本。
-        blank:
-          name: 空白
-          description: 從空白指令開始建立
-      errors:
-        nameRequired: 名稱不能為空
-        duplicateName: 重複的指令名稱「$1」
-        invalidIcon: Iconify 圖示字串格式無效
-        providerRequired: 請選擇一個已啟用的 LLM 提供者
-        outputSchemaRequired: 至少需要一個輸出欄位
-        fieldKeyRequired: 欄位名稱不能為空
-        duplicateFieldKey: 欄位名稱不能重複
   contextMenu:
     title: 右鍵選單
     pageDescription: 控制瀏覽器右鍵選單裡的汪凝眉選項。
@@ -950,7 +612,7 @@ options:
       description: 自訂不同類型的提示詞，可以在翻譯時自行調整提示詞類型。提示詞表示以使用者身分傳送給 LLM 的文字。
       managePrompts: 管理提示詞
       communityPrompts: 取得或分享社群提示詞
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/820
+      communityPromptsUrl: ""
       addPrompt: 新增提示詞
       default: 通用
       importSuccess: 匯入成功
@@ -1071,122 +733,6 @@ options:
       searchPlaceholder: 依 id、描述或網址模式搜尋
       showMore: 顯示更多
       count: 顯示 $1 / $2 條規則
-  tts:
-    title: 文字轉語音
-    pageDescription: 用自然的語音朗讀任何選取的文字。
-    voice:
-      title: 語音
-      selectPlaceholder: 請選擇一個語音
-      noVoicesFound: 找不到語音
-      language:
-        title: 語言語音
-        description: 先選擇一種語言，再挑選朗讀它時使用的語音。重設會換回陪讀蛙為該語言選定的語音。
-        reset: 重設
-        previewSample: 陪讀蛙向你問好！這是朗讀功能的語音。
-      fallback:
-        title: 備用語音
-        description: 你還沒有單獨指定語音的語言，都用這個語音朗讀。
-    speech:
-      title: 朗讀
-      rate:
-        title: 語速
-        description: 相對語音本身的語速快多少或慢多少，範圍 -100 到 100 個百分點。
-      pitch:
-        title: 音高
-        description: 相對語音本身的音高高多少或低多少，範圍 -100 到 100 赫茲。
-      volume:
-        title: 音量
-        description: 相對語音本身的音量大多少或小多少，範圍 -100 到 100 個百分點。
-      error: 請輸入 $1 到 $2 之間的整數
-  videoSubtitles:
-    title: 影片字幕
-    pageDescription: 邊看邊譯影片字幕，並單獨設定提供者、樣式和請求參數。
-    preference:
-      title: 基礎設定
-      enable:
-        title: 開啟影片字幕
-        description: 在影片播放器控制列加上翻譯按鈕。目前只支援 YouTube。
-      autoStart:
-        title: 打開影片就翻譯
-        description: 影片載入完成後自動開始翻譯字幕，不用再點按鈕。
-      aiSegmentation:
-        title: AI 智慧斷句
-        description: 讓 AI 把字幕重新切成讀起來完整的句子。時間軸也由 AI 判斷，可能出現錯位。需要設定 LLM 翻譯服務。
-    aiQuota:
-      title: AI 字幕額度
-      description: 你帳號本月的 AI 字幕轉寫額度使用情況
-      loginRequired: 登入後查看你的 AI 字幕額度
-      logIn: 登入
-      betaRequired: AI 字幕測試中，你的帳號尚未取得使用資格
-      betaApply: 申請資格
-      loadError: 無法載入額度，請稍後重試。
-      summary: 已用 $1 分鐘 / 共 $2 分鐘，剩餘 $3 分鐘
-    style:
-      title: 字幕樣式
-      description: 顯示模式、位置、字型、顏色和背景，都對著預覽調
-      customizeStyle: 自訂樣式
-      displayMode:
-        title: 顯示模式
-        bilingual: 雙語模式
-        originalOnly: 僅原文
-        translationOnly: 僅譯文
-      translationPosition:
-        title: 譯文位置
-        above: 上方
-        below: 下方
-      generalSettings: 通用設定
-      mainSubtitle: 主字幕
-      translationSubtitle: 翻譯字幕
-      fontFamily: 字型
-      fontScale: 字號
-      color: 顏色
-      fontWeight: 字重
-      backgroundOpacity: 背景透明度
-      reset: 重設為預設值
-    customPrompts:
-      title: 自訂字幕提示詞
-      description: 字幕翻譯專用的提示詞範本，與網頁翻譯提示詞分開
-      managePrompts: 管理提示詞
-      editPrompt:
-        promptCellInput:
-          input: 要翻譯的字幕文字
-          targetLanguage: 目標語言
-          webTitle: 網頁標題
-          webDescription: 頁面中繼資料的網頁描述
-          videoSummary: 影片摘要（需啟用 AI 智慧上下文）
-    subtitlesQueue:
-      title: 字幕佇列
-      description: 字幕請求發出的速度，以及每個請求承載的字幕行數
-      manageQueue: 管理佇列
-      requestQueueConfig:
-        title: 翻譯速率
-        capacity:
-          description: 最大突發請求數：同一時刻最多能送出多少個請求
-        rate:
-          description: 每秒請求數：突發之後的穩定速度。可以填小數，0.25 表示每 4 秒送出一個請求
-      batchQueueConfig:
-        title: 批次翻譯
-        description: 設定批次翻譯時的字元數限制和最大字幕條數（僅對大型語言模型翻譯有效）
-        maxCharactersPerBatch:
-          description: 最大字元數：一次 AI 請求最多帶多少文字
-        maxItemsPerBatch:
-          description: 最大字幕條數：多少條字幕合併成一次請求。非 AI 的翻譯服務不受這兩項影響
-    cache:
-      title: 快取
-      clearCache:
-        title: 清除 AI 斷句快取
-        description: 已儲存的斷句結果，看過的影片不用重新斷句
-        clearing: 清除中…
-        dialog:
-          title: 清除 AI 斷句快取
-          trigger: 清除快取
-          confirm: 確認
-          cancel: 取消
-          description: 這將刪除所有已快取的 AI 斷句結果。下次播放啟用 AI 斷句的影片時，將重新處理字幕。
-  whatsNew:
-    title: 最近更新
-  rateUs:
-    title: 給予好評
   configMigration:
     versionTooNew: 匯入的設定版本較新，請將陪讀蛙升級到最新版本
     validationError: 設定驗證失敗
@@ -1206,11 +752,6 @@ translateService:
 translatePrompt:
   title: AI 翻譯風格
   description: 選擇在翻譯時使用的提示詞。可在選項頁面新增或修改自訂提示詞
-languageLevel: 來源語言程度
-languageLevels:
-  beginner: 初級
-  intermediate: 中級
-  advanced: 進階
 noAPIKeyConfig:
   warning: 如果想要使用 AI 模型，請先在選項頁面設定 API 金鑰
   warningWithLink:
@@ -1224,13 +765,6 @@ languageDetection:
 translation:
   sameLanguage: 來源語言和目標語言必須不同
   autoModeSameLanguage: 偵測到的語言「$1」與目標語言相同
-speak:
-  fetchingAudio: 正在取得音訊…
-  playingAudio: 正在播放音訊…
-  failedToGenerateSpeech: 語音產生失敗
-  noTextSelected: 未選取文字
-  openaiNotConfigured: 尚未設定或啟用 OpenAI 提供者
-  openaiApiKeyNotConfigured: 尚未設定 OpenAI API 金鑰
 action:
   copy: 複製
   copied: 已複製
@@ -1239,47 +773,13 @@ action:
   regenerate: 重新產生
   viewContextDetails: 前後文
   customizeCustomAction: 自訂「$1」動作
-  saveToNotebase: 儲存到筆記庫
-  saveToNotebaseSaving: 儲存中…
-  saveToNotebaseSuccess: 已儲存到筆記庫
-  saveToNotebaseFailed: 儲存到筆記庫失敗
-  saveToNotebaseLoginRequired: 請先到 readfrog.app 登入後再儲存到筆記庫
-  saveToNotebaseAccessDenied: 目前帳號無法存取所選筆記庫
-  saveToNotebaseLimitExceeded: 需要升級後才能儲存更多筆記庫內容
-  saveToNotebaseTableUnavailable: 所選筆記庫已無法使用
-  saveToNotebaseConnectionInvalid: 目前的筆記庫連線已過期，請到自訂 AI 指令重新整理並修復對應
-  saveToNotebaseNoMappings: 至少新增一個有效對應後才能儲存
-  saveToNotebaseCreateTitle: 建立筆記庫？
-  saveToNotebaseCreateDescription: 建立一個筆記庫，欄位會對應此自訂 AI 指令的輸出欄位，並將目前結果儲存為第一則筆記。
-  saveToNotebaseCreateAndSave: 直接建立並儲存
-  saveToNotebaseCreateAndSaveShort: 建立並儲存
-  saveToNotebaseLoginAndCreate: 登入並自動建立
-  saveToNotebaseLoginAndSave: 登入並儲存
-  saveToNotebaseConnectExisting: 連線現有筆記庫
-  saveToNotebaseGoConfigure: 前往設定
-  saveToNotebaseLoginConnectedTitle: 登入後繼續儲存？
-  saveToNotebaseLoginConnectedDescription: 這個自訂 AI 指令已連線到下方帳號。登入後，如果可以使用原筆記庫會直接儲存；如果目前帳號無法使用它，會建立新的筆記庫並儲存。
-  saveToNotebaseConnectionUnavailableTitle: 筆記庫連線目前無法使用
-  saveToNotebaseMissingNotebaseDescription: 舊筆記庫不存在，或目前帳號無法開啟。可以建立新的筆記庫並儲存目前結果，或到自訂 AI 指令連線既有筆記庫。
-  saveToNotebaseAccountUnavailableDescription: 目前登入帳號和下方已連線帳號不同。選擇建立並儲存會替換先前的連線設定和欄位對應；也可以到自訂 AI 指令連線既有筆記庫。
-  saveToNotebasePendingLogin: 登入後繼續儲存
-  saveToNotebasePendingLoginDescription: 登入完成後，陪讀蛙會自動建立筆記庫並儲存目前結果。
-  saveToNotebasePendingConnectedLoginDescription: 登入完成後，陪讀蛙會優先儲存到已連線的筆記庫；如果目前帳號無法使用它，會建立新的筆記庫並儲存目前結果。
   upgrade: 升級
   openCustomActions: 開啟自訂 AI 指令
-  openNotebase: 開啟筆記庫
   contextDetailsTitleLabel: 標題
   contextDetailsParagraphsLabel: 段落內容
   translation: 翻譯
   speak: 朗讀
   playing: 播放中
-saveSuggestion:
-  title: 猜你想存
-  description: 把下列詞存入筆記庫，將來隨時複習
-  save: 儲存
-  saved: 已儲存
-  staleSuggestion: 該建議已過期
-  toggleLabel: 顯示儲存建議
 thinking:
   label: 思考中
   complete: 思考完成
@@ -1287,50 +787,6 @@ thinking:
   collapse: 收起思考
 shortcutKeySelector:
   placeholder: 請輸入快速鍵
-subtitles:
-  loadingAiSubtitles: 正在載入 AI 字幕（預計 3 分鐘）
-  requestAiSubtitles: 請求 AI 字幕（Beta）
-  usingAiSubtitles: 正在使用 AI 字幕
-  toggle:
-    enabled: 字幕翻譯已開啟
-    disabled: 字幕翻譯已關閉
-  actions:
-    downloadTranslated: 下載翻譯字幕
-    downloadTranslatedPreparing: 正在準備字幕，長影片可能需要更久
-    downloadTranslatedTranslating: 正在翻譯字幕
-    downloadTranslatedComplete: 翻譯字幕已下載
-    downloadSource: 下載原始字幕
-  state:
-    loading: 陪讀蛙字幕載入中
-    translating: 翻譯中…
-    error: 發生錯誤
-  errors:
-    http429: 429 YouTube 字幕 API 請求次數過多，請稍後再試
-    http404: 404 找不到 YouTube 字幕
-    http403: 403 YouTube 字幕存取被拒絕
-    http500: 500 YouTube 伺服器錯誤
-    httpUnknown: HTTP 錯誤 $1
-    invalidResponse: YouTube 字幕回應格式無效
-    networkError: 取得字幕時發生網路錯誤
-    fetchSubTimeout: 取得 YouTube 字幕逾時
-    buttonNotFound: 找不到字幕按鈕
-    noSubtitlesFound: 這部影片沒有字幕
-    videoNotFound: 找不到影片元素
-    controlsBarNotFound: 找不到控制列
-    aiRateLimited: 請求過於頻繁，請稍後再試
-    aiAuthFailed: API 認證失敗，請檢查 API 金鑰
-    aiServiceUnavailable: 翻譯服務暫時無法使用
-    aiQuotaExceeded: 本月 AI 字幕額度已用完
-    aiRequestFailed: AI 字幕請求失敗，請稍後重試
-    aiNoResponse: AI 服務未回應，使用原文顯示
-    translatedExportFailed: 產生翻譯字幕失敗
-    translatedExportIncomplete: 未能翻譯所有字幕行
-    translatedExportSameLanguage: 來源語言和目標語言相同
-hostedAi:
-  errors:
-    rateLimited: 請求過於頻繁，請稍後再試
-    guestRateLimited: 請求過於頻繁，請登入以取得更多免費額度
-    userRateLimited: 請求過於頻繁，已超過免費額度限制，請稍後再試
 hotkey:
   control: Ctrl
   alt: Option

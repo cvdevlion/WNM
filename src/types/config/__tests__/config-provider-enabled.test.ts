@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createDefaultDictionaryAction, DEFAULT_CONFIG } from "@/utils/constants/config"
+import { DEFAULT_CONFIG } from "@/utils/constants/config"
 import { configSchema } from "../config"
 
 function getIssuePaths(input: unknown) {
@@ -28,67 +28,6 @@ describe("config provider enabled validation", () => {
     expect(issuePaths).toContain("translate.providerId")
   })
 
-  it("fails when a custom action uses a disabled provider", () => {
-    const action = createDefaultDictionaryAction()
-    if (!action) {
-      throw new Error("Dictionary definition missing")
-    }
-    const providersConfig = DEFAULT_CONFIG.providersConfig.map((provider) => {
-      if (provider.id === "openai-default") {
-        return { ...provider, enabled: false }
-      }
-      return provider
-    })
-
-    const issuePaths = getIssuePaths({
-      ...DEFAULT_CONFIG,
-      providersConfig,
-      selectionToolbar: {
-        ...DEFAULT_CONFIG.selectionToolbar,
-        customActions: [{ ...action, id: "custom-action", providerId: "openai-default" }],
-      },
-    })
-
-    expect(issuePaths).toContain("selectionToolbar.customActions.0.providerId")
-  })
-
-  it("fails when the built-in Dictionary uses a disabled provider", () => {
-    const providersConfig = DEFAULT_CONFIG.providersConfig.map((provider) =>
-      provider.id === "openai-default" ? { ...provider, enabled: false } : provider,
-    )
-    const issuePaths = getIssuePaths({
-      ...DEFAULT_CONFIG,
-      providersConfig,
-      selectionToolbar: {
-        ...DEFAULT_CONFIG.selectionToolbar,
-        builtInActions: {
-          dictionary: {
-            ...DEFAULT_CONFIG.selectionToolbar.builtInActions.dictionary,
-            providerId: "openai-default",
-          },
-        },
-      },
-    })
-
-    expect(issuePaths).toContain("selectionToolbar.builtInActions.dictionary.providerId")
-  })
-
-  it("allows built-in AI for custom actions", () => {
-    const action = createDefaultDictionaryAction()
-    if (!action) {
-      throw new Error("Dictionary definition missing")
-    }
-    const result = configSchema.safeParse({
-      ...DEFAULT_CONFIG,
-      selectionToolbar: {
-        ...DEFAULT_CONFIG.selectionToolbar,
-        customActions: [{ ...action, id: "custom-action", providerId: "read-frog-free-ai" }],
-      },
-    })
-
-    expect(result.success).toBe(true)
-  })
-
   it("rejects built-in AI for selection toolbar translation", () => {
     const issuePaths = getIssuePaths({
       ...DEFAULT_CONFIG,
@@ -107,7 +46,7 @@ describe("config provider enabled validation", () => {
     expect(issuePaths).toContain("selectionToolbar.features.translate.providerId")
   })
 
-  it("rejects built-in AI for fixed translation features that have not enabled the capability", () => {
+  it("rejects built-in AI for fixed translation features", () => {
     const issuePaths = getIssuePaths({
       ...DEFAULT_CONFIG,
       translate: {

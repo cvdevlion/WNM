@@ -31,6 +31,22 @@
 
 这些变化属于“入口和运行时收敛”；未启用模块的源码、依赖和部分本地化文案仍待后续物理清理。
 
+## 第二阶段深度重构与物理清理快照
+
+已完成全链路 6 阶段重构优化（配置 Schema v95、Dexie DB v5、按需 i18n/AI SDK、MV3 生命周期与安全加固、核心模块解耦）：
+
+- **物理清理与依赖瘦身**：删除 80+ 处死代码目录/文件（Edge TTS、TTS 播放、Notebase、Google Drive、better-auth、oRPC、学习引导、遥测分析、未用 UI 与上游 22.95 MB 遗留资源），内置轻量 ISO-639 语言定义替代 `@read-frog/definitions`，从 `package.json` 清除 20+ 冗余依赖并消除赞助徽章与上游 CI/Changeset 残留。
+- **配置与数据库演进**：新增冻结快照迁移 `v094-to-v095`（移除 `tts`/`videoSubtitles`/`floatingButton`/`sideContent`/`betaExperience` 等死配置，保持旧备份导入兼容）；`AppDB` 升级至 v5（删除 `aiSegmentationCache` 与 `translationCache` 全文冗余索引，新增 5000 条容量上限）；本地化 YAML 由 621.5 KB 精简至 381.7 KB 且零上游品牌残留。
+- **构建产物与运行时性能**：
+  - 统一 4 套图标库至本地 `@tabler/icons-react`（零运行期外网 `api.iconify.design` 请求）；
+  - 23 个 AI SDK 全部改为按 Provider 动态 `import()`，Options 测试连接迁移至 background RPC；
+  - `defuddle/full` 替换为零依赖语义 DOM 提取器，宿主 Shadow DOM 样式拆分至 `host-ui.css`（~3 KB）；
+  - 9 份语言包构建期转为 `locales/*.json` 按需加载，`_locales/*/messages.json` 仅保留扩展名与描述（1,112.8 KB → 1.78 KB，-99.8%）；
+  - Chrome MV3 产物体积降至 **7.32 MiB（7.7 MB，-36.7%）**，`host.js` 降至 **1,264.2 KB（-54.3%）**，`selection.js` 降至 **1,040.1 KB（-57.9%）**，`background.js` 仅 **299.8 KB**。
+- **MV3 稳定性与安全加固**：修复 `alarms.onAlarm` 异步注册竞态、`configPromise` 永久拒绝锁死、`proxy-fetch` 请求头/体日志泄露、Microsoft JWT 重复拉取（新增缓存+并发去重+401 单次刷新）、`deeplTranslate` 文本预处理遗漏、`translationOnly` 回退路径 `innerHTML` XSS（新增 `<template>` 清洗器）、`input-injector` `event.source` 校验、ShadowRoot 孤儿 `MutationObserver` 泄漏与 `PageTranslationManager.start()` 重入竞态；统一 `storageAdapter.watch` Zod 校验与 `patchLocalConfig` 串行写入队列。
+- **核心模块解耦**：从 `page-translation.ts` 拆分出 `document-title-translator.ts`、`touch-gesture-controller.ts`、`retranslation-budget.ts`，从划词与后台队列拆分出 `selection-translate-runner.ts` 与 `webpage-summary-cache.ts`。
+- **验证基线**：`tsc --noEmit` 0 错误、`oxlint --type-aware --type-check` 0 警告 0 错误、Chrome / Edge / Firefox MV3 构建及 `verify:manifest-permissions` 权限快照全部通过。
+
 ## 上游基线
 
 | 项目       | 值                                         |

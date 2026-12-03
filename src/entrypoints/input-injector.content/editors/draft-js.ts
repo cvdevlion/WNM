@@ -47,7 +47,10 @@ function findDraftEditor(
     // Also check stateNode for class components
     const stateNode = fiber.stateNode
     const stateNodeProps = (stateNode?.props ?? {}) as Record<string, unknown>
-    if (isDraftEditorState(stateNodeProps.editorState)) {
+    if (
+      isDraftEditorState(stateNodeProps.editorState) &&
+      typeof stateNodeProps.onChange === "function"
+    ) {
       return {
         editorState: stateNodeProps.editorState,
         onChange: stateNodeProps.onChange as (state: DraftEditorState) => void,

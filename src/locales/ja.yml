@@ -1,12 +1,6 @@
 name: 汪凝眉
 extName: 汪凝眉 - ウェブ翻訳
 extDescription: 原文、対訳、翻訳のみの表示に対応した、オープンソースの多言語ウェブ翻訳拡張機能です。
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: ログイン
-  webApp: ウェブアプリ
-  logout: ログアウト
-  logoutError: ログアウトに失敗しました。もう一度お試しください。
 dataTypes:
   string: テキスト
   number: 数値
@@ -17,10 +11,6 @@ contextMenu:
   showOriginal: 原文を表示
   alwaysTranslateSite: このサイトを常に翻訳
   stopAlwaysTranslateSite: このサイトの自動翻訳を停止
-sidePanel:
-  firefoxUserActionHint: Firefox では、ブラウザーのサイドバーから Read Frog を開いてください。
-  firefoxUserActionHelpText: Firefox サイドバーの開き方を見る
-  firefoxUserActionHelpUrl: https://support.mozilla.org/ja/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: テーマ
   tagline: ウェブをもっと読みやすく
@@ -59,26 +49,7 @@ popup:
       translationOnly:
         current: 現在は翻訳のみ
         action: クリックしてバイリンガルへ切り替え
-  hub:
-    tooltip: 複数の翻訳モデルで同時にテキストを翻訳
-  discord:
-    tooltip: Discordに参加して開発者とつながり、新機能を先行体験しましょう
-  blog:
-    notification: 読書カエルの最新情報
-  aiSmartContext: AI スマートコンテキスト
   aiSmartContextDescription: ウェブページのコンテキストを使用して翻訳品質を向上させます。LLM翻訳プロバイダーが必要です。
-  more:
-    title: その他
-    help: ヘルプ
-    tutorial: 使い方ガイド
-    emailUs: メールで問い合わせ
-    featureRequest: 機能リクエスト
-    bugReport: 不具合を報告
-    community: コミュニティ
-    joinDiscord: Discordに参加
-    joinWechat: WeChatグループに参加
-    starGithub: Githubでスター
-    rateUs: レビューを書く
 errorRecovery:
   title: 問題が発生しました
   description: 復旧モードが有効です。現在の設定をバックアップとしてエクスポートし、設定をリセットして再試行してください。
@@ -115,36 +86,6 @@ options:
     settings: 設定
     features: 機能
     product: 製品
-  tools:
-    translationHub: 翻訳ハブ
-  product:
-    roadmap: ロードマップ
-  helpAndCommunity:
-    title: ヘルプとコミュニティ
-    pageDescription: Read Frog の使い方を学び、チームに相談したり、コミュニティで他のユーザーと交流したりできます。
-    help:
-      title: ヘルプ
-    tutorial:
-      title: 使い方ガイド
-      description: ドキュメントを読んで Read Frog の使い方を学べます
-    email:
-      title: メールで問い合わせ
-      description: contact@readfrog.app からチームに直接連絡できます
-    featureRequest:
-      title: 機能リクエスト
-      description: アイデアを提案し、次に開発する機能に投票できます
-    bugReport:
-      title: 不具合を報告
-      description: サポートチケットを作成し、解決までの状況を追えます
-    community:
-      title: コミュニティ
-    discord:
-      title: Discord
-      description: チームや他のユーザーとリアルタイムで交流できます
-    wechat:
-      title: WeChat グループ
-      description: QR コードをスキャンして WeChat のディスカッショングループに参加
-      qrCodeAlt: WeChat QR コード
   apiProviders:
     title: APIプロバイダー
     pageDescription: ウェブ翻訳に使うサービスを設定します。API キーはこのブラウザー内に保存されます。
@@ -186,7 +127,7 @@ options:
         confirm: 削除
         cancel: キャンセル
       atLeastOneLLMProvider: 最低1つのLLM翻訳プロバイダーが必要です。
-      duplicateProviderName: '重複するプロバイダー名 "$1"'
+      duplicateProviderName: 重複するプロバイダー名 "$1"
       defaultProvider:
         translate: デフォルト翻訳プロバイダーに設定
       models:
@@ -230,7 +171,6 @@ options:
       invalidJson: 無効なJSON形式
     providers:
       name:
-        builtInAi: 組み込み AI
         customChatComplete: カスタム Chat Complete
         customResponses: カスタム Responses
       attribution:
@@ -283,12 +223,10 @@ options:
         translate: ページ翻訳
         selectionToolbar_translate: 選択ツールバー翻訳
         inputTranslation: 入力欄翻訳
-        videoSubtitles: 動画字幕
       descriptions:
         translate: ページ全体を対訳または置き換えで翻訳します。
         selectionToolbar_translate: 選択ツールバーから、選択したテキストを翻訳します。
         inputTranslation: 入力欄に書いた文章を、送信する前に翻訳します。
-        videoSubtitles: 動画プレーヤーに表示される字幕を翻訳します。
     languageDetection:
       title: 言語検出
       description: 自動翻訳の言語検出、スキップ言語検出、読み上げの音声選択精度に影響します。
@@ -447,8 +385,8 @@ options:
         description: まだ不安定な可能性がある実験的機能を有効にします
       analytics:
         title: ユーザー体験の改善に協力する
-        tooltip: 有効にすると、Read Frog は匿名の利用シグナルを送信し、不具合の発見、機能の安定性確認、性能や UX の改善、今後優先すべき機能の判断に役立てます。
-        description: バグの特定や UI レイアウトの改善などを通じて Read Frog をより良くします
+        tooltip: 有効にすると、Wang Ningmei は匿名の利用シグナルを送信し、不具合の発見、機能の安定性確認、性能や UX の改善、今後優先すべき機能の判断に役立てます。
+        description: バグの特定や UI レイアウトの改善などを通じて Wang Ningmei をより良くします
   shortcuts:
     title: ショートカット
     pageDescription: 読みながら翻訳を実行するキーを設定します。
@@ -468,8 +406,6 @@ options:
     nodeTranslation:
       title: 段落翻訳
       description: 段落にホバーまたは長押しすると、その段落だけ翻訳します。
-  overlayTools:
-    title: オーバーレイツール
   inputTranslation:
     title: 入力欄翻訳
     pageDescription: ウェブの入力欄に書き終えたら、スペースを素早く3回押して全文を翻訳します。
@@ -508,40 +444,6 @@ options:
       cycle:
         title: 毎回方向を切り替え
         description: トリガーのたびに2つの言語が入れ替わるため、もう一度実行すると入力した言語に戻ります。
-  floatingButton:
-    title: フローティングボタン
-    pageDescription: フローティングボタンを表示する側、クリック時の動作、非表示にするサイトを設定します。
-    demoImageAlt: フローティングボタンデモ
-    enable:
-      title: フローティングボタンを有効化
-      description: ウェブページにフローティングボタンを表示し、Read Frog機能に素早くアクセス
-    display:
-      title: 表示
-      side:
-        title: ボタンの位置
-        description: フローティングボタンをページのどちら側に固定するかを選択します
-        left: 左側
-        right: 右側
-      disabledSites:
-        title: 無効化サイト
-        description: フローティングボタンを無効化するウェブサイトを設定します
-        enterUrlPattern: URL パターンを入力
-        urlPattern: URL パターン
-    clickAction:
-      title: クリック動作
-      description: フローティングボタンをクリックしたときの動作を選択
-      panel: サイドパネルを開く
-      translate: ページ翻訳を切り替え
-    closeMenu:
-      disableForSite: このサイトで無効化
-      disableGlobally: グローバルで無効化
-    tooltips:
-      togglePageTranslation: ページ翻訳を切り替え
-      floatingButtonOptions: フローティングボタンのオプション
-      lockPosition: 位置を固定
-      unlockPosition: 位置の固定を解除
-      settings: 設定
-      feedback: フィードバックを送信
   selectionToolbar:
     focusedDescription: 選択翻訳を有効にするか、使用する翻訳サービス、非表示にするサイトを設定します。
     title: 選択ツールバー
@@ -555,14 +457,6 @@ options:
       translate:
         title: 翻訳
         description: ツールバーに翻訳ボタンを表示します
-      speak:
-        title: 読み上げ
-        description: 選択したテキストを読み上げる読み上げボタンをツールバーに表示します
-      saveSuggestion:
-        title: 保存の提案
-        description: AI プロバイダーで選択テキストを翻訳した後、Notebase に保存する単語を提案します
-        action: アクション
-        actionDescription: 保存候補を生成するアクション
     display:
       title: 表示
       opacity:
@@ -583,123 +477,6 @@ options:
       missingSelection: 選択されたテキストがありません
       providerDisabled: 選択したプロバイダーは無効です
       providerUnavailable: 選択したプロバイダーは利用できません
-    customActions:
-      title: カスタム AI アクション
-      pageDescription: 独自のプロンプトを作成し、選択ツールバーから選択したテキストに対して実行します。
-      description: 選択テキスト向けに独自の構造化 AI アクションを追加
-      configTitle: アクション設定
-      builtIn: 組み込み
-      add: AI アクションを追加
-      edit: AI アクションを編集
-      empty: カスタム AI アクションはまだありません
-      noEnabledLlmProvider: カスタム AI アクションを作成する前に、少なくとも1つのLLMプロバイダーを有効化してください
-      form:
-        name: 名前
-        customize: カスタマイズ
-        customizeTooltip: 組み込みアクションのプロンプトは変更できません。このボタンをクリックして編集可能なコピーを作成し、プロンプトを変更します。
-        icon: アイコン
-        iconField:
-          chooseAriaLabel: アイコンを選択
-          chooseTitle: アイコンを選択
-          inputPlaceholder: アイコン名を入力
-          helpAriaLabel: アイコンのヘルプ
-          helpTitle: 欲しいアイコンが見つかりませんか？
-          helpStepBrowsePrefix: ""
-          helpStepBrowseSuffix: でアイコンを探す
-          helpStepCopyPrefix: "たとえば "
-          helpStepCopySuffix: " のようなアイコン名をコピーして、入力欄に貼り付けてください。"
-        provider: プロバイダー（構造化出力対応が必要）
-        selectProvider: プロバイダーを選択
-        systemPrompt: システムプロンプト
-        prompt: プロンプト
-        outputSchema: 出力スキーマ
-        addField: フィールドを追加
-        fieldName: フィールド名
-        fieldType: フィールド型
-        fieldDescription: 説明
-        fieldDescriptionPlaceholder: このフィールドに含めるべき内容を説明してください...
-        fieldSpeaking: 読み上げを有効にする
-        actions: 操作
-        cancel: キャンセル
-        save: 保存
-        defaultFieldName: 結果
-        fieldNamePlaceholder: フィールド名
-        autoFieldPrefix: フィールド
-        addFieldDialog:
-          title: 出力フィールドを追加
-        editFieldDialog:
-          title: 出力フィールドを編集
-          save: 保存
-        deleteFieldDialog:
-          title: 出力フィールドを削除しますか？
-          description: この出力フィールドは削除されます。
-          confirm: 削除
-          cancel: キャンセル
-        notebase:
-          title: Notebase 接続
-          description: このアクションの構造化された結果をリモート Notebase に保存します。
-          loginRequiredTitle: Notebase を設定するにはログインが必要です
-          loginRequiredDescription: notebase を選択したりマッピングを編集したりする前に、readfrog.app にログインしてください。
-          loginRequiredConnectedDescription: この接続は下のアカウントで作成されました。同じアカウントでログインするとフィールドマッピングが復元されます。別のアカウントでログインした場合、Notebase を作成または接続すると以前のマッピングは消去されます。
-          loginAction: ログイン
-          connectedAccountLabel: 接続済みアカウント
-          currentAccountLabel: 現在のアカウント
-          unknownConnectedAccount: 不明なアカウント
-          tableLabel: Notebase
-          tablePlaceholder: notebase を選択
-          tableClearOption: notebase を接続しない
-          clearConnectionAction: 接続をクリア
-          refreshAction: 更新
-          emptyTitle: Notebase がまだありません
-          emptyDescription: readfrog.app で notebase を作成してから、ここに戻ってフィールドをマッピングしてください。
-          openNotebaseAction: Notebase を開く
-          accessDeniedTitle: Notebase にアクセスできません
-          accessDeniedDescription: このアカウントには Notebase データを読み込む権限がありません。
-          listErrorTitle: Notebase 一覧を読み込めませんでした
-          listErrorDescription: 少し待ってから Notebase 一覧をもう一度更新してください。
-          accountMismatchTitle: Notebase 接続は別のアカウントに属しています
-          accountMismatchDescription: この接続は下の接続済みアカウントに紐づいています。接続をクリアするか、現在のアカウントで利用できる Notebase を選択してください。
-          tableUnavailableTitle: 選択した notebase は利用できなくなりました
-          tableUnavailableDescription: この Notebase は存在しないか開けません。接続をクリアするか、別の Notebase を選択してください。
-          tableUnavailableOption: 利用不可
-          schemaErrorTitle: notebase スキーマの読み込みに失敗しました
-          schemaErrorDescription: 少し待ってからもう一度更新してください。
-          schemaLoading: notebase スキーマを読み込み中...
-          mappingsLabel: フィールドマッピング
-          mappingsEmpty: まだマッピングはありません。フィールドを保存する準備ができたら追加してください。
-          addMappingAction: マッピングを追加
-          removeMappingAction: マッピングを削除
-          localFieldLabel: アクションフィールド
-          localFieldPlaceholder: アクションフィールドを選択
-          remoteFieldLabel: Notebase フィールド
-          remoteFieldPlaceholder: notebase フィールドを選択
-          columnUnavailableOption: 削除済み
-          invalidMappingsTitle: 一部のマッピングに対応が必要です
-          invalidMappingsDescription: 無効なマッピングは保持されます。Notebase に保存する前に修正してください。
-          mappingMissingLocal: マッピングされたアクションフィールドは存在しなくなりました。
-          mappingMissingRemote: マッピングされた notebase フィールドは存在しなくなりました。
-          mappingMissingSchema: このマッピングを検証するには、notebase スキーマを更新してください。
-          mappingIncompatible: フィールドの型が一致しなくなりました。
-        tokens:
-          selection: 選択したテキスト内容
-          paragraphs: 選択範囲と交差する段落内容。空行で連結され、カスタム AI アクションに送信する際は先頭 2000 文字に切り詰められます
-          targetLanguage: ユーザーのターゲット言語
-          webTitle: ウェブページのタイトル
-          webContent: 現在のページから抽出されたウェブページ本文（先頭 2000 文字に切り詰め）
-        delete: 削除
-        deleteDialog:
-          title: カスタムアクションを削除しますか？
-          description: この操作は元に戻せません。
-          confirm: 削除
-          cancel: キャンセル
-      errors:
-        nameRequired: 名前は必須です
-        duplicateName: '重複するアクション名 "$1"'
-        invalidIcon: 無効な Iconify アイコン文字列です
-        providerRequired: 有効な LLM プロバイダーを選択してください
-        outputSchemaRequired: 少なくとも1つの出力フィールドを追加してください
-        fieldKeyRequired: フィールド名は必須です
-        duplicateFieldKey: フィールド名は一意である必要があります
   contextMenu:
     title: コンテキストメニュー
     pageDescription: ブラウザーの右クリックメニューに表示される汪凝眉の項目を設定します。
@@ -784,7 +561,7 @@ options:
       description: 異なるタイプのプロンプトをカスタマイズすることで、翻訳時にプロンプトタイプを自ら調整できます。プロンプトとは、ユーザーがLLMに送信するテキストを指します。
       managePrompts: プロンプトを管理
       communityPrompts: コミュニティからプロンプトを取得・共有
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/821
+      communityPromptsUrl: ""
       addPrompt: プロンプトを追加
       default: デフォルト
       importSuccess: インポート成功
@@ -905,124 +682,8 @@ options:
       searchPlaceholder: id、説明、URL パターンで検索
       showMore: さらに表示
       count: $2 件中 $1 件のルールを表示
-  tts:
-    title: テキスト読み上げ
-    pageDescription: 選択したテキストを自然な音声で読み上げます。
-    voice:
-      title: ボイス
-      selectPlaceholder: ボイスを選択
-      noVoicesFound: ボイスが見つかりません
-      language:
-        title: 言語別ボイス
-        description: 言語を選び、その言語を読み上げるボイスを指定します。リセットすると Read Frog がその言語に選ぶボイスに戻ります。
-        reset: リセット
-        previewSample: Read Frog からこんにちは！朗読するときはこのように聞こえます。
-      fallback:
-        title: フォールバックボイス
-        description: 個別にボイスを指定していない言語は、このボイスで読み上げます。
-    speech:
-      title: 読み上げ
-      rate:
-        title: 速度
-        description: ボイス本来の速さからどれだけ速く、または遅く読むか。-100 から 100 パーセント。
-      pitch:
-        title: ピッチ
-        description: ボイス本来のピッチからどれだけ高く、または低く話すか。-100 から 100 ヘルツ。
-      volume:
-        title: 音量
-        description: ボイス本来の大きさからどれだけ大きく、または小さく読むか。-100 から 100 パーセント。
-      error: $1 から $2 までの整数を入力してください
-  videoSubtitles:
-    title: 動画字幕
-    pageDescription: 視聴しながら字幕を翻訳します。プロバイダー・スタイル・リクエスト設定は個別に指定できます。
-    preference:
-      title: 基本設定
-      enable:
-        title: 動画字幕を有効にする
-        description: 動画プレーヤーのコントロールバーに翻訳ボタンを表示します。現在は YouTube のみ対応です。
-      autoStart:
-        title: 動画を開いたら翻訳する
-        description: 動画の読み込みが終わり次第、ボタンを押さなくても字幕の翻訳を始めます。
-      aiSegmentation:
-        title: AI スマート区切り
-        description: AI が字幕を文として読める形に切り直します。タイミングも AI が決めるため、字幕がずれることがあります。LLM 翻訳プロバイダーが必要です。
-    aiQuota:
-      title: AI字幕の利用枠
-      description: 今月のAI字幕文字起こし利用枠の使用状況
-      loginRequired: ログインしてAI字幕の利用枠を確認
-      logIn: ログイン
-      betaRequired: AI字幕はベータ版で、まだあなたのアカウントでは利用できません
-      betaApply: 利用を申請
-      loadError: 利用枠を読み込めませんでした。しばらくしてから再試行してください。
-      summary: $2 分中 $1 分を使用、残り $3 分
-    style:
-      title: 字幕スタイル
-      description: 表示モード・位置・フォント・色・背景を、プレビューを見ながら設定します
-      customizeStyle: スタイルを編集
-      displayMode:
-        title: 表示モード
-        bilingual: バイリンガル
-        originalOnly: 原文のみ
-        translationOnly: 翻訳のみ
-      translationPosition:
-        title: 翻訳の位置
-        above: 上
-        below: 下
-      generalSettings: 一般設定
-      mainSubtitle: メイン字幕
-      translationSubtitle: 翻訳字幕
-      fontFamily: フォント
-      fontScale: フォントサイズ
-      color: 色
-      fontWeight: フォントウェイト
-      backgroundOpacity: 背景の透明度
-      reset: デフォルトにリセット
-    customPrompts:
-      title: カスタム字幕プロンプト
-      description: 字幕翻訳専用のプロンプトテンプレート。ウェブページ翻訳のプロンプトとは別に管理します
-      managePrompts: プロンプトを管理
-      editPrompt:
-        promptCellInput:
-          input: 翻訳する字幕テキスト
-          targetLanguage: 対象言語
-          webTitle: ウェブページタイトル
-          webDescription: ページメタデータのウェブページ説明
-          videoSummary: 動画要約（AI スマートコンテキストが必要）
-    subtitlesQueue:
-      title: 字幕キュー
-      description: 字幕リクエストを送る速さと、1回あたりの行数
-      manageQueue: キューを管理
-      requestQueueConfig:
-        title: 翻訳速度
-        capacity:
-          description: 最大バーストリクエスト数：一度に送れるリクエストの数
-        rate:
-          description: 1 秒あたりのリクエスト数：バースト後の一定ペース。小数も使え、0.25 なら 4 秒に 1 回送ります
-      batchQueueConfig:
-        title: バッチ翻訳
-        description: バッチ翻訳時の文字数制限と最大字幕行数を設定（大規模言語モデル翻訳でのみ有効）
-        maxCharactersPerBatch:
-          description: 最大文字数：1 回の AI リクエストで送るテキストの量
-        maxItemsPerBatch:
-          description: 最大字幕行数：1 回のリクエストにまとめる字幕の数。AI 以外の翻訳サービスには効きません
-    cache:
-      title: キャッシュ
-      clearCache:
-        title: AI区切りキャッシュをクリア
-        description: 保存された区切り結果。一度見た動画は処理し直しになりません
-        clearing: クリア中...
-        dialog:
-          title: AI区切りキャッシュをクリア
-          trigger: キャッシュをクリア
-          confirm: 確認
-          cancel: キャンセル
-          description: すべてのキャッシュされたAI区切り結果が削除されます。次回AI区切りを有効にして動画を再生すると、字幕が再処理されます。
-  whatsNew:
-    title: 新機能
-  rateUs:
-    title: レビューを書く
   configMigration:
-    versionTooNew: インポートされた設定のバージョンが新しいため、Read Frogを最新バージョンにアップグレードしてください
+    versionTooNew: インポートされた設定のバージョンが新しいため、Wang Ningmeiを最新バージョンにアップグレードしてください
     validationError: 設定の検証に失敗しました
 side:
   sourceLang: ソース言語
@@ -1040,11 +701,6 @@ translateService:
 translatePrompt:
   title: AI翻訳スタイル
   description: 翻訳時に使用するプロンプトを選択できます。オプションページでカスタムプロンプトを追加または変更できます
-languageLevel: ソース言語のレベル
-languageLevels:
-  beginner: 初級
-  intermediate: 中級
-  advanced: 上級
 noAPIKeyConfig:
   warning: AIモデルを使用するには、まずオプションページでAPIキーを設定してください
   warningWithLink:
@@ -1058,13 +714,6 @@ languageDetection:
 translation:
   sameLanguage: ソース言語とターゲット言語は異なる必要があります
   autoModeSameLanguage: 検出された言語 '$1' はターゲット言語と同じです
-speak:
-  fetchingAudio: 音声を生成しています...
-  playingAudio: 音声を再生しています...
-  failedToGenerateSpeech: 音声生成に失敗しました
-  noTextSelected: テキストが選択されていません
-  openaiNotConfigured: OpenAIプロバイダーが設定されていないか有効になっていません
-  openaiApiKeyNotConfigured: OpenAI APIキーが設定されていません
 action:
   copy: コピー
   copied: コピー済み
@@ -1073,47 +722,13 @@ action:
   regenerate: 再生成
   viewContextDetails: コンテキスト
   customizeCustomAction: $1 アクションをカスタマイズ
-  saveToNotebase: Notebase に保存
-  saveToNotebaseSaving: 保存中...
-  saveToNotebaseSuccess: Notebase に保存しました
-  saveToNotebaseFailed: Notebase への保存に失敗しました
-  saveToNotebaseLoginRequired: Notebase に保存するには readfrog.app にログインしてください
-  saveToNotebaseAccessDenied: このアカウントでは選択した Notebase にアクセスできません
-  saveToNotebaseLimitExceeded: さらに Notebase ノートを保存するにはアップグレードが必要です
-  saveToNotebaseTableUnavailable: 選択した Notebase は利用できなくなりました
-  saveToNotebaseConnectionInvalid: この Notebase 接続は古くなっています。Custom AI Actions で更新し、マッピングを修正してください。
-  saveToNotebaseNoMappings: 保存する前に、少なくとも1つの有効なマッピングを追加してください
-  saveToNotebaseCreateTitle: Notebase を作成しますか？
-  saveToNotebaseCreateDescription: この Custom Action の出力フィールドに合わせた列を持つ Notebase を作成し、現在の結果を最初のノートとして保存します。
-  saveToNotebaseCreateAndSave: 作成して保存
-  saveToNotebaseCreateAndSaveShort: 作成して保存
-  saveToNotebaseLoginAndCreate: ログインして自動作成
-  saveToNotebaseLoginAndSave: ログインして保存
-  saveToNotebaseConnectExisting: 既存の Notebase に接続
-  saveToNotebaseGoConfigure: 設定へ
-  saveToNotebaseLoginConnectedTitle: ログインして保存しますか？
-  saveToNotebaseLoginConnectedDescription: この Custom Action は下のアカウントに接続されています。ログイン後、可能であれば既存の Notebase に保存し、利用できない場合はログイン中のアカウント用に新しい Notebase を作成します。
-  saveToNotebaseConnectionUnavailableTitle: Notebase 接続を利用できません
-  saveToNotebaseMissingNotebaseDescription: 以前の Notebase は存在しないか、このアカウントでは開けません。新しい Notebase を作成して保存するか、Custom AI Actions で既存の Notebase に接続してください。
-  saveToNotebaseAccountUnavailableDescription: ログイン中のアカウントが下の接続済みアカウントと一致しません。作成して保存すると、以前の接続設定とフィールドマッピングが置き換えられます。Custom AI Actions で既存の Notebase に接続することもできます。
-  saveToNotebasePendingLogin: ログイン後に保存を完了
-  saveToNotebasePendingLoginDescription: ログイン後、Read Frog が Notebase を作成し、この結果を自動で保存します。
-  saveToNotebasePendingConnectedLoginDescription: ログイン後、Read Frog は可能であれば接続済み Notebase に保存します。このアカウントで利用できない場合は、新しい Notebase を作成して保存します。
   upgrade: アップグレード
   openCustomActions: Custom AI Actions を開く
-  openNotebase: Notebase を開く
   contextDetailsTitleLabel: タイトル
   contextDetailsParagraphsLabel: 段落内容
   translation: 翻訳
   speak: 読み上げ
   playing: 再生中
-saveSuggestion:
-  title: 保存におすすめ
-  description: 以下の単語を Notebase に保存して、いつでも復習できます。
-  save: 保存
-  saved: 保存済み
-  staleSuggestion: この提案は古くなっています
-  toggleLabel: 保存の提案を表示
 thinking:
   label: 思考中
   complete: 思考完了
@@ -1121,50 +736,6 @@ thinking:
   collapse: 思考を折りたたむ
 shortcutKeySelector:
   placeholder: ショートカットを入力してください
-subtitles:
-  loadingAiSubtitles: AI字幕を読み込み中…（推定3分）
-  requestAiSubtitles: AI字幕をリクエスト（Beta）
-  usingAiSubtitles: AI字幕を使用中
-  toggle:
-    enabled: 字幕翻訳をオンにしました
-    disabled: 字幕翻訳をオフにしました
-  actions:
-    downloadTranslated: 翻訳字幕をダウンロード
-    downloadTranslatedPreparing: 字幕を準備中。長い動画は時間がかかる場合があります
-    downloadTranslatedTranslating: 字幕を翻訳中
-    downloadTranslatedComplete: 翻訳字幕をダウンロードしました
-    downloadSource: 元字幕をダウンロード
-  state:
-    loading: Read Frog 字幕読み込み中
-    translating: 翻訳中…
-    error: エラーが発生しました
-  errors:
-    http429: 429 YouTube字幕APIへのリクエストが多すぎます。しばらくしてから再試行してください
-    http404: 404 YouTubeの字幕が見つかりません
-    http403: 403 YouTube字幕へのアクセスが拒否されました
-    http500: 500 YouTubeサーバーエラー
-    httpUnknown: HTTP エラー $1
-    invalidResponse: YouTube字幕のレスポンス形式が無効です
-    networkError: 字幕取得時にネットワークエラーが発生しました
-    fetchSubTimeout: YouTube字幕の取得がタイムアウトしました
-    buttonNotFound: 字幕ボタンが見つかりません
-    noSubtitlesFound: この動画には字幕がありません
-    videoNotFound: 動画要素が見つかりません
-    controlsBarNotFound: コントロールバーが見つかりません
-    aiRateLimited: リクエストが多すぎます。後でもう一度お試しください
-    aiAuthFailed: API認証に失敗しました。APIキーを確認してください
-    aiServiceUnavailable: 翻訳サービスは一時的に利用できません
-    aiQuotaExceeded: 今月のAI字幕の利用枠を使い切りました
-    aiRequestFailed: AI字幕のリクエストに失敗しました。しばらくしてから再試行してください
-    aiNoResponse: AIサービスが応答しませんでした。原文を表示します
-    translatedExportFailed: 翻訳字幕の生成に失敗しました
-    translatedExportIncomplete: すべての字幕行を翻訳できませんでした
-    translatedExportSameLanguage: 元の言語と翻訳先の言語が同じです
-hostedAi:
-  errors:
-    rateLimited: リクエストが多すぎます。後でもう一度お試しください。
-    guestRateLimited: ゲストの上限に達しました。ログインすると無料 AI リクエストをさらに利用できます。
-    userRateLimited: リクエストが多すぎます。無料利用枠の上限を超えました。後でもう一度お試しください。
 hotkey:
   control: Ctrl
   alt: Option

@@ -1,29 +1,12 @@
-import type { FeatureUsageContext } from "@/types/analytics"
 import type { Config } from "@/types/config/config"
-import debounce from "debounce"
-import {
-  ANALYTICS_FEATURE,
-  ANALYTICS_SURFACE,
-  TRANSLATION_REQUESTED_FEATURE,
-} from "@/types/analytics"
 import { isLLMProviderConfig } from "@/types/config/provider"
-import {
-  classifyTranslationRequest,
-  createFeatureUsageContext,
-  trackFeatureUsed,
-  trackTranslationRequested,
-} from "@/utils/analytics"
-import { classifyProviderConfig, UNKNOWN_FEATURE_PROVIDER } from "@/utils/analytics-provider"
 import { getLocalConfig } from "@/utils/config/storage"
 import {
   CONTENT_WRAPPER_CLASS,
   REACT_SHADOW_HOST_CLASS,
   SPINNER_CLASS,
 } from "@/utils/constants/dom-labels"
-import {
-  resolveProviderConfig,
-  resolveProviderConfigOrNull,
-} from "@/utils/constants/feature-providers"
+import { resolveProviderConfig } from "@/utils/constants/feature-providers"
 import {
   GIANT_PARAGRAPH_MAX_SPLIT_DEPTH,
   GIANT_PARAGRAPH_SPLIT_MIN_VIEWPORT_PX,
@@ -35,7 +18,6 @@ import {
   isHTMLElement,
   isWalkBlockedElement as isWalkBlockedElementFilter,
 } from "@/utils/host/dom/filter"
-import { deepQueryTopLevelSelector } from "@/utils/host/dom/find"
 import { walkAndLabelElement, walkAndLabelElementChunked } from "@/utils/host/dom/traversal"
 import {
   findStaleBilingualLayoutSource,
@@ -52,7 +34,6 @@ import {
   translateWalkedElement,
 } from "@/utils/host/translate/node-manipulation"
 import { validateTranslationConfigAndToast } from "@/utils/host/translate/translate-text"
-import { translateTextForPageTitle } from "@/utils/host/translate/translate-variants"
 import {
   beginPageTranslationProgress,
   endPageTranslationProgress,
@@ -65,23 +46,17 @@ import {
 } from "@/utils/host/translate/translation-session"
 import { cancelSpinnerAnimation } from "@/utils/host/translate/ui/spinner"
 import { ensureSiteRuleCSS, removeSiteRuleCSS } from "@/utils/host/translate/ui/style-injector"
-import { getOrCreateWebPageContext } from "@/utils/host/translate/webpage-context"
 import { logger } from "@/utils/logger"
 import { sendMessage } from "@/utils/message"
 import { removeReactShadowHost } from "@/utils/react-shadow-host/create-shadow-host"
-import { isTranslationCancelledError } from "@/utils/request/cancellation"
 import { createWorkPacer } from "@/utils/scheduler"
 import { getEffectiveSiteRule } from "@/utils/site-rules/effective"
+import { DocumentTitleTranslator } from "./document-title-translator"
+import { RetranslationBudgetTracker } from "./retranslation-budget"
+import { registerFourFingerTouchTrigger } from "./touch-gesture-controller"
 
 type SimpleIntersectionOptions = Omit<IntersectionObserverInit, "threshold"> & {
   threshold?: number
-}
-
-type DebouncedRetry = (() => void) & { clear: () => void }
-
-interface RetranslationBudget {
-  windowStart: number
-  passes: number
 }
 
 interface IPageTranslationManager {
@@ -94,7 +69,7 @@ interface IPageTranslationManager {
    * Starts the automatic page translation functionality
    * Registers observers, touch triggers and set storage
    */
-  start: (analyticsContext?: FeatureUsageContext) => Promise<void>
+  start: () => Promise<void>
 
   /**
    * Stops the automatic page translation functionality
@@ -132,14 +107,8 @@ interface IPageTranslationManager {
 }
 
 export class PageTranslationManager implements IPageTranslationManager {
-  private static readonly MAX_DURATION = 500
-  private static readonly MOVE_THRESHOLD = 30 * 30
   /** Max synchronous passes of the retranslation loop per invocation. */
   private static readonly MAX_REFRESH_PASSES = 3
-  /** Rolling budget: at most MAX_PASSES_PER_WINDOW passes per source per window. */
-  private static readonly RETRANSLATE_WINDOW_MS = 10_000
-  private static readonly MAX_PASSES_PER_WINDOW = 6
-  private static readonly RETRANSLATE_RETRY_DEBOUNCE_MS = 1_000
   private static readonly DEFAULT_INTERSECTION_OPTIONS: SimpleIntersectionOptions = {
     root: null,
     rootMargin: "600px",
@@ -147,26 +116,20 @@ export class PageTranslationManager implements IPageTranslationManager {
   }
 
   private isPageTranslating: boolean = false
+  private isStarting: boolean = false
   private intersectionObserver: IntersectionObserver | null = null
-  private mutationObservers: MutationObserver[] = []
+  private mutationObservers: Array<{ observer: MutationObserver; targetRef: WeakRef<Node> }> = []
   private observedMutationRoots = new WeakSet<Node>()
   private walkId: string | null = null
   private intersectionOptions: IntersectionObserverInit
   private walkBlockedElementsCache = new WeakSet<HTMLElement>()
   private refreshingTranslatedSources = new WeakSet<HTMLElement>()
   private translatedSourceMutationVersions = new WeakMap<HTMLElement, number>()
-  private retranslationBudgets = new WeakMap<HTMLElement, RetranslationBudget>()
-  private retranslateRetries = new WeakMap<HTMLElement, DebouncedRetry>()
-  // Strong and enumerable so stop() can cancel in-flight retries; entries are
-  // removed when a retry fires, so the set only holds armed timers.
-  private pendingRetranslateRetries = new Set<DebouncedRetry>()
+  private retranslationBudgetTracker = new RetranslationBudgetTracker()
   private translationSessionVersion = 0
   /** Pending initial chunked walk; mutation handling serializes behind it. */
   private initialWalkDone: Promise<void> | null = null
-  private titleObserver: MutationObserver | null = null
-  private lastSourceTitle: string | null = null
-  private lastAppliedTranslatedTitle: string | null = null
-  private titleRequestVersion = 0
+  private titleTranslator = new DocumentTitleTranslator(() => this.isPageTranslating)
 
   constructor(intersectionOptions: SimpleIntersectionOptions = {}) {
     if (intersectionOptions.threshold !== undefined) {
@@ -185,66 +148,30 @@ export class PageTranslationManager implements IPageTranslationManager {
     return this.isPageTranslating
   }
 
-  async start(analyticsContext?: FeatureUsageContext): Promise<void> {
-    if (this.isPageTranslating) {
+  async start(): Promise<void> {
+    if (this.isPageTranslating || this.isStarting) {
       console.warn("PageTranslationManager is already active")
       return
     }
 
-    const trackedContext = window === window.top ? analyticsContext : undefined
-
-    const config = await getLocalConfig()
-    if (!config) {
-      console.warn("Config is not initialized")
-      if (trackedContext) {
-        if (trackedContext.surface !== ANALYTICS_SURFACE.PAGE_AUTO) {
-          await trackTranslationRequested({
-            feature: TRANSLATION_REQUESTED_FEATURE.PAGE_TRANSLATION,
-            surface: trackedContext.surface,
-            backend_kind: "unknown",
-            configured_prompt: "unknown",
-          })
-        }
-        void trackFeatureUsed({
-          ...trackedContext,
-          ...UNKNOWN_FEATURE_PROVIDER,
-          outcome: "failure",
-        })
-      }
-      return
-    }
-
-    const requestedProviderConfig = resolveProviderConfigOrNull(config, "translate")
-    const providerAnalytics = classifyProviderConfig(requestedProviderConfig)
-    if (trackedContext && trackedContext.surface !== ANALYTICS_SURFACE.PAGE_AUTO) {
-      await trackTranslationRequested({
-        feature: TRANSLATION_REQUESTED_FEATURE.PAGE_TRANSLATION,
-        surface: trackedContext.surface,
-        ...classifyTranslationRequest(
-          requestedProviderConfig,
-          config.translate.customPromptsConfig.promptId,
-        ),
-      })
-    }
-
-    if (
-      !validateTranslationConfigAndToast({
-        providersConfig: config.providersConfig,
-        translate: config.translate,
-        language: config.language,
-      })
-    ) {
-      if (trackedContext) {
-        void trackFeatureUsed({
-          ...trackedContext,
-          ...providerAnalytics,
-          outcome: "failure",
-        })
-      }
-      return
-    }
-
+    this.isStarting = true
     try {
+      const config = await getLocalConfig()
+      if (!config) {
+        console.warn("Config is not initialized")
+        return
+      }
+
+      if (
+        !validateTranslationConfigAndToast({
+          providersConfig: config.providersConfig,
+          translate: config.translate,
+          language: config.language,
+        })
+      ) {
+        return
+      }
+
       const providerConfig = resolveProviderConfig(config, "translate")
 
       await sendMessage("setAndNotifyPageTranslationStateChangedByManager", {
@@ -255,17 +182,7 @@ export class PageTranslationManager implements IPageTranslationManager {
       this.isPageTranslating = true
       this.translationSessionVersion += 1
 
-      const promptExperimentAction =
-        window === window.top &&
-        trackedContext &&
-        trackedContext.surface !== ANALYTICS_SURFACE.PAGE_AUTO
-          ? {
-              feature: TRANSLATION_REQUESTED_FEATURE.PAGE_TRANSLATION,
-              surface: trackedContext.surface,
-            }
-          : undefined
-
-      beginPageTranslationSession(promptExperimentAction)
+      beginPageTranslationSession()
       if (window === window.top) {
         clearFailedTranslationUnits()
         beginPageTranslationProgress((state) => {
@@ -280,10 +197,10 @@ export class PageTranslationManager implements IPageTranslationManager {
         void ensureSiteRuleCSS(document, siteRule.injectedCss)
       }
 
-      await this.primeDocumentTitleContext(
+      await this.titleTranslator.primeContext(
         config.translate.enableAIContentAware && isLLMProviderConfig(providerConfig),
       )
-      this.startDocumentTitleTracking()
+      this.titleTranslator.start()
 
       // Listen to existing elements when they enter the viewport
       const walkId = getRandomUUID()
@@ -349,23 +266,8 @@ export class PageTranslationManager implements IPageTranslationManager {
           this.initialWalkDone = null
         }
       }
-
-      if (trackedContext) {
-        void trackFeatureUsed({
-          ...trackedContext,
-          ...providerAnalytics,
-          outcome: "success",
-        })
-      }
-    } catch (error) {
-      if (trackedContext) {
-        void trackFeatureUsed({
-          ...trackedContext,
-          ...providerAnalytics,
-          outcome: "failure",
-        })
-      }
-      throw error
+    } finally {
+      this.isStarting = false
     }
   }
 
@@ -446,17 +348,14 @@ export class PageTranslationManager implements IPageTranslationManager {
     this.walkBlockedElementsCache = new WeakSet()
     this.refreshingTranslatedSources = new WeakSet()
     this.translatedSourceMutationVersions = new WeakMap()
-    this.pendingRetranslateRetries.forEach((retry) => retry.clear())
-    this.pendingRetranslateRetries.clear()
-    this.retranslateRetries = new WeakMap()
-    this.retranslationBudgets = new WeakMap()
-    this.stopDocumentTitleTracking()
+    this.retranslationBudgetTracker.reset()
+    this.titleTranslator.stop()
 
     if (this.intersectionObserver) {
       this.intersectionObserver.disconnect()
       this.intersectionObserver = null
     }
-    this.mutationObservers.forEach((observer) => observer.disconnect())
+    this.mutationObservers.forEach(({ observer }) => observer.disconnect())
     this.mutationObservers = []
     this.observedMutationRoots = new WeakSet()
 
@@ -465,186 +364,13 @@ export class PageTranslationManager implements IPageTranslationManager {
   }
 
   registerPageTranslationTriggers(): () => void {
-    let startTime = 0
-    let startTouches: TouchList | null = null
-
-    const reset = () => {
-      startTime = 0
-      startTouches = null
-    }
-
-    const onStart = (e: TouchEvent) => {
-      if (e.touches.length === 4) {
-        startTime = performance.now()
-        startTouches = e.touches
+    return registerFourFingerTouchTrigger(() => {
+      if (this.isPageTranslating) {
+        this.stop({ userInitiated: true })
       } else {
-        reset()
+        void this.start()
       }
-    }
-
-    const onMove = (e: TouchEvent) => {
-      if (!startTouches) return
-      if (e.touches.length !== 4) return reset()
-
-      for (let i = 0; i < 4; i++) {
-        const dx = e.touches[i]!.clientX - startTouches[i]!.clientX
-        const dy = e.touches[i]!.clientY - startTouches[i]!.clientY
-        if (dx * dx + dy * dy > PageTranslationManager.MOVE_THRESHOLD) return reset()
-      }
-    }
-
-    const onEnd = () => {
-      if (!startTouches) return
-      if (performance.now() - startTime < PageTranslationManager.MAX_DURATION) {
-        if (this.isPageTranslating) {
-          this.stop({ userInitiated: true })
-        } else {
-          void this.start(
-            createFeatureUsageContext(
-              ANALYTICS_FEATURE.PAGE_TRANSLATION,
-              ANALYTICS_SURFACE.TOUCH_GESTURE,
-            ),
-          )
-        }
-      }
-      reset()
-    }
-
-    document.addEventListener("touchstart", onStart, { passive: true })
-    document.addEventListener("touchmove", onMove, { passive: true })
-    document.addEventListener("touchend", onEnd, { passive: true })
-    document.addEventListener("touchcancel", reset, { passive: true })
-
-    // Teardown: remove all touch listeners
-    return () => {
-      document.removeEventListener("touchstart", onStart)
-      document.removeEventListener("touchmove", onMove)
-      document.removeEventListener("touchend", onEnd)
-      document.removeEventListener("touchcancel", reset)
-    }
-  }
-
-  private shouldManageDocumentTitle(): boolean {
-    return window === window.top
-  }
-
-  private async primeDocumentTitleContext(shouldPrimeWebPageContext: boolean): Promise<void> {
-    if (!this.shouldManageDocumentTitle() || !shouldPrimeWebPageContext) {
-      return
-    }
-
-    try {
-      await getOrCreateWebPageContext()
-    } catch (error) {
-      logger.warn("Failed to prime webpage context before translating document title:", error)
-    }
-  }
-
-  private startDocumentTitleTracking(): void {
-    if (!this.shouldManageDocumentTitle()) {
-      return
-    }
-
-    this.lastSourceTitle = document.title || ""
-    this.lastAppliedTranslatedTitle = null
-    this.titleRequestVersion = 0
-
-    this.observeDocumentTitle()
-    void this.syncDocumentTitle(this.lastSourceTitle)
-  }
-
-  private stopDocumentTitleTracking(): void {
-    if (!this.shouldManageDocumentTitle()) {
-      return
-    }
-
-    const currentTitle = document.title || ""
-    if (currentTitle !== this.lastAppliedTranslatedTitle) {
-      this.lastSourceTitle = currentTitle
-    }
-
-    if (this.titleObserver) {
-      this.titleObserver.disconnect()
-      this.titleObserver = null
-    }
-
-    this.titleRequestVersion++
-
-    if (this.lastSourceTitle !== null && document.title !== this.lastSourceTitle) {
-      document.title = this.lastSourceTitle
-    }
-
-    this.lastSourceTitle = null
-    this.lastAppliedTranslatedTitle = null
-  }
-
-  private observeDocumentTitle(): void {
-    if (!document.head) {
-      return
-    }
-
-    if (this.titleObserver) {
-      this.titleObserver.disconnect()
-    }
-
-    this.titleObserver = new MutationObserver(() => {
-      this.handleDocumentTitleMutation()
     })
-
-    this.titleObserver.observe(document.head, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    })
-  }
-
-  private handleDocumentTitleMutation(): void {
-    if (!this.isPageTranslating || !this.shouldManageDocumentTitle()) {
-      return
-    }
-
-    const currentTitle = document.title || ""
-
-    if (currentTitle === this.lastSourceTitle) {
-      return
-    }
-
-    if (currentTitle === this.lastAppliedTranslatedTitle) {
-      return
-    }
-
-    this.lastSourceTitle = currentTitle
-    void this.syncDocumentTitle(currentTitle)
-  }
-
-  private async syncDocumentTitle(sourceTitle: string): Promise<void> {
-    if (!sourceTitle.trim() || !this.isPageTranslating || !this.shouldManageDocumentTitle()) {
-      return
-    }
-
-    const requestVersion = ++this.titleRequestVersion
-
-    try {
-      const translatedTitle = await translateTextForPageTitle(sourceTitle)
-      if (!this.isPageTranslating || requestVersion !== this.titleRequestVersion) {
-        return
-      }
-
-      const nextTitle = translatedTitle || sourceTitle
-      this.lastAppliedTranslatedTitle = nextTitle
-
-      if (document.title === nextTitle) {
-        return
-      }
-
-      document.title = nextTitle
-    } catch (error) {
-      // A cancelled session's title request rejecting is expected, not noise.
-      if (isTranslationCancelledError(error)) return
-      if (requestVersion === this.titleRequestVersion) {
-        logger.warn("Failed to translate document title:", error)
-      }
-    }
   }
 
   private async observeTopLevelParagraphs(
@@ -836,19 +562,29 @@ export class PageTranslationManager implements IPageTranslationManager {
   }
 
   /**
-   * Initialize walkability state for an element and its descendants
+   * Disconnect and drop MutationObservers whose target roots were removed from
+   * the DOM (common in SPAs mounting/unmounting Shadow DOM widgets).
    */
-  private addWalkBlockedElements(element: HTMLElement, config: Config): void {
-    const walkBlockedElements = deepQueryTopLevelSelector(element, (el) =>
-      this.isWalkBlockedElement(el, config),
-    )
-    walkBlockedElements.forEach((el) => this.walkBlockedElementsCache.add(el))
+  private pruneDisconnectedMutationObservers(): void {
+    if (this.mutationObservers.length <= 1) return
+
+    const liveEntries: Array<{ observer: MutationObserver; targetRef: WeakRef<Node> }> = []
+    for (const entry of this.mutationObservers) {
+      const target = entry.targetRef.deref()
+      if (!target || !target.isConnected) {
+        entry.observer.disconnect()
+      } else {
+        liveEntries.push(entry)
+      }
+    }
+    this.mutationObservers = liveEntries
   }
 
   /**
    * Start observing mutations for a container and all its shadow roots
    */
   private observeMutations(container: HTMLElement): void {
+    this.pruneDisconnectedMutationObservers()
     // Dynamic pages re-add the same subtrees repeatedly; without dedup every
     // re-added shadow host gained a duplicate subtree observer (#1831).
     if (!this.observedMutationRoots.has(container)) {
@@ -865,7 +601,10 @@ export class PageTranslationManager implements IPageTranslationManager {
         attributeFilter: ["style", "class", "hidden", "aria-hidden"],
       })
 
-      this.mutationObservers.push(mutationObserver)
+      this.mutationObservers.push({
+        observer: mutationObserver,
+        targetRef: new WeakRef(container),
+      })
     }
     this.observeIsolatedDescendantsMutations(container)
   }
@@ -994,9 +733,11 @@ export class PageTranslationManager implements IPageTranslationManager {
 
     for (const rec of hostRecords) {
       if (rec.type === "childList") {
+        if (rec.removedNodes.length > 0) {
+          this.pruneDisconnectedMutationObservers()
+        }
         rec.addedNodes.forEach((node) => {
           if (isHTMLElement(node)) {
-            this.addWalkBlockedElements(node, config)
             void this.observeTopLevelParagraphs(node, config)
             this.observeIsolatedDescendantsMutations(node)
           }
@@ -1084,29 +825,13 @@ export class PageTranslationManager implements IPageTranslationManager {
   }
 
   private consumeRetranslationBudget(source: HTMLElement): boolean {
-    const now = Date.now()
-    const budget = this.retranslationBudgets.get(source)
-    if (!budget || now - budget.windowStart > PageTranslationManager.RETRANSLATE_WINDOW_MS) {
-      this.retranslationBudgets.set(source, { windowStart: now, passes: 1 })
-      return true
-    }
-    if (budget.passes >= PageTranslationManager.MAX_PASSES_PER_WINDOW) return false
-    budget.passes += 1
-    return true
+    return this.retranslationBudgetTracker.consume(source)
   }
 
   private scheduleRetranslateRetry(source: HTMLElement, sessionVersion: number): void {
-    let retry = this.retranslateRetries.get(source)
-    if (!retry) {
-      const debounced = debounce(() => {
-        this.pendingRetranslateRetries.delete(debounced)
-        void this.runScheduledRetranslate(source, sessionVersion)
-      }, PageTranslationManager.RETRANSLATE_RETRY_DEBOUNCE_MS) as unknown as DebouncedRetry
-      retry = debounced
-      this.retranslateRetries.set(source, retry)
-    }
-    this.pendingRetranslateRetries.add(retry)
-    retry()
+    this.retranslationBudgetTracker.scheduleRetry(source, () => {
+      void this.runScheduledRetranslate(source, sessionVersion)
+    })
   }
 
   private async runScheduledRetranslate(

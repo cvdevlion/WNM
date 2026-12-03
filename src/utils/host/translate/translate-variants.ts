@@ -1,5 +1,4 @@
-import type { LangCodeISO6393 } from "@read-frog/definitions"
-import type { TranslationActionContext } from "@/types/analytics"
+import type { LangCodeISO6393 } from "@/types/languages"
 import type { Config, InputTranslationLang } from "@/types/config/config"
 import type { TranslationTextFormat } from "@/types/config/translate"
 import { isLLMProviderConfig } from "@/types/config/provider"
@@ -67,10 +66,7 @@ async function translateTextUsingPageConfig(
     }
     textFormat?: TranslationTextFormat
     preserveLineBreaks?: boolean
-    // Session captured at pipeline entry by the caller; see translateTextForPage.
     sessionId?: string
-    configuredPrompt?: "default" | "custom"
-    translationActionContext?: TranslationActionContext
     forceRetranslation?: boolean
   } = {},
 ): Promise<string> {
@@ -81,8 +77,6 @@ async function translateTextUsingPageConfig(
 
   const providerConfig = resolveProviderConfig(config, "translate")
 
-  // Backstop only: the page modes hoist this check before DOM insertion, but
-  // other callers (e.g. the page title) still rely on it here.
   if (await shouldSkipAsTargetLanguage(preparedText, config)) {
     logger.info(
       `translateTextForPage: skipping translation because text is already in target language. text: ${preparedText}`,
@@ -90,7 +84,6 @@ async function translateTextUsingPageConfig(
     return ""
   }
 
-  // Skip translation if text is in skipLanguages list (page translation only)
   const { skipLanguages } = config.translate.page
   if (skipLanguages.length > 0 && preparedText.length >= MIN_LENGTH_FOR_SKIP_LLM_DETECTION) {
     const shouldSkip = await shouldSkipByLanguage(
@@ -116,26 +109,15 @@ async function translateTextUsingPageConfig(
     textFormat: options.textFormat,
     preserveLineBreaks: options.preserveLineBreaks,
     sessionId: options.sessionId,
-    configuredPrompt: options.configuredPrompt,
-    translationActionContext: options.translationActionContext,
     forceRetranslation: options.forceRetranslation,
   })
 }
 
-/**
- * Page translation — uses FEATURE_PROVIDER_DEFS['translate'].
- * Includes skip-language logic (page translation only).
- */
 export async function translateTextForPage(
   text: string,
   textFormat: TranslationTextFormat = "plain",
-  translationActionContext?: TranslationActionContext,
-  options?: { preserveLineBreaks?: boolean },
+  options?: { preserveLineBreaks?: boolean; isHoverTranslation?: boolean },
 ): Promise<string> {
-  // Capture the session id synchronously at pipeline entry. Reading it later
-  // (after the awaits below, e.g. the network-backed page summary) could see
-  // null if the user cancelled mid-request — the request would then be sent
-  // unscoped and stay permanently uncancellable, re-creating #1881.
   const sessionId = getPageTranslationSessionId() ?? undefined
   const config = await getConfigOrThrow()
   const providerConfig = resolveProviderConfig(config, "translate")
@@ -150,18 +132,11 @@ export async function translateTextForPage(
     textFormat,
     preserveLineBreaks: options?.preserveLineBreaks,
     sessionId,
-    configuredPrompt: config.translate.customPromptsConfig.promptId === null ? "default" : "custom",
-    translationActionContext,
     forceRetranslation:
-      translationActionContext?.feature === "hover_translation" &&
-      config.translate.node.forceRetranslation,
+      options?.isHoverTranslation === true && config.translate.node.forceRetranslation,
   })
 }
 
-/**
- * Page title translation — uses page translation settings, but always treats the
- * current source title as the webpage title context.
- */
 export async function translateTextForPageTitle(text: string): Promise<string> {
   const sessionId = getPageTranslationSessionId() ?? undefined
   const config = await getConfigOrThrow()
@@ -179,7 +154,6 @@ export async function translateTextForPageTitle(text: string): Promise<string> {
       webSummary: webPageContext?.webSummary,
     },
     sessionId,
-    configuredPrompt: config.translate.customPromptsConfig.promptId === null ? "default" : "custom",
   })
 }
 
@@ -197,9 +171,6 @@ async function resolveInputLang(
   return lang
 }
 
-/**
- * Input translation — uses FEATURE_PROVIDER_DEFS['inputTranslation'].
- */
 export async function translateTextForInput(
   text: string,
   fromLang: InputTranslationLang,
@@ -226,13 +197,11 @@ export async function translateTextForInput(
     langConfig: {
       sourceCode: resolvedFromLang,
       targetCode: resolvedToLang,
-      level: config.language.level,
     },
     extraHashTags: [`inputTranslation:${fromLang}->${toLang}`],
     providerConfig,
     enableAIContentAware: config.translate.enableAIContentAware,
     webPageContext,
-    // User-typed newlines are always meaningful.
     preserveLineBreaks: true,
   })
 }

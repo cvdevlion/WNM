@@ -1,8 +1,6 @@
 import type { Browser } from "#imports"
 import type { Config } from "@/types/config/config"
 import { browser, storage } from "#imports"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext } from "@/utils/analytics"
 import { CONFIG_STORAGE_KEY } from "@/utils/constants/config"
 import {
   getTranslationStateKey,
@@ -19,20 +17,44 @@ import { getPageTranslationEnabled, setPageTranslationEnabled } from "./page-tra
 export const MENU_ID_TRANSLATE = "wang-ningmei-translate-page"
 export const MENU_ID_TRANSLATE_SELECTION = "wang-ningmei-translate-selection"
 
+let menuUpdateChain: Promise<void> = Promise.resolve()
+let lastMenuConfigSignature: string | null = null
+
+function getMenuConfigSignature(config: Config): string {
+  return JSON.stringify([
+    config.contextMenu.enabled,
+    config.uiLanguage,
+    config.language.targetCode,
+    config.translate.page.shortcut,
+    config.selectionToolbar.enabled,
+    config.selectionToolbar.features.translate.enabled,
+  ])
+}
+
+function enqueueMenuUpdate(task: () => Promise<void>): Promise<void> {
+  const next = menuUpdateChain.then(task, task)
+  menuUpdateChain = next.catch(() => {})
+  return next
+}
+
 /** Register event listeners synchronously while the MV3 worker starts. */
 export function registerContextMenuListeners() {
   storage.watch<Config>(`local:${CONFIG_STORAGE_KEY}`, async (newConfig) => {
-    if (newConfig) await updateContextMenuItems(newConfig)
+    if (!newConfig) return
+    const nextSignature = getMenuConfigSignature(newConfig)
+    if (nextSignature === lastMenuConfigSignature) return
+    await updateContextMenuItems(newConfig)
   })
 
   browser.tabs.onActivated.addListener(async ({ tabId }) => {
     await updateTranslateMenuTitle(tabId)
   })
 
-  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-    if (changeInfo.status === "complete") {
-      await updateTranslateMenuTitle(tabId)
-    }
+  browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+    if (changeInfo.status !== "complete") return
+    // Background tabs must not overwrite the active tab's global context menu state.
+    if (!tab.active) return
+    await updateTranslateMenuTitle(tabId)
   })
 
   browser.storage.session.onChanged.addListener(async (changes) => {
@@ -59,27 +81,30 @@ export async function initializeContextMenu() {
 }
 
 async function updateContextMenuItems(config: Config) {
-  await initI18n(config.uiLanguage)
-  await browser.contextMenus.removeAll()
-  if (!config.contextMenu.enabled) return
+  await enqueueMenuUpdate(async () => {
+    lastMenuConfigSignature = getMenuConfigSignature(config)
+    await initI18n(config.uiLanguage)
+    await browser.contextMenus.removeAll()
+    if (!config.contextMenu.enabled) return
 
-  browser.contextMenus.create({
-    id: MENU_ID_TRANSLATE,
-    title: getTranslateMenuTitle(config),
-    contexts: ["page"],
-  })
-  if (config.selectionToolbar.enabled && config.selectionToolbar.features.translate.enabled) {
     browser.contextMenus.create({
-      id: MENU_ID_TRANSLATE_SELECTION,
-      title: i18n.t("contextMenu.translateSelection"),
-      contexts: ["selection"],
+      id: MENU_ID_TRANSLATE,
+      title: getTranslateMenuTitle(config),
+      contexts: ["page"],
     })
-  }
+    if (config.selectionToolbar.enabled && config.selectionToolbar.features.translate.enabled) {
+      browser.contextMenus.create({
+        id: MENU_ID_TRANSLATE_SELECTION,
+        title: i18n.t("contextMenu.translateSelection"),
+        contexts: ["selection"],
+      })
+    }
 
-  const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true })
-  if (activeTab?.id) {
-    await updateTranslateMenuTitle(activeTab.id)
-  }
+    const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true })
+    if (activeTab?.id) {
+      await updateTranslateMenuTitle(activeTab.id)
+    }
+  })
 }
 
 async function updateTranslateMenuTitle(tabId: number, enabled?: boolean) {
@@ -140,19 +165,7 @@ async function handleContextMenuClick(
     void sendMessage("notifyTranslationStateChanged", { enabled: false }, tab.id)
   }
 
-  void sendMessage(
-    "askManagerToTogglePageTranslation",
-    {
-      enabled,
-      analyticsContext: enabled
-        ? createFeatureUsageContext(
-            ANALYTICS_FEATURE.PAGE_TRANSLATION,
-            ANALYTICS_SURFACE.CONTEXT_MENU,
-          )
-        : undefined,
-    },
-    tab.id,
-  )
+  void sendMessage("askManagerToTogglePageTranslation", { enabled }, tab.id)
 
   await updateTranslateMenuTitle(tab.id, enabled)
 }

@@ -62,9 +62,6 @@ vi.mock("@/utils/db/dexie/db", () => ({
       where: summaryWhereMock,
       clear: vi.fn<(...args: any[]) => any>(),
     },
-    aiSegmentationCache: {
-      clear: vi.fn<(...args: any[]) => any>(),
-    },
   },
 }))
 

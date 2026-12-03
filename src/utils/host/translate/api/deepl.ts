@@ -1,6 +1,7 @@
-import type { LangCodeISO6391 } from "@read-frog/definitions"
+import type { LangCodeISO6391 } from "@/types/languages"
 import type { ProviderConfig } from "@/types/config/provider"
 import type { TranslationTextFormat } from "@/types/config/translate"
+import { attachRequestErrorMeta } from "@/utils/request/retry-policy"
 
 type DeepLProviderConfig = Extract<ProviderConfig, { provider: "deepl" }>
 
@@ -83,9 +84,18 @@ async function fetchDirect(
 async function parseDeepLResponse(resp: Response, expectedCount: number): Promise<string[]> {
   if (!resp.ok) {
     const errorText = await resp.text().catch(() => "Unable to read error response")
-    throw new Error(
+    const error = new Error(
       `DeepL translation request failed: ${resp.status} ${resp.statusText}${errorText ? ` - ${errorText}` : ""}`,
     )
+    const responseHeaders: Record<string, string> = {}
+    resp.headers?.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value
+    })
+    attachRequestErrorMeta(error, {
+      statusCode: resp.status,
+      responseHeaders,
+    })
+    throw error
   }
 
   try {

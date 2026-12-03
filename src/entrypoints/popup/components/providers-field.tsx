@@ -1,4 +1,4 @@
-import { Icon } from "@iconify/react"
+import { Icon } from "@/components/ui/icon"
 import ProviderSelector from "@/components/llm-providers/provider-selector"
 import { SetApiKeyWarning } from "@/components/llm-providers/set-api-key-warning"
 import { useFeatureProvider } from "@/components/llm-providers/use-feature-providers"

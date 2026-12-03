@@ -2,7 +2,7 @@ import type { TranslationTextFormat } from "@/types/config/translate"
 import type { TranslationErrorInfo } from "@/types/translation-state"
 import * as React from "react"
 import textSmallCSS from "@/assets/styles/text-small.css?inline"
-import themeCSS from "@/assets/styles/theme.css?inline"
+import hostUiCSS from "@/assets/styles/host-ui.css?inline"
 import { TranslationError } from "@/components/translation/error"
 import { createReactShadowHost } from "@/utils/react-shadow-host/create-shadow-host"
 import { isTranslationCancelledError } from "@/utils/request/cancellation"
@@ -171,7 +171,7 @@ export async function getTranslatedTextAndRemoveSpinner(
       className: TRANSLATION_ERROR_CONTAINER_CLASS,
       position: "inline",
       inheritStyles: false,
-      cssContent: [themeCSS, textSmallCSS],
+      cssContent: [hostUiCSS, textSmallCSS],
       style: {
         verticalAlign: "middle",
       },

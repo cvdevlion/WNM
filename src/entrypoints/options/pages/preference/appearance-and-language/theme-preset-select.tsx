@@ -8,12 +8,14 @@ const PRESET_LABEL_KEY = {
   paper: "options.preference.appearanceAndLanguage.themePreset.paper.title",
   moon: "options.preference.appearanceAndLanguage.themePreset.moon.title",
   mono: "options.preference.appearanceAndLanguage.themePreset.mono.title",
+  dawn: "options.preference.appearanceAndLanguage.themePreset.dawn.title",
 } as const
 
 const PRESET_DESCRIPTION_KEY = {
   paper: "options.preference.appearanceAndLanguage.themePreset.paper.description",
   moon: "options.preference.appearanceAndLanguage.themePreset.moon.description",
   mono: "options.preference.appearanceAndLanguage.themePreset.mono.description",
+  dawn: "options.preference.appearanceAndLanguage.themePreset.dawn.description",
 } as const
 
 export function ThemePresetSelect() {

@@ -9,7 +9,6 @@
     "build:edge": "wxt build -b edge",
     "build:firefox": "wxt build -b firefox --mv3",
     "build:analyze": "wxt build --analyze",
-    "dev:local": "WXT_USE_LOCAL_PACKAGES=true wxt",
     "dev": "wxt",
     "dev:edge": "wxt -b edge",
     "dev:firefox": "wxt -b firefox --mv3",
@@ -17,7 +16,7 @@
     "fmt:check": "oxfmt --check .",
     "lint": "oxlint --type-aware --type-check",
     "lint:fix": "oxlint --type-aware --fix",
-    "postinstall": "WXT_SKIP_ENV_VALIDATION=true wxt prepare",
+    "postinstall": "wxt prepare",
     "test": "vitest run",
     "test:core": "vitest run --config vitest.core.config.ts --maxWorkers=1 --testTimeout=30000 --hookTimeout=30000",
     "test:migrations": "vitest run --config vitest.migrations.config.ts --maxWorkers=1 --testTimeout=60000 --hookTimeout=60000",
@@ -64,12 +63,10 @@
     "@ai-sdk/openai": "^4.0.26",
     "@ai-sdk/openai-compatible": "^3.0.19",
     "@ai-sdk/perplexity": "^4.0.19",
-    "@ai-sdk/react": "^4.0.48",
     "@ai-sdk/replicate": "^3.0.18",
     "@ai-sdk/togetherai": "^3.0.20",
     "@ai-sdk/vercel": "^3.0.19",
     "@ai-sdk/xai": "^4.0.24",
-    "@babel/runtime": "^8.0.0",
     "@base-ui/react": "^1.6.0",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-json": "^6.0.2",
@@ -81,32 +78,18 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/inter": "^5.3.0",
-    "@headless-tree/core": "^1.7.0",
-    "@headless-tree/react": "^1.7.0",
-    "@json-render/core": "^0.19.0",
-    "@json-render/react": "^0.19.0",
-    "@orpc/client": "^1.14.13",
-    "@orpc/tanstack-query": "^1.14.13",
-    "@radix-ui/react-slot": "^1.3.3",
-    "@read-frog/api-contract": "0.12.1",
-    "@read-frog/definitions": "0.4.1",
-    "@remixicon/react": "^4.9.0",
-    "@t3-oss/env-core": "^0.13.11",
     "@tabler/icons-react": "^3.46.0",
     "@tanstack/hotkeys": "^0.8.0",
     "@tanstack/react-form": "^1.33.2",
-    "@tanstack/react-hotkeys": "^0.10.0",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-store": "^0.11.0",
     "@uiw/codemirror-extensions-color": "^4.25.11",
     "@uiw/react-codemirror": "^4.25.11",
-    "@webext-core/isolated-element": "^3.0.0",
     "@webext-core/match-patterns": "2.0.0",
     "@webext-core/messaging": "^4.0.0",
     "@wxt-dev/i18n": "^0.2.6",
     "ai": "^7.0.45",
     "ai-sdk-ollama": "^4.1.0",
-    "better-auth": "^1.6.25",
     "case-anything": "^3.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -114,23 +97,18 @@
     "css-tree": "^3.2.1",
     "debounce": "^3.0.0",
     "deepmerge-ts": "^7.1.5",
-    "defuddle": "^0.19.2",
     "dequal": "^2.0.3",
     "dexie": "^4.4.4",
     "entities": "^8.0.0",
-    "file-saver": "^2.0.5",
     "franc": "^6.2.0",
     "i18next": "^26.3.6",
     "jotai": "^2.20.2",
     "jotai-family": "^1.1.0",
     "js-sha256": "^1.0.0",
-    "lucide-react": "^1.28.0",
     "motion": "^12.43.0",
-    "posthog-js": "^1.409.5",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-error-boundary": "^6.1.2",
-    "react-markdown": "^10.1.0",
     "react-rnd": "^10.5.3",
     "react-router": "^8.3.0",
     "shadcn": "^4.16.1",
@@ -145,15 +123,12 @@
     "@commitlint/cli": "^21.2.1",
     "@commitlint/config-conventional": "^21.2.0",
     "@faker-js/faker": "^10.5.0",
-    "@iconify/react": "^6.0.2",
     "@modyfi/vite-plugin-yaml": "^1.1.1",
     "@tailwindcss/postcss": "^4.3.3",
-    "@tanstack/react-query-devtools": "^5.101.4",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/css-tree": "^2.3.11",
-    "@types/file-saver": "^2.0.7",
     "@types/jsdom": "^28.0.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
@@ -161,11 +136,9 @@
     "@vitest/coverage-istanbul": "^4.1.10",
     "@wxt-dev/module-react": "^1.2.2",
     "autoprefixer": "^10.5.4",
-    "eruda": "^3.4.3",
     "husky": "^9.1.7",
     "jsdom": "^30.0.1",
     "lint-staged": "^17.3.0",
-    "nx": "^23.1.1",
     "oxfmt": "^0.61.0",
     "oxlint": "^1.76.0",
     "oxlint-plugin-query": "^0.1.1",
@@ -192,57 +165,5 @@
   "engines": {
     "node": ">=22.21.1 <23"
   },
-  "packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c",
-  "nx": {
-    "targets": {
-      "build": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "wxt build"
-        }
-      },
-      "build:firefox": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "wxt build -b firefox"
-        }
-      },
-      "test": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "vitest run"
-        }
-      },
-      "test:cov": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "vitest run --coverage"
-        }
-      },
-      "fmt": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "oxfmt --write ."
-        }
-      },
-      "fmt:check": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "oxfmt --check ."
-        }
-      },
-      "lint": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "oxlint --type-aware --type-check"
-        }
-      },
-      "type-check": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "oxlint --type-aware --type-check"
-        }
-      }
-    }
-  }
+  "packageManager": "pnpm@11.18.0+sha512.33d83c77da82f49fba836925c6f1b841181ec3132b670639bd012f7075f5c7cf634c5f870147c19aae7478fac01df09d8892e880454896edd23ee9b33757563c"
 }

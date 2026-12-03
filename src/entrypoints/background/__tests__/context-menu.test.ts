@@ -142,7 +142,7 @@ describe("background context menu", () => {
     })
     expect(sendMessageMock).toHaveBeenCalledWith(
       "askManagerToTogglePageTranslation",
-      { enabled: false, analyticsContext: undefined },
+      { enabled: false },
       5,
     )
   })
@@ -160,7 +160,7 @@ describe("background context menu", () => {
 
     expect(sendMessageMock).toHaveBeenCalledWith(
       "askManagerToTogglePageTranslation",
-      { enabled: true, analyticsContext: expect.any(Object) },
+      { enabled: true },
       7,
     )
     expect(browser.contextMenus.update).toHaveBeenCalledWith(MENU_ID_TRANSLATE, {

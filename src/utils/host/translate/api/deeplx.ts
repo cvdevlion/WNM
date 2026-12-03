@@ -1,7 +1,8 @@
-import type { LangCodeISO6391 } from "@read-frog/definitions"
+import type { LangCodeISO6391 } from "@/types/languages"
 import type { ProviderConfig } from "@/types/config/provider"
 import type { TranslationTextFormat } from "@/types/config/translate"
 import { DEFAULT_PROVIDER_CONFIG } from "@/utils/constants/providers"
+import { attachRequestErrorMeta } from "@/utils/request/retry-policy"
 
 type DeepLXProviderConfig = Extract<ProviderConfig, { provider: "deeplx" }>
 const API_KEY_PLACEHOLDER_RE = /\{\{apiKey\}\}/g
@@ -58,20 +59,30 @@ async function parseDeepLXResponse(resp: {
   ok: boolean
   status: number
   statusText: string
+  headers?: Headers
   text: () => Promise<string>
-  json: () => Promise<any>
+  json: () => Promise<unknown>
 }) {
   if (!resp.ok) {
     const errorText = await resp.text().catch(() => "Unable to read error response")
-    throw new Error(
+    const error = new Error(
       `DeepLX translation request failed: ${resp.status} ${resp.statusText}${
         errorText ? ` - ${errorText}` : ""
       }`,
     )
+    const responseHeaders: Record<string, string> = {}
+    resp.headers?.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value
+    })
+    attachRequestErrorMeta(error, {
+      statusCode: resp.status,
+      responseHeaders,
+    })
+    throw error
   }
 
   try {
-    const result = await resp.json()
+    const result = (await resp.json()) as { data?: unknown }
     if (typeof result?.data !== "string") {
       throw new TypeError("Unexpected response format from DeepLX translation API")
     }

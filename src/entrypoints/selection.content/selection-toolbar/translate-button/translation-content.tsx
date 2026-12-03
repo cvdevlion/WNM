@@ -1,5 +1,5 @@
 import type { ThinkingSnapshot } from "@/types/background-stream"
-import { IconCopyPlus, IconLoader2 } from "@tabler/icons-react"
+import { IconCopyPlus } from "@tabler/icons-react"
 import { Activity } from "react"
 import { Thinking } from "@/components/thinking"
 import { i18n } from "@/utils/i18n"
@@ -19,8 +19,8 @@ export function TranslationContent({
   isTranslating,
   thinking,
 }: TranslationContentProps) {
-  const showLoadingIndicator = isTranslating && !thinking && !translatedText
-  const showStreamingIndicator = isTranslating && !thinking && translatedText
+  const showLoadingSkeleton = isTranslating && !thinking && !translatedText
+  const showStreamingIndicator = isTranslating && !thinking && Boolean(translatedText)
   const bilingualText =
     selectionContent && translatedText ? `${selectionContent}\n\n${translatedText}` : undefined
 
@@ -31,7 +31,7 @@ export function TranslationContent({
     >
       <SelectionSourceContent text={selectionContent} separatorClassName="mb-3" />
       <div
-        className="selection-translation-result space-y-2"
+        className="selection-translation-result space-y-2.5"
         aria-live="polite"
         aria-busy={isTranslating}
       >
@@ -42,15 +42,20 @@ export function TranslationContent({
           )}
         </div>
         {thinking && <Thinking status={thinking.status} content={thinking.text} />}
-        <p className="selection-translation-output text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
-          {showLoadingIndicator && (
-            <IconLoader2 className="inline size-4 animate-spin" strokeWidth={1.6} />
-          )}
-          {translatedText}
-          {showStreamingIndicator && (
-            <span className="selection-streaming-caret" aria-hidden="true" />
-          )}
-        </p>
+        {showLoadingSkeleton ? (
+          <div className="selection-skeleton" aria-label="Loading translation">
+            <span className="selection-skeleton__line" style={{ width: "92%" }} />
+            <span className="selection-skeleton__line" style={{ width: "78%" }} />
+            <span className="selection-skeleton__line" style={{ width: "54%" }} />
+          </div>
+        ) : (
+          <p className="selection-translation-output text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
+            {translatedText}
+            {showStreamingIndicator && (
+              <span className="selection-streaming-caret" aria-hidden="true" />
+            )}
+          </p>
+        )}
         <Activity mode={translatedText ? "visible" : "hidden"}>
           <div className="selection-translation-actions flex items-center gap-1">
             <CopyButton text={translatedText} />

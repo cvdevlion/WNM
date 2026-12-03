@@ -1,5 +1,5 @@
 import ReactDOM from "react-dom/client"
-import themeCSS from "@/assets/styles/theme.css?inline"
+import hostUiCSS from "@/assets/styles/host-ui.css?inline"
 import { ToastProvider } from "@/components/ui/base-ui/toast"
 import { NOTRANSLATE_CLASS, REACT_SHADOW_HOST_CLASS } from "@/utils/constants/dom-labels"
 import { LocaleBoundary } from "@/utils/i18n/locale-boundary"
@@ -14,7 +14,7 @@ export function mountHostToast(): () => void {
   const shadowRoot = shadowHost.attachShadow({ mode: "open" })
   const hostBuilder = new ShadowHostBuilder(shadowRoot, {
     position: "block",
-    cssContent: [themeCSS],
+    cssContent: [hostUiCSS],
     inheritStyles: false,
   })
   const reactContainer = hostBuilder.build()

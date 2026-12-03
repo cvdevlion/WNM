@@ -2,7 +2,7 @@ import type { PromptResolver } from "./api/ai"
 import type { Config } from "@/types/config/config"
 import type { ProviderConfig } from "@/types/config/provider"
 import type { TranslationTextFormat } from "@/types/config/translate"
-import { ISO6393_TO_6391, LANG_CODE_TO_EN_NAME } from "@read-frog/definitions"
+import { ISO6393_TO_6391, LANG_CODE_TO_EN_NAME } from "@/types/languages"
 import { isLLMProviderConfig, isNonAPIProvider, isPureAPIProvider } from "@/types/config/provider"
 import { aiTranslate } from "./api/ai"
 import { deeplTranslate } from "./api/deepl"
@@ -68,7 +68,7 @@ export async function executeTranslate<TContext>(
         signal: options?.signal,
       })
     } else if (provider === "deepl") {
-      translatedText = await deeplTranslate(text, sourceLang, targetLang, providerConfig, {
+      translatedText = await deeplTranslate(preparedText, sourceLang, targetLang, providerConfig, {
         textFormat: options?.textFormat,
         signal: options?.signal,
       })

@@ -1,0 +1,189 @@
+/* Minimal self-contained styles for host.content Shadow DOM roots (toast & inline error UI).
+ * Harmonized with the Wang Ningmei warm paper & jade visual language without inlining ~180 KB theme.css. */
+
+:host {
+  --background: #f4eddf;
+  --foreground: #172f2e;
+  --popover: #fffaf0;
+  --popover-foreground: #172f2e;
+  --muted: #ebe2d0;
+  --muted-foreground: #526765;
+  --border: #d9cdb9;
+  --accent-jade: #176e69;
+  --accent-amber: #d4a147;
+  --destructive: #c95f45;
+  --toast-info: #176e69;
+  --toast-success: #257a5c;
+  --toast-warning: #c88d2c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--foreground);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    --background: #141d1c;
+    --foreground: #f5eddd;
+    --popover: #1d2826;
+    --popover-foreground: #f5eddd;
+    --muted: #273533;
+    --muted-foreground: #a8bab3;
+    --border: #364743;
+    --accent-jade: #72c8bd;
+    --accent-amber: #e4b65f;
+    --destructive: #e47b61;
+    --toast-info: #72c8bd;
+    --toast-success: #68cba4;
+    --toast-warning: #e4b65f;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+.inline-flex { display: inline-flex; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.px-1\.5 { padding-left: 6px; padding-right: 6px; }
+.px-3\.5 { padding-left: 14px; padding-right: 14px; }
+.py-3 { padding-top: 12px; padding-bottom: 12px; }
+.p-1 { padding: 4px; }
+.p-2 { padding: 8px; }
+.size-4 { width: 16px; height: 16px; }
+.size-3\.5 { width: 14px; height: 14px; }
+.rounded-md { border-radius: 7px; }
+.rounded-lg { border-radius: 12px; }
+.border { border: 1px solid var(--border); }
+.bg-popover { background-color: var(--popover); }
+.text-popover-foreground { color: var(--popover-foreground); }
+.text-muted-foreground { color: var(--muted-foreground); }
+.text-destructive { color: var(--destructive); }
+.text-sm { font-size: 13px; line-height: 1.45; }
+.text-xs { font-size: 12px; line-height: 1.38; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.shadow-lg {
+  box-shadow:
+    0 18px 40px -18px rgb(14 38 35 / 32%),
+    0 4px 12px -4px rgb(14 38 35 / 14%);
+}
+.animate-spin { animation: rf-host-spin 0.85s linear infinite; }
+
+@keyframes rf-host-spin {
+  to { transform: rotate(360deg); }
+}
+
+[data-slot="toast-viewport"] {
+  position: fixed;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+  bottom: 18px;
+  right: 18px;
+}
+
+[data-slot="toast-root"] {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  border-radius: 14px 14px 14px 5px;
+  border: 1px solid var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 18px 42px -18px rgb(14 38 35 / 34%),
+    0 3px 10px -4px rgb(14 38 35 / 14%);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+[data-slot="toast-root"]::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--toast-info);
+  content: "";
+}
+
+[data-type="error"][data-slot="toast-root"]::before { background: var(--destructive); }
+[data-type="success"][data-slot="toast-root"]::before { background: var(--toast-success); }
+[data-type="warning"][data-slot="toast-root"]::before { background: var(--toast-warning); }
+
+[data-slot="toast-content"] {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 12px 16px;
+}
+
+[data-slot="toast-icon"] svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+[data-type="error"] [data-slot="toast-icon"] { color: var(--destructive); }
+[data-type="info"] [data-slot="toast-icon"] { color: var(--toast-info); }
+[data-type="success"] [data-slot="toast-icon"] { color: var(--toast-success); }
+[data-type="warning"] [data-slot="toast-icon"] { color: var(--toast-warning); }
+
+[data-slot="hover-card-content"] {
+  z-index: 2147483647;
+  border-radius: 12px 12px 12px 4px;
+  border: 1px solid var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  padding: 10px 13px;
+  max-width: 320px;
+  box-shadow:
+    0 18px 40px -18px rgb(14 38 35 / 32%),
+    0 3px 10px -4px rgb(14 38 35 / 14%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="toast-root"],
+  button {
+    transition-duration: 0.01ms;
+  }
+
+  .animate-spin {
+    animation: none;
+  }
+}

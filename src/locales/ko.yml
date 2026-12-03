@@ -1,26 +1,16 @@
 name: Wang Ningmei
 extName: Wang Ningmei - 웹 번역
 extDescription: 원문, 이중 언어 및 번역문 전용 보기를 제공하는 오픈 소스 다국어 웹 번역 확장 프로그램입니다.
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: 로그인
-  webApp: 웹 앱
-  logout: 로그아웃
-  logoutError: 로그아웃하지 못했습니다. 다시 시도해 주세요.
 dataTypes:
   string: 텍스트
   number: 숫자
 contextMenu:
-  translate: "$1로 번역"
+  translate: $1로 번역
   translateSelection: '"%s" 번역'
   readAloudSelection: '"%s" 읽어주기'
   showOriginal: 원문 보기
   alwaysTranslateSite: 이 사이트 항상 번역
   stopAlwaysTranslateSite: 이 사이트 자동 번역 중지
-sidePanel:
-  firefoxUserActionHint: Firefox에서는 브라우저 사이드바에서 Read Frog를 열어 주세요.
-  firefoxUserActionHelpText: Firefox 사이드바 여는 방법 보기
-  firefoxUserActionHelpUrl: https://support.mozilla.org/ko/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   theme: 테마
   tagline: 웹을 더 편하게 읽으세요
@@ -59,26 +49,7 @@ popup:
       translationOnly:
         current: 현재 번역만 모드
         action: 클릭하여 이중 언어로 전환
-  hub:
-    tooltip: 여러 번역 모델로 동시에 텍스트 번역
-  discord:
-    tooltip: Discord에 참여하여 개발자와 소통하고 새 기능을 먼저 체험하세요
-  blog:
-    notification: Read Frog의 새로운 소식
-  aiSmartContext: AI 스마트 컨텍스트
   aiSmartContextDescription: 웹페이지 컨텍스트를 사용하여 번역 품질을 향상시킵니다. LLM 번역 제공자가 필요합니다.
-  more:
-    title: 더보기
-    help: 도움말
-    tutorial: 사용 가이드
-    emailUs: 이메일 문의
-    featureRequest: 기능 제안
-    bugReport: 버그 신고
-    community: 커뮤니티
-    joinDiscord: Discord 참여
-    joinWechat: WeChat 그룹 참여
-    starGithub: Github에서 스타
-    rateUs: 리뷰 남기기
 errorRecovery:
   title: 문제가 발생했습니다
   description: 복구 모드가 활성화되었습니다. 현재 설정을 백업으로 내보낸 뒤 설정을 초기화하고 다시 시도하세요.
@@ -115,36 +86,6 @@ options:
     settings: 설정
     features: 기능
     product: 제품
-  tools:
-    translationHub: 번역 허브
-  product:
-    roadmap: 로드맵
-  helpAndCommunity:
-    title: 도움말 및 커뮤니티
-    pageDescription: Read Frog 사용법을 익히고, 팀에 도움을 요청하거나, 커뮤니티에서 다른 사용자와 교류하세요.
-    help:
-      title: 도움말
-    tutorial:
-      title: 사용 가이드
-      description: 문서를 읽고 Read Frog 사용법을 알아보세요
-    email:
-      title: 이메일 문의
-      description: contact@readfrog.app 으로 팀에 직접 연락하세요
-    featureRequest:
-      title: 기능 제안
-      description: 아이디어를 제안하고 다음에 개발할 기능에 투표하세요
-    bugReport:
-      title: 버그 신고
-      description: 지원 티켓을 열고 해결될 때까지 진행 상황을 확인하세요
-    community:
-      title: 커뮤니티
-    discord:
-      title: Discord
-      description: 팀 및 다른 사용자와 실시간으로 이야기하세요
-    wechat:
-      title: WeChat 그룹
-      description: QR 코드를 스캔해 WeChat 토론 그룹에 참여하세요
-      qrCodeAlt: WeChat QR 코드
   apiProviders:
     title: API 제공업체
     pageDescription: 웹 번역에 사용할 서비스를 설정합니다. API 키는 이 브라우저에만 저장됩니다.
@@ -186,7 +127,7 @@ options:
         confirm: 삭제
         cancel: 취소
       atLeastOneLLMProvider: 최소 하나의 LLM 번역 제공업체가 필요합니다.
-      duplicateProviderName: '중복된 제공업체 이름 "$1"'
+      duplicateProviderName: 중복된 제공업체 이름 "$1"
       defaultProvider:
         translate: 기본 번역 제공업체로 설정
       models:
@@ -230,7 +171,6 @@ options:
       invalidJson: 잘못된 JSON 형식
     providers:
       name:
-        builtInAi: 내장 AI
         customChatComplete: 사용자 정의 Chat Complete
         customResponses: 사용자 정의 Responses
       attribution:
@@ -283,12 +223,10 @@ options:
         translate: 페이지 번역
         selectionToolbar_translate: 선택 툴바 번역
         inputTranslation: 입력창 번역
-        videoSubtitles: 비디오 자막
       descriptions:
         translate: 페이지 전체를 대역 또는 원문 대체 방식으로 번역합니다.
         selectionToolbar_translate: 선택 도구 모음에서 선택한 텍스트를 번역합니다.
         inputTranslation: 입력창에 쓴 내용을 보내기 전에 번역합니다.
-        videoSubtitles: 동영상 플레이어에 표시되는 자막을 번역합니다.
     languageDetection:
       title: 언어 감지
       description: 자동 번역 언어 감지, 건너뛰기 언어 감지 및 읽기 음성 선택 정확도에 영향을 줍니다.
@@ -447,8 +385,8 @@ options:
         description: 아직 불안정할 수 있는 실험적 기능을 켭니다
       analytics:
         title: 사용자 경험 개선에 기여
-        tooltip: 켜면 Read Frog가 익명 사용 신호를 전송하여 버그를 찾아내고, 기능 안정성을 검증하고, 성능과 UX 디테일을 개선하며, 앞으로 무엇을 우선적으로 만들지 결정하는 데 활용합니다.
-        description: 버그를 찾고 UI 레이아웃을 다듬는 등 Read Frog 개선에 기여합니다
+        tooltip: 켜면 Wang Ningmei가 익명 사용 신호를 전송하여 버그를 찾아내고, 기능 안정성을 검증하고, 성능과 UX 디테일을 개선하며, 앞으로 무엇을 우선적으로 만들지 결정하는 데 활용합니다.
+        description: 버그를 찾고 UI 레이아웃을 다듬는 등 Wang Ningmei 개선에 기여합니다
   shortcuts:
     title: 단축키
     pageDescription: 읽는 중에 번역을 실행하는 키를 설정합니다.
@@ -468,8 +406,6 @@ options:
     nodeTranslation:
       title: 단락 번역
       description: 단락에 마우스를 올리거나 길게 누르면 그 단락만 번역합니다.
-  overlayTools:
-    title: 오버레이 도구
   inputTranslation:
     title: 입력창 번역
     pageDescription: 웹 입력창에 내용을 모두 쓴 뒤 스페이스바를 빠르게 3번 눌러 전체 문장을 번역합니다.
@@ -508,40 +444,6 @@ options:
       cycle:
         title: 매번 방향 전환
         description: 실행할 때마다 두 언어가 서로 바뀌므로, 한 번 더 실행하면 입력한 언어로 되돌아옵니다.
-  floatingButton:
-    title: 플로팅 버튼
-    pageDescription: 플로팅 버튼이 놓일 위치와 클릭 동작, 숨길 사이트를 설정하세요.
-    demoImageAlt: 플로팅 버튼 데모
-    enable:
-      title: 플로팅 버튼 활성화
-      description: 웹 페이지에 플로팅 버튼을 표시하여 Read Frog 기능에 빠르게 액세스
-    display:
-      title: 표시
-      side:
-        title: 버튼 위치
-        description: 플로팅 버튼을 페이지 어느 쪽에 고정할지 선택합니다
-        left: 왼쪽
-        right: 오른쪽
-      disabledSites:
-        title: 비활성화 사이트
-        description: 플로팅 버튼을 비활성화할 웹사이트를 설정합니다
-        enterUrlPattern: URL 패턴 입력
-        urlPattern: URL 패턴
-    clickAction:
-      title: 클릭 동작
-      description: 플로팅 버튼을 클릭할 때 실행할 동작 선택
-      panel: 사이드 패널 열기
-      translate: 페이지 번역 전환
-    closeMenu:
-      disableForSite: 이 사이트에서 비활성화
-      disableGlobally: 전역 비활성화
-    tooltips:
-      togglePageTranslation: 페이지 번역 전환
-      floatingButtonOptions: 플로팅 버튼 옵션
-      lockPosition: 위치 잠금
-      unlockPosition: 위치 잠금 해제
-      settings: 설정
-      feedback: 피드백 보내기
   selectionToolbar:
     focusedDescription: 선택 번역 사용 여부, 번역 서비스, 표시하지 않을 사이트를 설정합니다.
     title: 선택 툴바
@@ -555,14 +457,6 @@ options:
       translate:
         title: 번역
         description: 툴바에 번역 버튼을 표시합니다
-      speak:
-        title: 읽기
-        description: 선택한 텍스트를 읽어 주는 읽기 버튼을 툴바에 표시합니다
-      saveSuggestion:
-        title: 저장 제안
-        description: AI 제공자로 선택 번역 후 Notebase에 저장할 단어를 추천합니다
-        action: 작업
-        actionDescription: 저장 제안을 만드는 작업
     display:
       title: 표시
       opacity:
@@ -583,123 +477,6 @@ options:
       missingSelection: 선택된 텍스트가 없습니다
       providerDisabled: 선택한 제공업체가 비활성화되었습니다
       providerUnavailable: 선택한 제공업체를 사용할 수 없습니다
-    customActions:
-      title: 커스텀 AI 액션
-      pageDescription: 직접 만든 프롬프트를 선택 도구 모음에서 선택한 텍스트에 실행하세요.
-      description: 선택한 텍스트에 대한 구조화된 AI 작업을 직접 추가하세요
-      configTitle: 액션 구성
-      builtIn: 기본 제공
-      add: AI 액션 추가
-      edit: AI 액션 편집
-      empty: 아직 커스텀 AI 액션이 없습니다
-      noEnabledLlmProvider: 커스텀 AI 액션을 만들기 전에 최소 하나의 LLM 제공업체를 활성화하세요
-      form:
-        name: 이름
-        customize: 사용자 지정
-        customizeTooltip: 기본 제공 작업의 프롬프트는 변경할 수 없습니다. 이 버튼을 클릭하여 편집 가능한 복사본을 만들고 프롬프트를 수정하세요.
-        icon: 아이콘
-        iconField:
-          chooseAriaLabel: 아이콘 선택
-          chooseTitle: 아이콘 선택
-          inputPlaceholder: 아이콘 이름 입력
-          helpAriaLabel: 아이콘 도움말 더보기
-          helpTitle: 원하는 아이콘을 못 찾았나요?
-          helpStepBrowsePrefix: ""
-          helpStepBrowseSuffix: 에서 아이콘 찾아보기
-          helpStepCopyPrefix: "예를 들어 "
-          helpStepCopySuffix: " 같은 아이콘 이름을 복사해 입력란에 붙여넣으세요."
-        provider: 제공업체(구조화 출력 지원 필요)
-        selectProvider: 제공업체 선택
-        systemPrompt: 시스템 프롬프트
-        prompt: 프롬프트
-        outputSchema: 출력 스키마
-        addField: 필드 추가
-        fieldName: 필드 이름
-        fieldType: 필드 유형
-        fieldDescription: 설명
-        fieldDescriptionPlaceholder: 이 필드에 포함할 내용을 설명하세요...
-        fieldSpeaking: 음성 읽기 사용
-        actions: 작업
-        cancel: 취소
-        save: 저장
-        defaultFieldName: 결과
-        fieldNamePlaceholder: 필드명
-        autoFieldPrefix: 필드
-        addFieldDialog:
-          title: 출력 필드 추가
-        editFieldDialog:
-          title: 출력 필드 편집
-          save: 저장
-        deleteFieldDialog:
-          title: 출력 필드를 삭제하시겠습니까?
-          description: 이 출력 필드가 제거됩니다.
-          confirm: 삭제
-          cancel: 취소
-        notebase:
-          title: Notebase 연결
-          description: 이 액션의 구조화된 결과를 원격 Notebase에 저장합니다.
-          loginRequiredTitle: Notebase를 설정하려면 로그인하세요
-          loginRequiredDescription: notebase를 선택하거나 매핑을 편집하기 전에 readfrog.app에 로그인하세요.
-          loginRequiredConnectedDescription: 이 연결은 아래 계정에서 만들어졌습니다. 같은 계정으로 로그인하면 필드 매핑이 복원됩니다. 다른 계정으로 로그인하면 Notebase를 만들거나 연결할 때 이전 매핑이 지워집니다.
-          loginAction: 로그인
-          connectedAccountLabel: 연결된 계정
-          currentAccountLabel: 현재 계정
-          unknownConnectedAccount: 알 수 없는 계정
-          tableLabel: Notebase
-          tablePlaceholder: notebase 선택
-          tableClearOption: notebase 연결 안 함
-          clearConnectionAction: 연결 지우기
-          refreshAction: 새로고침
-          emptyTitle: 아직 Notebase가 없습니다
-          emptyDescription: readfrog.app에서 notebase를 만든 뒤 여기로 돌아와 필드를 매핑하세요.
-          openNotebaseAction: Notebase 열기
-          accessDeniedTitle: Notebase에 접근할 수 없습니다
-          accessDeniedDescription: 이 계정에는 Notebase 데이터를 불러올 권한이 없습니다.
-          listErrorTitle: Notebase 목록을 불러오지 못했습니다
-          listErrorDescription: 잠시 후 Notebase 목록을 다시 새로고침해 보세요.
-          accountMismatchTitle: Notebase 연결이 다른 계정에 속해 있습니다
-          accountMismatchDescription: 이 연결은 아래 연결된 계정에 묶여 있습니다. 연결을 지우거나 현재 계정에서 사용할 수 있는 Notebase를 선택하세요.
-          tableUnavailableTitle: 선택한 notebase를 더 이상 사용할 수 없습니다
-          tableUnavailableDescription: 이 Notebase가 없거나 열 수 없습니다. 연결을 지우거나 다른 Notebase를 선택하세요.
-          tableUnavailableOption: 사용 불가
-          schemaErrorTitle: notebase 스키마를 불러오지 못했습니다
-          schemaErrorDescription: 잠시 후 다시 새로고침해 보세요.
-          schemaLoading: notebase 스키마를 불러오는 중...
-          mappingsLabel: 필드 매핑
-          mappingsEmpty: 아직 매핑이 없습니다. 필드를 저장할 준비가 되면 추가하세요.
-          addMappingAction: 매핑 추가
-          removeMappingAction: 매핑 제거
-          localFieldLabel: 액션 필드
-          localFieldPlaceholder: 액션 필드 선택
-          remoteFieldLabel: Notebase 필드
-          remoteFieldPlaceholder: notebase 필드 선택
-          columnUnavailableOption: 삭제됨
-          invalidMappingsTitle: 일부 매핑을 확인해야 합니다
-          invalidMappingsDescription: 잘못된 매핑은 유지됩니다. Notebase에 저장하기 전에 수정하세요.
-          mappingMissingLocal: 매핑된 액션 필드가 더 이상 존재하지 않습니다.
-          mappingMissingRemote: 매핑된 notebase 필드가 더 이상 존재하지 않습니다.
-          mappingMissingSchema: 이 매핑을 검증하려면 notebase 스키마를 새로고침하세요.
-          mappingIncompatible: 필드 타입이 더 이상 맞지 않습니다.
-        tokens:
-          selection: 선택한 텍스트 내용
-          paragraphs: 선택 영역과 겹치는 문단 내용을 빈 줄로 이어 붙인 값이며, 사용자 정의 AI 액션에 전달될 때는 앞의 2000자로 잘립니다
-          targetLanguage: 사용자의 대상 언어
-          webTitle: 웹페이지 제목
-          webContent: 현재 페이지에서 추출한 웹페이지 본문(앞의 2000자로 잘린 버전)
-        delete: 삭제
-        deleteDialog:
-          title: 사용자 정의 액션을 삭제하시겠습니까?
-          description: 이 작업은 취소할 수 없습니다.
-          confirm: 삭제
-          cancel: 취소
-      errors:
-        nameRequired: 이름은 필수입니다
-        duplicateName: '중복된 액션 이름 "$1"'
-        invalidIcon: 올바르지 않은 Iconify 아이콘 문자열입니다
-        providerRequired: 활성화된 LLM 제공업체를 선택하세요
-        outputSchemaRequired: 최소 하나의 출력 필드를 추가하세요
-        fieldKeyRequired: 필드 이름은 필수입니다
-        duplicateFieldKey: 필드 이름은 고유해야 합니다
   contextMenu:
     title: 컨텍스트 메뉴
     pageDescription: 브라우저 우클릭 메뉴에 표시되는 왕닝메이 항목을 설정하세요.
@@ -784,7 +561,7 @@ options:
       description: 다양한 유형의 프롬프트를 사용자 정의하여, 번역 시 프롬프트 유형을 직접 조정할 수 있습니다. 프롬프트는 사용자가 LLM에게 보내는 텍스트를 말합니다.
       managePrompts: 프롬프트 관리
       communityPrompts: 커뮤니티에서 프롬프트 가져오기 또는 공유
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/821
+      communityPromptsUrl: ""
       addPrompt: 프롬프트 추가
       default: 기본
       importSuccess: 가져오기 성공
@@ -905,124 +682,8 @@ options:
       searchPlaceholder: id, 설명 또는 URL 패턴으로 검색
       showMore: 더 보기
       count: 규칙 $2개 중 $1개 표시
-  tts:
-    title: 텍스트 음성 변환
-    pageDescription: 선택한 텍스트를 자연스러운 음성으로 읽어 줍니다.
-    voice:
-      title: 음성
-      selectPlaceholder: 음성을 선택하세요
-      noVoicesFound: 음성을 찾을 수 없습니다
-      language:
-        title: 언어별 음성
-        description: 언어를 고른 다음 그 언어를 읽어 줄 음성을 지정합니다. 재설정하면 Read Frog가 그 언어에 정해 둔 음성으로 돌아갑니다.
-        reset: 재설정
-        previewSample: Read Frog의 인사입니다! 제가 읽어 드릴 때 이렇게 들립니다.
-      fallback:
-        title: 대체 음성
-        description: 따로 음성을 지정하지 않은 언어는 이 음성으로 읽습니다.
-    speech:
-      title: 읽어 주기
-      rate:
-        title: 속도
-        description: 음성 본래의 속도보다 얼마나 빠르거나 느리게 읽을지, -100에서 100 퍼센트.
-      pitch:
-        title: 피치
-        description: 음성 본래의 피치보다 얼마나 높거나 낮게 말할지, -100에서 100 헤르츠.
-      volume:
-        title: 볼륨
-        description: 음성 본래의 크기보다 얼마나 크거나 작게 읽을지, -100에서 100 퍼센트.
-      error: $1에서 $2 사이의 정수를 입력하세요
-  videoSubtitles:
-    title: 비디오 자막
-    pageDescription: 영상을 보면서 자막을 번역하고, 제공업체·스타일·요청 설정을 따로 지정하세요.
-    preference:
-      title: 기본 설정
-      enable:
-        title: 비디오 자막 켜기
-        description: 동영상 플레이어 컨트롤 바에 번역 버튼을 추가합니다. 현재는 YouTube만 지원합니다.
-      autoStart:
-        title: 영상을 열면 바로 번역
-        description: 영상이 로드되면 버튼을 누르지 않아도 자막 번역을 시작합니다.
-      aiSegmentation:
-        title: AI 스마트 분할
-        description: AI가 자막을 문장처럼 읽히도록 다시 나눕니다. 타이밍도 AI가 정하므로 싱크가 어긋날 수 있습니다. LLM 번역 공급자가 필요합니다.
-    aiQuota:
-      title: AI 자막 사용량
-      description: 이번 달 AI 자막 전사 사용량 현황
-      loginRequired: 로그인하여 AI 자막 사용량 확인
-      logIn: 로그인
-      betaRequired: AI 자막은 베타 기능이며 아직 계정에 활성화되지 않았습니다
-      betaApply: 사용 신청
-      loadError: 사용량을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.
-      summary: $2분 중 $1분 사용, $3분 남음
-    style:
-      title: 자막 스타일
-      description: 표시 모드, 위치, 글꼴, 색상, 배경을 미리보기로 확인하며 설정합니다
-      customizeStyle: 스타일 편집
-      displayMode:
-        title: 표시 모드
-        bilingual: 이중 언어
-        originalOnly: 원문만
-        translationOnly: 번역만
-      translationPosition:
-        title: 번역 위치
-        above: 위
-        below: 아래
-      generalSettings: 일반 설정
-      mainSubtitle: 메인 자막
-      translationSubtitle: 번역 자막
-      fontFamily: 글꼴
-      fontScale: 글꼴 크기
-      color: 색상
-      fontWeight: 글꼴 굵기
-      backgroundOpacity: 배경 투명도
-      reset: 기본값으로 재설정
-    customPrompts:
-      title: 사용자 정의 자막 프롬프트
-      description: 자막 번역 전용 프롬프트 템플릿으로, 웹페이지 번역 프롬프트와 별도로 관리합니다
-      managePrompts: 프롬프트 관리
-      editPrompt:
-        promptCellInput:
-          input: 번역할 자막 텍스트
-          targetLanguage: 대상 언어
-          webTitle: 웹페이지 제목
-          webDescription: 페이지 메타데이터의 웹페이지 설명
-          videoSummary: 동영상 요약 (AI 스마트 컨텍스트 필요)
-    subtitlesQueue:
-      title: 자막 대기열
-      description: 자막 요청을 보내는 속도와 요청당 자막 줄 수
-      manageQueue: 대기열 관리
-      requestQueueConfig:
-        title: 번역 속도
-        capacity:
-          description: "최대 순간 요청 수: 한 번에 내보낼 수 있는 요청 개수"
-        rate:
-          description: "초당 요청 수: 그 뒤로 유지되는 속도. 소수도 되며 0.25는 4초에 한 번 보냅니다"
-      batchQueueConfig:
-        title: 배치 번역
-        description: 배치 번역 시 문자 수 제한 및 최대 자막 줄 수 구성 (대규모 언어 모델 번역에서만 유효)
-        maxCharactersPerBatch:
-          description: "최대 문자 수: 한 번의 AI 요청에 담는 텍스트 양"
-        maxItemsPerBatch:
-          description: "최대 자막 줄 수: 한 요청에 묶는 자막 수. AI가 아닌 번역 서비스에는 적용되지 않습니다"
-    cache:
-      title: 캐시
-      clearCache:
-        title: AI 분할 캐시 삭제
-        description: 저장된 분할 결과 — 이미 본 영상은 다시 처리하지 않습니다
-        clearing: 삭제 중...
-        dialog:
-          title: AI 분할 캐시 삭제
-          trigger: 캐시 삭제
-          confirm: 확인
-          cancel: 취소
-          description: 모든 캐시된 AI 분할 결과가 삭제됩니다. 다음에 AI 분할이 활성화된 비디오를 재생하면 자막이 다시 처리됩니다.
-  whatsNew:
-    title: 새로운 기능
-  rateUs:
-    title: 리뷰 남기기
   configMigration:
-    versionTooNew: 가져온 설정 버전이 최신이므로 Read Frog를 최신 버전으로 업그레이드해 주세요
+    versionTooNew: 가져온 설정 버전이 최신이므로 Wang Ningmei를 최신 버전으로 업그레이드해 주세요
     validationError: 설정 검증 실패
 side:
   sourceLang: 원본 언어
@@ -1040,11 +701,6 @@ translateService:
 translatePrompt:
   title: AI 번역 스타일
   description: 번역 시 사용할 프롬프트를 선택할 수 있습니다. 설정 페이지에서 사용자 정의 프롬프트를 추가하거나 수정할 수 있습니다
-languageLevel: 원본 언어 수준
-languageLevels:
-  beginner: 초급
-  intermediate: 중급
-  advanced: 고급
 noAPIKeyConfig:
   warning: AI 모델을 사용하려면 먼저 옵션 페이지에서 API 키를 설정해 주세요
   warningWithLink:
@@ -1058,13 +714,6 @@ languageDetection:
 translation:
   sameLanguage: 원본 언어와 대상 언어는 달라야 합니다
   autoModeSameLanguage: 감지된 언어 '$1'은(는) 대상 언어와 같습니다
-speak:
-  fetchingAudio: 오디오 생성 중...
-  playingAudio: 오디오 재생 중...
-  failedToGenerateSpeech: 음성 생성 실패
-  noTextSelected: 텍스트가 선택되지 않았습니다
-  openaiNotConfigured: OpenAI 공급자가 구성되지 않았거나 활성화되지 않았습니다
-  openaiApiKeyNotConfigured: OpenAI API 키가 구성되지 않았습니다
 action:
   copy: 복사
   copied: 복사됨
@@ -1073,47 +722,13 @@ action:
   regenerate: 다시 생성
   viewContextDetails: 컨텍스트
   customizeCustomAction: $1 작업 맞춤 설정
-  saveToNotebase: Notebase에 저장
-  saveToNotebaseSaving: 저장 중...
-  saveToNotebaseSuccess: Notebase에 저장했습니다
-  saveToNotebaseFailed: Notebase에 저장하지 못했습니다
-  saveToNotebaseLoginRequired: Notebase에 저장하려면 readfrog.app에 로그인하세요
-  saveToNotebaseAccessDenied: 이 계정은 선택한 Notebase에 접근할 수 없습니다
-  saveToNotebaseLimitExceeded: 더 많은 Notebase 노트를 저장하려면 업그레이드가 필요합니다
-  saveToNotebaseTableUnavailable: 선택한 Notebase를 더 이상 사용할 수 없습니다
-  saveToNotebaseConnectionInvalid: 현재 Notebase 연결이 오래되었습니다. Custom AI Actions에서 새로고침하고 매핑을 수정하세요.
-  saveToNotebaseNoMappings: 저장하기 전에 유효한 매핑을 하나 이상 추가하세요
-  saveToNotebaseCreateTitle: Notebase를 만들까요?
-  saveToNotebaseCreateDescription: 이 Custom Action 출력 필드와 일치하는 열로 새 Notebase를 만들고, 현재 결과를 첫 노트로 저장합니다.
-  saveToNotebaseCreateAndSave: 만들고 저장
-  saveToNotebaseCreateAndSaveShort: 만들고 저장
-  saveToNotebaseLoginAndCreate: 로그인하고 자동 생성
-  saveToNotebaseLoginAndSave: 로그인하고 저장
-  saveToNotebaseConnectExisting: 기존 Notebase 연결
-  saveToNotebaseGoConfigure: 설정하기
-  saveToNotebaseLoginConnectedTitle: 로그인하고 저장할까요?
-  saveToNotebaseLoginConnectedDescription: 이 Custom Action은 아래 계정에 연결되어 있습니다. 로그인 후 가능하면 기존 Notebase에 저장하고, 사용할 수 없으면 로그인한 계정에 새 Notebase를 만듭니다.
-  saveToNotebaseConnectionUnavailableTitle: Notebase 연결을 사용할 수 없습니다
-  saveToNotebaseMissingNotebaseDescription: 이전 Notebase가 없거나 이 계정에서 열 수 없습니다. 새 Notebase를 만들고 저장하거나 Custom AI Actions에서 기존 Notebase를 연결하세요.
-  saveToNotebaseAccountUnavailableDescription: 로그인한 계정이 아래의 연결된 계정과 다릅니다. 만들고 저장하면 이전 연결 설정과 필드 매핑이 교체됩니다. Custom AI Actions에서 기존 Notebase를 연결할 수도 있습니다.
-  saveToNotebasePendingLogin: 로그인 후 저장 완료
-  saveToNotebasePendingLoginDescription: 로그인 후 Read Frog가 Notebase를 만들고 이 결과를 자동으로 저장합니다.
-  saveToNotebasePendingConnectedLoginDescription: 로그인 후 Read Frog는 가능하면 연결된 Notebase에 저장합니다. 이 계정에서 사용할 수 없으면 새 Notebase를 만들고 저장합니다.
   upgrade: 업그레이드
   openCustomActions: Custom AI Actions 열기
-  openNotebase: Notebase 열기
   contextDetailsTitleLabel: 제목
   contextDetailsParagraphsLabel: 문단 내용
   translation: 번역
   speak: 읽기
   playing: 재생 중
-saveSuggestion:
-  title: 저장 추천
-  description: 아래 단어를 Notebase에 저장하고 언제든지 복습하세요.
-  save: 저장
-  saved: 저장됨
-  staleSuggestion: 이 제안은 더 이상 유효하지 않습니다
-  toggleLabel: 저장 제안 표시
 thinking:
   label: 사고 중
   complete: 사고 완료
@@ -1121,50 +736,6 @@ thinking:
   collapse: 사고 접기
 shortcutKeySelector:
   placeholder: 단축키를 입력해 주세요
-subtitles:
-  loadingAiSubtitles: AI 자막 불러오는 중… (예상 3분)
-  requestAiSubtitles: AI 자막 요청 (Beta)
-  usingAiSubtitles: AI 자막 사용 중
-  toggle:
-    enabled: 자막 번역을 켰습니다
-    disabled: 자막 번역을 껐습니다
-  actions:
-    downloadTranslated: 번역 자막 다운로드
-    downloadTranslatedPreparing: 자막 준비 중, 긴 동영상은 시간이 더 걸릴 수 있습니다
-    downloadTranslatedTranslating: 자막 번역 중
-    downloadTranslatedComplete: 번역 자막을 다운로드했습니다
-    downloadSource: 원본 자막 다운로드
-  state:
-    loading: Read Frog 자막 로딩 중
-    translating: 번역 중…
-    error: 오류 발생
-  errors:
-    http429: 429 유튜브 자막 인터페이스 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요
-    http404: 404 유튜브 자막을 찾을 수 없습니다
-    http403: 403 유튜브 자막 접근이 거부되었습니다
-    http500: 500 유튜브 서버 오류
-    httpUnknown: HTTP 오류 $1
-    invalidResponse: 유튜브 자막 응답 형식이 잘못되었습니다
-    networkError: 자막을 가져오는 도중 네트워크 오류가 발생했습니다
-    fetchSubTimeout: 유튜브 자막 가져오기 시간이 초과되었습니다
-    buttonNotFound: 자막 버튼을 찾을 수 없습니다
-    noSubtitlesFound: 현재 영상에 자막이 없습니다
-    videoNotFound: 비디오 요소를 찾을 수 없습니다
-    controlsBarNotFound: 컨트롤 바를 찾을 수 없습니다
-    aiRateLimited: 요청이 너무 많습니다. 나중에 다시 시도해 주세요
-    aiAuthFailed: API 인증에 실패했습니다. API 키를 확인해 주세요
-    aiServiceUnavailable: 번역 서비스를 일시적으로 사용할 수 없습니다
-    aiQuotaExceeded: 이번 달 AI 자막 사용량을 모두 사용했습니다
-    aiRequestFailed: AI 자막 요청에 실패했습니다. 잠시 후 다시 시도해 주세요
-    aiNoResponse: AI 서비스가 응답하지 않았습니다. 원문을 표시합니다
-    translatedExportFailed: 번역 자막 생성에 실패했습니다
-    translatedExportIncomplete: 모든 자막 줄을 번역하지 못했습니다
-    translatedExportSameLanguage: 원본 언어와 대상 언어가 같습니다
-hostedAi:
-  errors:
-    rateLimited: 요청이 너무 많습니다. 나중에 다시 시도해 주세요.
-    guestRateLimited: 게스트 한도에 도달했습니다. 로그인하면 무료 AI 요청을 더 사용할 수 있습니다.
-    userRateLimited: 요청이 너무 많습니다. 무료 사용 한도를 초과했습니다. 나중에 다시 시도해 주세요.
 hotkey:
   control: Ctrl
   alt: Option

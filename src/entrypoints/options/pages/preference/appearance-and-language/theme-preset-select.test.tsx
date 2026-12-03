@@ -26,11 +26,11 @@ describe("ThemePresetSelect", () => {
     setThemePreset.mockReset()
   })
 
-  it("shows three independent interface styles and marks the current style", () => {
+  it("shows four independent interface styles and marks the current style", () => {
     render(<ThemePresetSelect />)
 
     const choices = screen.getAllByRole("radio")
-    expect(choices).toHaveLength(3)
+    expect(choices).toHaveLength(4)
     const [paperChoice, moonChoice] = choices
     if (!paperChoice || !moonChoice) throw new Error("Expected paper and moon theme choices")
     expect(paperChoice).toHaveAttribute("aria-checked", "true")

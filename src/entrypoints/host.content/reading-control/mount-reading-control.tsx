@@ -51,12 +51,17 @@ function bindReadingControlTheme(host: HTMLElement): () => void {
   }
 }
 
+interface ReactShadowHostElement extends HTMLDivElement {
+  __reactShadowContainerCleanup?: () => void
+  __reactShadowContainerCleaned?: boolean
+}
+
 export function mountReadingControl(actions: {
   onShowOriginal: () => void
   onResumeTranslation: () => Promise<void>
   onRetryFailed: () => Promise<number>
 }): () => void {
-  const host = document.createElement("div")
+  const host = document.createElement("div") as ReactShadowHostElement
   host.classList.add(REACT_SHADOW_HOST_CLASS, NOTRANSLATE_CLASS)
   host.setAttribute("data-wang-reading-control", "")
   const shadowRoot = host.attachShadow({ mode: "open" })
@@ -75,7 +80,7 @@ export function mountReadingControl(actions: {
   const container = hostBuilder.build()
   const root = ReactDOM.createRoot(container)
   root.render(<ReadingControl {...actions} />)
-  ;(host as any).__reactShadowContainerCleanup = () => {
+  host.__reactShadowContainerCleanup = () => {
     unbindTheme()
     root.unmount()
     hostBuilder.cleanup()
@@ -83,9 +88,9 @@ export function mountReadingControl(actions: {
   ;(document.body ?? document.documentElement).appendChild(host)
 
   return () => {
-    if (!(host as any).__reactShadowContainerCleaned) {
-      ;(host as any).__reactShadowContainerCleanup()
-      ;(host as any).__reactShadowContainerCleaned = true
+    if (!host.__reactShadowContainerCleaned) {
+      host.__reactShadowContainerCleanup?.()
+      host.__reactShadowContainerCleaned = true
     }
     host.remove()
   }

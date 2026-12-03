@@ -13,7 +13,6 @@ import { providerConfigAtom } from "@/utils/atoms/provider"
 import {
   computeLanguageDetectionFallbackAfterDeletion,
   computeProviderFallbacksAfterDeletion,
-  computeSelectionToolbarCustomActionFallbacksAfterDeletion,
   findFeatureMissingProvider,
 } from "@/utils/config/helpers"
 import {
@@ -21,7 +20,6 @@ import {
   FEATURE_KEYS,
   FEATURE_PROVIDER_DEFS,
 } from "@/utils/constants/feature-providers"
-import { getSelectionToolbarActions } from "@/utils/custom-actions"
 import { i18n } from "@/utils/i18n"
 import { EntityEditor } from "../../../../components/entity-editor"
 import { selectedProviderIdAtom } from "../atoms"
@@ -83,35 +81,12 @@ function EditableProviderConfig({ providerConfig }: { providerConfig: APIProvide
       return
     }
 
-    const updatedSelectionToolbar = computeSelectionToolbarCustomActionFallbacksAfterDeletion(
-      providerConfig.id,
-      config,
-      updatedAllProviders,
-    )
-    const hasAffectedCustomActions = getSelectionToolbarActions(config.selectionToolbar).some(
-      (action) => action.providerId === providerConfig.id,
-    )
-
-    if (hasAffectedCustomActions && !updatedSelectionToolbar) {
-      toastManager.add({
-        type: "error",
-        title: i18n.t("options.apiProviders.form.atLeastOneLLMProvider"),
-      })
-      return
-    }
-
     const fallbacks = computeProviderFallbacksAfterDeletion(
       providerConfig.id,
       config,
       updatedAllProviders,
     )
     let patch = buildFeatureProviderPatch(fallbacks)
-    if (updatedSelectionToolbar) {
-      patch = {
-        ...patch,
-        selectionToolbar: updatedSelectionToolbar,
-      }
-    }
 
     const languageDetectionFallback = computeLanguageDetectionFallbackAfterDeletion(
       providerConfig.id,
@@ -166,7 +141,6 @@ function EditableProviderConfig({ providerConfig }: { providerConfig: APIProvide
               <ProviderEditor.Assignments>
                 <ProviderEditor.CompatibleFeatureAssignments />
                 <ProviderEditor.LanguageDetectionAssignment />
-                <ProviderEditor.CustomActionAssignments />
               </ProviderEditor.Assignments>
             )}
             {hasAdvancedFields && <ProviderEditor.AdvancedFields />}

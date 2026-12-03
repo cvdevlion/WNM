@@ -1,22 +1,23 @@
 import type { ComponentProps, ReactElement } from "react"
+import type { IconProps } from "@tabler/icons-react"
 import { Toast } from "@base-ui/react/toast"
 import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  LoaderCircleIcon,
-  type LucideIcon,
-  TriangleAlertIcon,
-} from "lucide-react"
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconInfoCircle,
+  IconLoader2,
+} from "@tabler/icons-react"
+import type { ComponentType } from "react"
 import { buttonVariants } from "@/components/ui/base-ui/button"
 import { cn } from "@/utils/styles/utils"
 
 const TOAST_ICONS = {
-  error: CircleAlertIcon,
-  info: InfoIcon,
-  loading: LoaderCircleIcon,
-  success: CircleCheckIcon,
-  warning: TriangleAlertIcon,
+  error: IconAlertCircle,
+  info: IconInfoCircle,
+  loading: IconLoader2,
+  success: IconCircleCheck,
+  warning: IconAlertTriangle,
 } as const
 
 type SwipeDirection = "up" | "down" | "left" | "right"
@@ -71,7 +72,7 @@ function FullToastContent({
   toast,
   stacked = false,
 }: {
-  Icon: LucideIcon | null
+  Icon: ComponentType<IconProps> | null
   toast: Toast.Root.ToastObject
   stacked?: boolean
 }): ReactElement {

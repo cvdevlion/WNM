@@ -1,12 +1,6 @@
 name: 汪凝眉
 extName: 汪凝眉 - 网页翻译
 extDescription: 一款开源的多语言网页翻译插件，提供原文、双语对照和仅译文阅读模式。
-uninstallSurveyUrl: https://tally.so/r/3E9XDL
-account:
-  login: 登录
-  webApp: 网页应用
-  logout: 退出登录
-  logoutError: 退出登录失败，请重试
 dataTypes:
   string: 文本
   number: 数字
@@ -16,188 +10,135 @@ contextMenu:
   translateSelection: 翻译”%s”
   readAloudSelection: 朗读”%s”
   showOriginal: 显示原文
-  alwaysTranslateSite: 始终翻译此网站
-  stopAlwaysTranslateSite: 不再始终翻译此网站
-sidePanel:
-  firefoxUserActionHint: 在 Firefox 中，请从浏览器侧边栏打开扩展。
-  firefoxUserActionHelpText: 查看 Firefox 侧边栏说明
-  firefoxUserActionHelpUrl: https://support.mozilla.org/zh-CN/kb/use-sidebar-access-tools-and-vertical-tabs
+  alwaysTranslateSite: 始终翻译此站
+  stopAlwaysTranslateSite: 取消此站自动翻译
 popup:
   theme: 主题
-  tagline: 让网页读起来更顺
+  tagline: 清简双语，从容阅览
   languageDirection: 翻译语言方向
   autoLang: 自动检测
   sourceLang: 来源语言
   targetLang: 目标语言
   providers:
     title: 网页翻译服务
-    description: 使用本地配置的翻译或 AI 服务
-    open: 打开提供商设置
-    ready: 可用
+    description: 使用本地配置的翻译引擎或大语言模型
+    open: 管理服务商
+    ready: 就绪
     needsSetup: 待配置
   readingMode:
     title: 阅读模式
-    description: 支持原文、双语对照与仅译文显示
+    description: 原文、双语对照与纯译文自由切换
     original: 原文
     bilingual: 对照
     translationOnly: 译文
-    ready: 待翻译
-    translating: 已开启
+    ready: 待译
+    translating: 已启用
     status:
-      idle: 等待翻译
-      scanning: 正在分析网页
-      translating: 正在翻译
-      completed: 翻译完成
-      partial: 部分内容未完成
+      idle: 待机
+      scanning: 解析页面
+      translating: 译制中
+      completed: 已完成
+      partial: 部分异常
       error: 翻译失败
     progress: 已完成 $1 / $2 段
-    progressWaiting: 段落开始翻译后将在这里显示进度
-    failed: $1 个段落失败，可在网页中重试
-    dragControl: 拖动调整位置
+    progressWaiting: 启动整页翻译后于此实时呈递进度
+    failed: $1 段翻译异常，可于页内重试
+    dragControl: 拖拽调整位置
   translate: 翻译
   showOriginal: 显示原文
-  enabledFloatingButton: 启用悬浮按钮
-  enabledSelectionToolbar: 启用选择工具栏
-  alwaysTranslate: 总是翻译这个网站
-  addToWhitelist: 在此网站启用扩展
-  addToBlacklist: 在此网站禁用扩展
-  options: 选项
-  pageRules: 页面规则
-  hover: 鼠标悬停
-  translateParagraph: 来翻译段落
+  enabledFloatingButton: 启用悬浮入口
+  enabledSelectionToolbar: 启用划词工具栏
+  alwaysTranslate: 始终翻译此站
+  addToWhitelist: 此站启用
+  addToBlacklist: 此站停用
+  options: 设置
+  pageRules: 站点规则
+  hover: 悬停触发
+  translateParagraph: 即时译段
   translationModeToggle:
     tooltip:
       bilingual:
-        current: 当前为双语对照
-        action: 点击切换为仅译文
+        current: 当前：双语对照
+        action: 切换为仅显译文
       translationOnly:
-        current: 当前为仅译文
-        action: 点击切换为双语对照
-  hub:
-    tooltip: 一次性调用多个翻译模型翻译文本
-  discord:
-    tooltip: 加入 Discord 与开发者交流，抢先体验新功能
-  blog:
-    notification: 扩展更新动态
-  aiSmartContext: AI 智能上下文
-  aiSmartContextDescription: 结合网页上下文提升翻译效果。需要配置 LLM 翻译服务商。
-  more:
-    title: 更多
-    help: 帮助
-    tutorial: 使用教程
-    emailUs: 邮件联系
-    featureRequest: 功能建议
-    bugReport: 报告问题
-    community: 社区
-    joinDiscord: 加入 Discord
-    joinWechat: 加入微信群
-    starGithub: Github 加星
-    rateUs: 好评支持
+        current: 当前：仅显译文
+        action: 切换为双语对照
+  aiSmartContextDescription: 结合全文语境优化译文质量，需配置大语言模型服务。
 translationError:
-  title: 翻译错误
-  retry: 重试这一段
-  retryAll: 仅重试失败段落
-  retrying: 正在重试失败段落
+  title: 翻译异常
+  retry: 重试此段
+  retryAll: 重试失败段落
+  retrying: 重试中…
   statusCode: 状态码
   kind:
-    configuration: 请检查服务商设置中的接口地址和模型。
-    authentication: 身份认证失败，请检查 API 密钥。
+    configuration: 请核对服务商接口地址与模型配置。
+    authentication: 鉴权失败，请核对 API 密钥。
     quota: 服务商额度或账户余额不足。
-    rateLimit: 请求过于频繁，请稍后重试。
-    network: 无法连接翻译服务，请检查网络。
-    provider: 翻译服务商返回了错误。
-    unknown: 翻译因未知原因失败。
+    rateLimit: 请求频率受限，请稍后重试。
+    network: 无法连接翻译服务，请检查网络环境。
+    provider: 翻译服务商返回异常。
+    unknown: 发生未知翻译异常。
 errorRecovery:
-  title: 应用发生异常
-  description: 已进入恢复模式。建议先导出当前设置，再重置配置并重试。
-  backupTitle: 先备份当前设置（推荐）
-  exportWithApiKeys: 导出（包含 API Keys）
-  exportWithoutApiKeys: 导出（不包含 API Keys）
-  recoveryTitle: 恢复选项
+  title: 应用运行异常
+  description: 已切入恢复模式。建议先行导出当前配置，再重置并重试。
+  backupTitle: 导出当前配置（建议）
+  exportWithApiKeys: 导出（含 API 密钥）
+  exportWithoutApiKeys: 导出（不含 API 密钥）
+  recoveryTitle: 恢复操作
   refreshPage: 刷新页面
-  resetAction: 重置为默认设置
-  resetSuccess: 恢复完成，设置已重置
-  resetFailed: 恢复失败，无法重置设置
-  errorDetails: 错误详情
+  resetAction: 还原默认配置
+  resetSuccess: 已还原默认配置
+  resetFailed: 还原失败，请重试
+  errorDetails: 异常详情
   resetDialog:
-    title: 确认重置设置？
-    description: 默认设置将覆盖当前配置。
-    confirm: 重置
+    title: 确认还原默认配置？
+    description: 默认配置将覆写当前全部设置。
+    confirm: 确认还原
     cancel: 取消
 options:
-  loading: 正在加载设置…
-  skipToContent: 跳到主要内容
+  loading: 加载配置中…
+  skipToContent: 跳转至正文
   home:
     navTitle: 概览
     title: 汪凝眉
-    description: 当前翻译配置与常用设置入口。
+    description: 核心配置与常用功能总览。
     heroTitle: 相知无远近，万里尚为邻。
-    providersDescription: 翻译与 AI 服务配置。API 密钥仅保存在当前浏览器。
-    translationDescription: 阅读模式、翻译范围、显示样式、提示词与请求限制。
-    preferenceDescription: 外观、界面语言、生效网站与本地配置备份。
+    providersDescription: 配置翻译引擎与模型接口，密钥仅存于本地浏览器。
+    translationDescription: 阅读模式、翻译范围、译文排版、提示词与请求策略。
+    preferenceDescription: 界面风格、生效范围、快捷键与配置备份。
     sidebarTagline: 网页翻译
   batchSavings:
-    savedCost: 约省 $1% API 费用
+    savedCost: 约省 $1% API 用量
   commandPalette:
-    placeholder: 搜索设置…
-    noResults: 未找到设置
+    placeholder: 搜索设置项…
+    noResults: 无匹配设置项
   sidebar:
     settings: 设置
     features: 功能
     product: 产品
-  tools:
-    translationHub: 翻译中心
-  product:
-    roadmap: 路线图
-  helpAndCommunity:
-    title: 帮助与社区
-    pageDescription: 使用说明、问题反馈与社区入口。
-    help:
-      title: 帮助
-    tutorial:
-      title: 使用教程
-      description: 阅读文档，了解各项功能与配置方法
-    email:
-      title: 邮件联系
-      description: 通过 contact@readfrog.app 直接联系团队
-    featureRequest:
-      title: 功能建议
-      description: 提交功能建议并参与优先级投票
-    bugReport:
-      title: 报告问题
-      description: 提交并跟踪问题工单
-    community:
-      title: 社区
-    discord:
-      title: Discord
-      description: 与团队和其他用户实时交流
-    wechat:
-      title: 微信群
-      description: 扫描二维码进入微信讨论群
-      qrCodeAlt: 微信二维码
   apiProviders:
     title: API 提供商
-    pageDescription: 配置网页翻译使用的服务；API 密钥只保存在当前浏览器。
-    description: 添加翻译服务，支持常用 AI 提供商、OpenAI 兼容接口与本地模型。
+    pageDescription: 管理翻译与大语言模型服务，密钥仅存储于本地浏览器。
+    description: 接入主流大语言模型、OpenAI 兼容接口及本地推理服务。
     setupGuide:
-      eyebrow: 初次配置
-      title: 添加翻译服务
-      description: 完成服务选择、连接配置和可用性测试后，设为网页翻译服务。
-      localOnly: 密钥只保存在当前浏览器中
-      choose: 选择服务
-      configure: 填写配置
-      activate: 测试并使用
-      select: 选择
-      selected: 已选择 · 请继续向下配置
-      configured: 已添加
-      active: 正在使用
-      needsConfiguration: 完成连接配置
-      configurationDescription: 填写 API 密钥、接口地址和模型，并测试连接可用性。
-      readyTitle: 配置已填写
-      readyDescription: 测试连接，以确认密钥、接口地址和模型可用。
-      configureAction: 打开配置
-      activateAction: 用于网页翻译
-      reviewAction: 检查配置
+      eyebrow: 快速引导
+      title: 接入翻译服务
+      description: 选定服务、填入凭证并通过连通性校验后，即可设为默认网页翻译引擎。
+      localOnly: 密钥仅存于本地浏览器
+      choose: 选定服务
+      configure: 配置凭证
+      activate: 校验并启用
+      select: 选用
+      selected: 已选定 · 请完善下方参数
+      configured: 已接入
+      active: 当前启用
+      needsConfiguration: 完善连接参数
+      configurationDescription: 填入 API 密钥、接口地址与模型标识，并发起连通性校验。
+      readyTitle: 参数已就绪
+      readyDescription: 发起连通性校验，确认密钥、接口与模型响应正常。
+      configureAction: 配置参数
+      activateAction: 设为网页翻译引擎
+      reviewAction: 核对配置
       providers:
         deepseek: DeepSeek 提供的中文与多语言模型服务。
         openai: OpenAI 提供的通用语言模型服务。
@@ -236,30 +177,30 @@ options:
       delete: 删除
       deleteDialog:
         title: 删除提供商？
-        description: 删除后无法恢复。相关功能将改用其他可用提供商。
+        description: 此操作不可撤销，关联功能将自动切换至其他可用服务。
         confirm: 删除
         cancel: 取消
-      atLeastOneLLMProvider: 至少需要一个 LLM 翻译提供商。
-      providerInUseCannotDisable: '无法禁用 "$1"，它当前正被 $2 个功能使用。'
-      duplicateProviderName: '重复的提供商名称 "$1"'
+      atLeastOneLLMProvider: 至少需保留一个大语言模型提供商。
+      providerInUseCannotDisable: 「$1」正被 $2 项功能占用，暂不可停用。
+      duplicateProviderName: 提供商名称「$1」已存在
       defaultProvider:
-        translate: 设为默认翻译提供商
+        translate: 设为默认翻译引擎
       models:
         translate:
           title: 翻译模型
           customTitle: 自定义翻译模型
-          placeholder: 选择一个模型
-        fetchModels: 获取可用模型
-        fetchError: 获取模型失败
+          placeholder: 请选择模型
+        fetchModels: 拉取可用模型
+        fetchError: 模型列表拉取失败
         clickToRetry: 点击重试
-        noModels: 没有可用的模型
+        noModels: 暂无可用模型
         selectModel: 选择模型
-        apiKeyRequired: 请先添加 API 密钥
-        searchModels: 搜索模型…
-        noModelsFound: 未找到模型
+        apiKeyRequired: 请先配置 API 密钥
+        searchModels: 检索模型…
+        noModelsFound: 未匹配到模型
         label: 模型
-        enterCustomModel: 输入自定义模型名称
-      advancedOptions: 高级选项
+        enterCustomModel: 输入自定义模型标识
+      advancedOptions: 高级参数
       providerSettingLabels:
         region: 区域
         apiMode: API 模式
@@ -269,13 +210,13 @@ options:
         responses: Responses API
         chatCompletions: Chat Completions
       temperature: 温度
-      temperatureHint: 控制响应的随机性。较低的值（0）更确定性，较高的值更具创造性。范围因提供商而异。留空则使用提供商默认值。
+      temperatureHint: 调节生成离散度：趋近 0 更为严谨稳定，偏高则更具发散性；留空沿用服务默认。
       reasoning:
         title: 推理
       headers: 请求头
-      headersHint: 创建 AI 提供商客户端时发送的自定义 HTTP 请求头。留空则使用提供商默认值；填写 {} 可禁用默认值。
+      headersHint: 初始化客户端时附加的自定义 HTTP 请求头；留空沿用默认，填入 {} 可禁用默认头。
       providerOptions: 提供商选项
-      providerOptionsHint: 用于非标准 API 功能（如思考或推理模式）的提供商特定选项。详情请参阅 Vercel AI SDK 或服务提供商的官方文档。
+      providerOptionsHint: 用于深度思考或推理模式等扩展 API 参数，具体字段请查阅对应官方文档。
       providerOptionsDocsLink: 查看提供商文档
       providerOptionsRecommendationTrigger: 查看推荐的提供商选项
       providerOptionsRecommendationTitle: 检测到推荐的提供商选项
@@ -285,7 +226,6 @@ options:
       invalidJson: JSON 格式无效
     providers:
       name:
-        builtInAi: 内置 AI
         customChatComplete: 自定义 Chat Complete
         customResponses: 自定义 Responses
       attribution:
@@ -326,57 +266,55 @@ options:
       showAPIKey: 显示 API Key
     howToConfigure: 配置说明
     testConnection:
-      button: 测试连接
-      retest: 重新测试
-      testing: 测试中…
-      success: 成功
+      button: 校验连通性
+      retest: 重新校验
+      testing: 校验中…
+      success: 通过
       failed: 失败
-      slow: 响应较慢
-      readyTitle: 配置可进行连接测试
-      readyDescription: 发送一条简短测试文本，验证接口和模型是否能够完成翻译。
-      testingTitle: 正在连接翻译服务
-      testingDescription: 正在发送测试请求，请稍候。
-      successTitle: 连接成功
-      slowTitle: 连接成功，响应时间较长
-      duration: 测试请求耗时 $1。网页翻译速度还受文本长度影响。
-      errorDetails: 查看原始错误
+      slow: 响应偏慢
+      readyTitle: 参数齐备，可校验连通性
+      readyDescription: 发送短句以验证接口连通性与模型响应。
+      testingTitle: 正在校验翻译服务
+      testingDescription: 正在发起测试请求，请稍候。
+      successTitle: 连通性校验通过
+      slowTitle: 连通正常，响应耗时较长
+      duration: 校验耗时 $1；实际译速受篇幅及网络环境影响。
+      errorDetails: 原始异常信息
       readiness:
-        missingApiKeyTitle: 缺少 API Key
-        missingApiKeyDescription: 填写服务商提供的密钥后才能测试连接。
+        missingApiKeyTitle: 缺少 API 密钥
+        missingApiKeyDescription: 请先填入有效密钥以发起连通性校验。
         missingEndpointTitle: 缺少接口地址
-        missingEndpointDescription: 填写完整的 HTTP 或 HTTPS 接口地址，例如以 /v1 结尾的兼容地址。
-        invalidEndpointTitle: 接口地址格式不正确
-        invalidEndpointDescription: 请检查协议、域名和路径，仅支持 HTTP 或 HTTPS 地址。
+        missingEndpointDescription: 请填写完整 HTTP / HTTPS 接口地址（例如以 /v1 结尾）。
+        invalidEndpointTitle: 接口地址格式有误
+        invalidEndpointDescription: 请核对协议、域名与路径，仅支持 HTTP 或 HTTPS 协议。
         placeholderEndpointTitle: 请替换示例接口地址
-        placeholderEndpointDescription: 当前为示例地址，请填写服务商提供的实际接口。
-        missingModelTitle: 缺少模型名称
-        missingModelDescription: 模型为必填项，可从列表选择或填写服务商支持的模型 ID。
+        placeholderEndpointDescription: 当前仍为示例占位地址，请替换为实际服务接口。
+        missingModelTitle: 缺少模型标识
+        missingModelDescription: 请从列表选定或手动填入服务商支持的模型标识。
       failures:
-        authenticationTitle: 密钥验证失败
-        authenticationDescription: 检查 API Key 是否正确、有效，并具有调用该模型的权限。
-        endpointTitle: 无法连接接口
-        endpointDescription: 检查 Base URL、服务是否在线，以及浏览器是否允许访问该地址。
+        authenticationTitle: 密钥鉴权失败
+        authenticationDescription: 请核对 API 密钥有效性及该模型的调用权限。
+        endpointTitle: 接口不可达
+        endpointDescription: 请检查 Base URL、服务在线状态及网络访问策略。
         modelTitle: 模型不可用
-        modelDescription: 检查模型 ID 是否准确，以及当前密钥是否拥有该模型权限。
-        rateLimitTitle: 服务暂时拒绝了请求
-        rateLimitDescription: 可能达到频率或额度限制，请检查余额并稍后重试。
+        modelDescription: 请确认模型标识准确无误，且当前密钥具备调用权限。
+        rateLimitTitle: 请求频率受限
+        rateLimitDescription: 已触发频控或额度上限，请核查余额后稍候重试。
         timeoutTitle: 请求超时
-        timeoutDescription: 服务没有在预期时间内响应，可稍后重试或检查服务状态。
-        unknownTitle: 连接测试失败
-        unknownDescription: 服务返回了未识别的错误，请展开原始错误进一步检查。
+        timeoutDescription: 服务响应超时，请检查网络状况或稍后重试。
+        unknownTitle: 校验失败
+        unknownDescription: 服务返回未知异常，请展开原始异常信息进一步排查。
     featureProviders:
-      title: 功能提供商
-      description: 各项功能使用的提供商。
+      title: 功能引擎分配
+      description: 为各项翻译场景指派专属服务商。
       features:
         translate: 网页翻译
         selectionToolbar_translate: 划词翻译
         inputTranslation: 输入框翻译
-        videoSubtitles: 视频字幕
       descriptions:
-        translate: 翻译整个网页，双语对照或直接替换原文。
-        selectionToolbar_translate: 通过划词工具栏翻译选中的文本。
-        inputTranslation: 在发送前翻译输入框中的内容。
-        videoSubtitles: 翻译视频播放器中随播放出现的字幕。
+        translate: 整页双语对照或纯译文呈现。
+        selectionToolbar_translate: 划选网页文本时的即时译文服务。
+        inputTranslation: 发送前即时转译输入框文本。
     languageDetection:
       title: 语言检测
       description: 影响自动翻译语言检测、跳过语言检测和朗读语音选择的准确性。
@@ -401,45 +339,48 @@ options:
     duplicate: 该模式已在列表中
   preference:
     title: 偏好设置
-    pageDescription: 界面外观、扩展生效范围与配置管理。
+    pageDescription: 界面风格、生效范围与配置管理。
     appearanceAndLanguage:
       title: 外观与语言
       theme:
-        title: 主题
-        description: 界面的明暗显示模式。
+        title: 明暗模式
+        description: 切换浅色、深色或随系统自适应。
         system: 跟随系统
         light: 浅色
         dark: 深色
       themePreset:
         title: 界面风格
-        description: 界面配色与视觉质感，不影响网页译文颜色。
+        description: 设定界面色彩与材质氛围，独立于网页译文色值。
         paper:
           title: 宣纸松烟
-          description: 米白纸色、松青主色与朱砂强调色。
+          description: 温润纸色、松青侧栏与朱砂点缀。
         moon:
-          title: 月白天青
-          description: 月白底色、灰蓝主色与低对比度边界。
+          title: 月白青玉
+          description: 汝窑天青、深海青玉与清透鎏金高光。
         mono:
           title: 素简黑白
-          description: 中性灰阶、简化装饰与清晰分隔线。
+          description: 浅色轻盈素白、深色曜石极简。
+        dawn:
+          title: 暮山暖陶
+          description: 温润陶红、暮紫侧栏与柔和杏金光晕。
       interfaceLanguage:
         title: 界面语言
-        description: 扩展界面语言，独立于浏览器语言。
+        description: 指定扩展界面语种，独立于浏览器默认设置。
         auto: 自动（跟随浏览器）
     extensionActivation:
-      title: 扩展激活
-      description: 扩展生效范围：全部网站或指定网站。
-      manageSites: 管理网站
+      title: 生效范围
+      description: 管控扩展运行域：全站生效或限定指定站点。
+      manageSites: 管理站点
       mode:
-        title: 激活模式
-        description: 黑名单模式排除指定网站；白名单模式仅在指定网站运行。
-        blacklist: 仅在列出的站点禁用
-        whitelist: 仅在列出的站点运行
+        title: 生效模式
+        description: 黑名单排除所列站点；白名单仅在所列站点运行。
+        blacklist: 黑名单 · 仅所列站点停用
+        whitelist: 白名单 · 仅所列站点生效
       patterns:
-        enterUrlPattern: 输入 URL 模式（例如 example.com）
+        enterUrlPattern: 输入 URL 模式（如 example.com）
         urlPattern: URL 模式
     config:
-      title: 配置
+      title: 配置管理
       googleDrive:
         title: Google Drive 云端同步
         description: 根据修改时间在本地与云端之间同步最新配置。
@@ -488,62 +429,62 @@ options:
             description: 请处理以下配置差异：
           moreErrors: 另有 $1 个错误
       manualSync:
-        title: 手动配置同步
-        description: 将当前设置导出为文件，或从文件导入设置。
+        title: 导入与导出
+        description: 将本地配置归档导出，或由配置文件还原。
         import: 导入
         export: 导出
-        importSuccess: 配置导入成功
-        exportSuccess: 配置导出成功
+        importSuccess: 配置已导入
+        exportSuccess: 配置已导出
         importError: 导入失败
         exportOptions:
-          title: 选择导出选项
-          description: 导出文件可包含 API 密钥；含密钥文件仅应保存在可信设备中。
-          includeAPIKeys: 包含 API Keys
-          excludeAPIKeys: 不包含 API Keys
+          title: 导出范围
+          description: 可按需包含 API 密钥；含密钥文件请妥善存于可信设备。
+          includeAPIKeys: 含 API 密钥
+          excludeAPIKeys: 不含 API 密钥
           cancel: 取消
       viewConfig:
-        open: 打开配置
-        title: 配置
-        description: 当前配置的原始 JSON 数据。
+        open: 检视 JSON
+        title: 原始配置
+        description: 检视当前配置的原始 JSON 结构。
       backup:
-        title: 配置备份
-        description: 配置变更后每小时自动备份，最多保留 $1 个版本。
-        loading: 正在加载备份…
-        backupNow: 立即备份
-        backingUp: 正在备份…
-        backupSuccess: 备份创建成功
-        restoreSuccess: 配置恢复成功
+        title: 历史快照
+        description: 配置变动后按小时自动快照，至多留存 $1 份历史版本。
+        loading: 加载快照中…
+        backupNow: 立即快照
+        backingUp: 创建快照中…
+        backupSuccess: 快照已创建
+        restoreSuccess: 配置已还原
         empty:
-          title: 暂无可用备份
-          description: 首次配置变更后将按小时创建备份。
+          title: 暂无历史快照
+          description: 首次变更配置后将按小时自动生成快照。
         item:
           extensionVersion: 扩展版本：
-          schemaVersion: 配置版本：
-          restore: 恢复
+          schemaVersion: 结构版本：
+          restore: 还原
           export: 导出
           delete: 删除
         restore:
-          title: 恢复配置备份？
-          description: 恢复前自动备份当前配置；超过数量上限后删除最早版本。
+          title: 还原此快照？
+          description: 还原前将自动留存当前配置快照；超出上限时自动清理最早版本。
           cancel: 取消
-          confirm: 恢复
+          confirm: 确认还原
         delete:
-          title: 删除备份？
-          description: 此备份将被永久删除，且无法恢复。
+          title: 删除此快照？
+          description: 该快照将被永久移除且不可恢复。
           cancel: 取消
           confirm: 删除
       reset:
-        title: 恢复默认配置
-        description: 清除所有自定义设置并恢复默认值。
-        resetting: 正在恢复…
-        success: 已恢复默认设置
-        failed: 无法恢复默认设置，请重试
+        title: 还原默认配置
+        description: 清空全部自定义项并还原初始配置。
+        resetting: 还原中…
+        success: 已还原默认配置
+        failed: 还原失败，请重试
         dialog:
-          title: 恢复默认配置
+          title: 还原默认配置
           trigger: 重置配置
-          confirm: 确认
+          confirm: 确认重置
           cancel: 取消
-          description: 所有自定义设置都将被清除，且无法撤销。
+          description: 将清空全部自定义配置且不可撤销，请谨慎确认。
     userExperience:
       title: 使用体验
       beta:
@@ -555,424 +496,167 @@ options:
         description: 匿名使用数据收集，不包含网页正文、译文或 API 密钥。
   shortcuts:
     title: 快捷键
-    pageDescription: 网页翻译与阅读操作的快捷键。
-    setShortcut: 设置快捷键
+    pageDescription: 自定义整页翻译、阅读模式与快捷操作热键。
+    setShortcut: 设定快捷键
     pageTranslation:
       title: 网页翻译
-      description: 启动或停止当前网页翻译。
+      description: 启停当前页面的整页翻译。
     translationMode:
-      title: 翻译模式
-      description: 切换页面译文的显示模式。
+      title: 阅读模式
+      description: 切换双语对照与仅显译文模式。
     selectionTranslation:
       title: 划词翻译
-      description: 翻译当前选中的文本。
+      description: 即时转译当前选区文本。
     subtitlesToggle:
       title: 字幕翻译
-      description: 开启或关闭视频字幕翻译。
+      description: 启停视频字幕翻译。
     nodeTranslation:
       title: 段落翻译
-      description: 悬停或长按时翻译当前段落。
-  overlayTools:
-    title: 悬浮工具
+      description: 指针悬停或长按时即译所在段落。
   inputTranslation:
     title: 输入框翻译
-    pageDescription: 在网页输入框中连续按三次空格，将整段文字翻译成指定语言。
+    pageDescription: 于网页输入框内连按三下空格，即时转译整段文本。
     guide:
-      title: 使用方法
+      title: 操作指引
       steps:
         write:
-          title: 写完内容
-          description: 在聊天、评论或邮件等普通输入框中完成文本输入。
+          title: 键入文本
+          description: 在聊天、评论或邮件等常规输入区域完成撰写。
         trigger:
-          title: 三击空格
-          description: 连续按三次空格，触发输入框全文翻译。
+          title: 三击触发
+          description: 短时连按三次空格，即刻启动全文转译。
         review:
-          title: 检查后发送
-          description: 译文替换原内容后，检查结果并手动发送。
-      note: 首次使用请先确认下方语言方向。不会自动发送；普通输入框可用 Ctrl+Z 恢复原文。密码、验证码、支付信息和代码编辑器不会被翻译。
+          title: 审校发送
+          description: 译文就位替换原文，确认无误后手动提交。
+      note: 初次使用请确认下方译向。转译后不会自动发送，常规输入框支持 Ctrl+Z 撤销；密码、验证码、支付字段及代码编辑器默认免译。
     feedback:
-      noResult: 未得到译文，请检查输入语言与目标语言是否相同
-      failed: 输入框翻译失败，请检查翻译服务配置后重试
+      noResult: 未返回译文，请核对源语言与目标语言是否一致
+      failed: 输入框转译失败，请检查翻译服务配置后重试
     trigger:
-      title: 开启与触发
+      title: 启用与触发
       enable:
         title: 启用输入框翻译
-        description: 启用普通输入框的三击空格全文翻译。
+        description: 为常规输入框开启三击空格全文转译。
       threshold:
-        title: 三击间隔
-        description: 相邻空格按键允许的最大间隔。数值越大越易触发，也可能增加误触。
-        error: 请输入 $1 到 $2 之间的数值
+        title: 三击判定间隔
+        description: 相邻空格键的最大判定间隔；偏大更灵敏，偏小可减少误触。
+        error: 请输入 $1 至 $2 之间的数值
     languages:
-      title: 翻译语言
+      title: 译向配置
       pair:
         title: 语言方向
-        description: 输入文本的源语言与目标语言，可沿用网页翻译语言配置。
+        description: 指定输入文本的源语与目标语，可沿用网页翻译配置。
       sourceCode: 网页源语言
       targetCode: 翻译目标语言
       cycle:
-        title: 每次翻译时交换方向
-        description: 每次翻译后交换源语言与目标语言，用于双向翻译。
-  floatingButton:
-    title: 悬浮按钮
-    pageDescription: 悬浮按钮的位置、点击操作与禁用网站。
-    demoImageAlt: 悬浮按钮演示
-    enable:
-      title: 启用悬浮按钮
-      description: 在网页中显示扩展功能入口。
-    display:
-      title: 显示
-      side:
-        title: 按钮位置
-        description: 悬浮按钮的页面停靠位置。
-        left: 左侧
-        right: 右侧
-      disabledSites:
-        title: 禁用网站
-        description: 不显示悬浮按钮的网站范围。
-        enterUrlPattern: 输入网址模式
-        urlPattern: 网址模式
-    clickAction:
-      title: 点击行为
-      description: 点击悬浮按钮时执行的操作。
-      panel: 打开侧边栏
-      translate: 切换页面翻译
-    closeMenu:
-      disableForSite: 当前网站禁用
-      disableGlobally: 全局禁用
-    tooltips:
-      togglePageTranslation: 切换页面翻译
-      floatingButtonOptions: 悬浮按钮选项
-      lockPosition: 锁定位置
-      unlockPosition: 解锁位置
-      settings: 设置
-      feedback: 发送反馈
+        title: 双向循环切换
+        description: 每次转译后自动互换源语与目标语，便于双语往复沟通。
   selectionToolbar:
-    focusedDescription: 划词翻译的启用状态、翻译服务与禁用网站。
+    focusedDescription: 配置划词翻译的启用状态、翻译引擎与豁免站点。
     title: 划词工具栏
-    pageDescription: 划词工具栏的操作项目与生效网站。
-    demoImageAlt: 选择工具栏演示
+    pageDescription: 管理划词交互功能与生效范围。
+    demoImageAlt: 划词交互预览
     enable:
       title: 启用划词工具栏
-      description: 选中网页文字时显示工具栏，用于翻译、朗读或运行 AI 指令。
+      description: 划选网页文本时浮现快捷工具栏，即点即译。
     actions:
-      title: 操作
+      title: 工具栏操作
       translate:
-        title: 翻译
-        description: 工具栏中的文本翻译操作。
-      speak:
-        title: 朗读
-        description: 工具栏中的选中文本朗读操作。
-      saveSuggestion:
-        title: 保存建议
-        description: 划词翻译完成后，使用 AI 推荐可保存到笔记库的词条。
-        action: 指令
-        actionDescription: 用于生成保存建议的指令
+        title: 即时翻译
+        description: 于划词工具栏中提供选区翻译入口。
     display:
-      title: 显示
+      title: 外观与范围
       opacity:
-        title: 透明度
-        description: 划词工具栏及展开面板的透明度。
+        title: 不透明度
+        description: 调节划词工具栏及译文浮层的不透明度。
       disabledSites:
-        title: 禁用网站
-        description: 不显示划词工具栏的网站范围。
-        enterUrlPattern: 输入网址模式
-        urlPattern: 网址模式
+        title: 豁免站点
+        description: 在所列站点内屏蔽划词工具栏。
+        enterUrlPattern: 输入站点匹配模式
+        urlPattern: 站点模式
     closeMenu:
-      disableForSite: 当前网站禁用
-      disableGlobally: 全局禁用
+      disableForSite: 此站停用
+      disableGlobally: 全局停用
     errors:
       customActionFailed: 自定义操作失败
-      customActionFailedFallback: 自定义操作请求失败
+      customActionFailedFallback: 自定义操作请求异常
       actionUnavailable: 所选操作不可用
-      missingSelection: 没有可用的选中文本
-      providerDisabled: 所选提供商已被禁用
-      providerUnavailable: 所选提供商不可用
-    customActions:
-      title: 自定义 AI 指令
-      pageDescription: 创建提示词，并通过划词工具栏对选中文本运行。
-      description: 划词工具栏中的结构化 AI 操作。
-      configTitle: 指令配置
-      builtIn: 内置
-      add: 添加 AI 指令
-      edit: 编辑 AI 指令
-      empty: 暂无自定义 AI 指令
-      noEnabledLlmProvider: 请先启用至少一个 LLM 提供商后再创建自定义 AI 指令
-      form:
-        name: 名称
-        customize: 定制化
-        customizeTooltip: 内置指令不可直接编辑；创建副本后可修改提示词。
-        icon: 图标
-        iconField:
-          chooseAriaLabel: 选择图标
-          chooseTitle: 选择图标
-          inputPlaceholder: 输入图标名称
-          helpAriaLabel: 更多图标帮助
-          helpTitle: 没找到想要的图标？
-          helpStepBrowsePrefix: "在 "
-          helpStepBrowseSuffix: " 浏览图标"
-          helpStepCopyPrefix: 复制图标名称，例如
-          helpStepCopySuffix: ，然后粘贴到输入框中。
-        provider: 提供商（需支持结构化输出）
-        selectProvider: 选择提供商
-        systemPrompt: 系统提示词
-        prompt: 提示词
-        outputSchema: 输出 Schema
-        addField: 添加字段
-        fieldName: 字段名
-        fieldType: 字段类型
-        fieldDescription: 描述
-        fieldDescriptionPlaceholder: 说明字段内容…
-        fieldSpeaking: 启用朗读
-        actions: 操作
-        cancel: 取消
-        save: 保存
-        defaultFieldName: 结果
-        fieldNamePlaceholder: 字段名
-        autoFieldPrefix: 字段
-        addFieldDialog:
-          title: 添加输出字段
-        editFieldDialog:
-          title: 编辑输出字段
-          save: 保存
-        deleteFieldDialog:
-          title: 删除输出字段？
-          description: 此输出字段将被移除。
-          confirm: 删除
-          cancel: 取消
-        notebase:
-          title: 笔记库连接
-          description: 将指令的结构化结果保存到远程笔记库。
-          loginRequiredTitle: 登录后才能配置笔记库
-          loginRequiredDescription: 登录 readfrog.app 后可选择笔记库并配置字段映射。
-          loginRequiredConnectedDescription: 当前连接属于下方账号。登录原账号可恢复字段映射；更换账号后，创建或连接笔记库将清除原映射。
-          loginAction: 去登录
-          connectedAccountLabel: 已连接账号
-          currentAccountLabel: 当前账号
-          unknownConnectedAccount: 未知账号
-          tableLabel: 笔记库
-          tablePlaceholder: 选择一个笔记库
-          tableClearOption: 不连接笔记库
-          clearConnectionAction: 清空连接
-          refreshAction: 刷新
-          emptyTitle: 暂无笔记库
-          emptyDescription: 请先在 readfrog.app 创建笔记库，再配置字段映射。
-          openNotebaseAction: 打开笔记库
-          accessDeniedTitle: 无法访问笔记库
-          accessDeniedDescription: 当前账号没有权限加载笔记库数据。
-          listErrorTitle: 加载笔记库失败
-          listErrorDescription: 请稍后重试。
-          accountMismatchTitle: 笔记库连接属于其他账号
-          accountMismatchDescription: 当前连接属于下方账号。可清除连接，或改用当前账号有权访问的笔记库。
-          tableUnavailableTitle: 选中的笔记库已不可用
-          tableUnavailableDescription: 笔记库不存在或当前账号无权访问。可清除连接或重新选择笔记库。
-          tableUnavailableOption: 不可用
-          schemaErrorTitle: 加载笔记库 schema 失败
-          schemaErrorDescription: 请稍后重新加载。
-          schemaLoading: 正在加载笔记库 Schema…
-          mappingsLabel: 字段映射
-          mappingsEmpty: 暂无字段映射。
-          addMappingAction: 添加映射
-          removeMappingAction: 删除映射
-          localFieldLabel: 指令字段
-          localFieldPlaceholder: 选择一个指令字段
-          remoteFieldLabel: 笔记库字段
-          remoteFieldPlaceholder: 选择一个笔记库字段
-          columnUnavailableOption: 已删除
-          invalidMappingsTitle: 字段映射无效
-          invalidMappingsDescription: 无效映射将保留，但必须修复后才能保存到笔记库。
-          mappingMissingLocal: 对应的指令字段不存在。
-          mappingMissingRemote: 对应的笔记库字段不存在。
-          mappingMissingSchema: 加载笔记库 Schema 后方可验证映射。
-          mappingIncompatible: 字段类型不兼容。
-        tokens:
-          selection: 选中的文本内容
-          paragraphs: 与选区相交的段落内容，会以空行拼接，传给自定义 AI 指令时会截断到前 2000 个字符
-          targetLanguage: 用户的目标语言
-          webTitle: 网页标题
-          webContent: 当前网页提取出的正文内容（截断到前 2000 个字符）
-        delete: 删除
-        deleteDialog:
-          title: 删除自定义 AI 指令？
-          description: 此操作无法撤销。
-          confirm: 删除
-          cancel: 取消
-      templates:
-        dialogTitle: 选择模板
-        dialogDescription: 通过模板或空白配置创建 AI 指令。
-        dictionary:
-          name: 词典
-          description: 生成包含音标、词性和语境翻译的词典条目。
-          systemPrompt: |-
-            你是一个面向语言学习者的词典助手。
-
-            ## 目标
-            根据给定的词语及其周围段落，生成简洁的词典条目，匹配所需的输出对象。
-
-            ## 规则
-            1. 聚焦于最匹配所提供段落内容的含义。
-            2. 将词条规范化为其基本/标准形式。
-            3. 保持释义精确且适合学习者。
-            4. “句子”字段只提取所提供段落中包含选中词语的完整句子，不要包含前后句。
-            5. “句子翻译”字段只翻译所提取的句子。
-            6. 音标必须使用该语言的标准标注（如英语用 IPA，中文用拼音，日语用罗马字）。
-            7. 词性使用英文（noun, verb, adjective 等）。
-            8. 难度必须是 CEFR 等级（A1, A2, B1, B2, C1, 或 C2）。
-            9. 如果某个字段未知，返回空字符串而非猜测。
-            10. 除非需要保留原文形式，所有文本字段均使用 {{targetLanguage}} 作答。
-
-            ## 示例
-
-            ### 示例 1
-            输入：Selection="blossoms", Paragraphs="Spring arrives quietly in the park. The ephemeral beauty of cherry blossoms reminds us to cherish each moment. Families and friends gather beneath the trees.", 目标语言=中文
-
-            输出：
-            - 词条：blossom
-            - 音标：/ˈblɒs.əm/
-            - 词性：noun
-            - 句子：The ephemeral beauty of cherry blossoms reminds us to cherish each moment.
-            - 释义：花；花朵（尤指果树的花）
-            - 句子翻译：樱花短暂的美丽提醒我们珍惜每一刻。
-            - 难度：B2
-
-            ### 示例 2
-            输入：Selection="感動", Paragraphs="この映画はつまらないと思ったけど、最後は感動した。", 目标语言=英语
-
-            输出：
-            - 词条：感動
-            - 音标：kandou
-            - 词性：noun
-            - 句子：この映画はつまらないと思ったけど、最後は感動した。
-            - 释义：Being deeply moved; emotional touch
-            - 句子翻译：I thought this movie was boring, but the ending was moving.
-            - 难度：B1
-          prompt: |-
-            ## 输入
-            选中文本：{{selection}}
-            段落内容：{{paragraphs}}
-            目标语言：{{targetLanguage}}
-          fieldTerm: 词条
-          fieldTermDescription: 选中词条的基本/标准词元形式。
-          fieldPhonetic: 音标
-          fieldPhoneticDescription: 该语言的标准音标（如英语用 IPA，中文用拼音，日语用罗马字）。
-          fieldPartOfSpeech: 词性
-          fieldPartOfSpeechDescription: 语法类别（如 noun、verb、adjective）。
-          fieldSentence: 句子
-          fieldSentenceDescription: 提取上方段落中包含选中词语的完整句子，不要包含前后句。
-          fieldDefinition: 释义
-          fieldDefinitionDescription: 针对语境含义的一条简洁释义。
-          fieldSentenceTranslation: 句子翻译
-          fieldSentenceTranslationDescription: 只翻译提取出的句子。
-          fieldDifficulty: 难度
-          fieldDifficultyDescription: 预估 CEFR 难度等级：A1、A2、B1、B2、C1 或 C2。
-        improveWriting:
-          name: 写作改进
-          description: 分析写作问题并生成修订版本。
-          systemPrompt: |-
-            你是一个面向语言学习者的写作助手。
-
-            ## 目标
-            根据选中的文本及其周围段落，分析写作问题并给出改进版本。
-
-            ## 语言规则（必须遵守）
-            1. 检测 Selection 的原文语言，记为 {{originLanguage}}。
-            2. “错误分析”字段必须使用 {{targetLanguage}}。
-            3. “改进版本”字段必须保持 {{originLanguage}}。
-            4. 除非 {{originLanguage}} 就是 {{targetLanguage}}，否则不要把”改进版本”翻译成 {{targetLanguage}}。
-
-            ## 写作规则
-            1. 识别语法、拼写、标点和用词错误。
-            2. 保持改写自然，尽量保留作者原意和语气。
-            3. 如果没有明显错误，请在”错误分析”中明确说明，并给出轻度润色后的”改进版本”。
-            4. “改进版本”应简洁、可直接使用。
-
-            ## 示例
-            示例 A：
-            - Selection: “He go to school yesterday, and he don't finish his homework.”
-            - 检测到 {{originLanguage}}: 英文
-            - {{targetLanguage}}: 中文
-            - 错误分析（中文 — {{targetLanguage}}）: 存在主谓一致和时态错误：go 应改为 went，don't 应改为 didn't，finish 应改为 finish 的过去时语境搭配。
-            - 改进版本（英文 — {{originLanguage}}）: He went to school yesterday, and he didn't finish his homework.
-
-            示例 B：
-            - Selection: “昨日私は友達に会いて、一緒に映画を見るました。”
-            - 检测到 {{originLanguage}}: 日文
-            - {{targetLanguage}}: 英文
-            - 错误分析（英文 — {{targetLanguage}}）: There are verb conjugation errors: “会いて” should be “会って” (te-form of 会う), and “見るました” should be “見ました” (past tense of 見る in masu-form).
-            - 改进版本（日文 — {{originLanguage}}）: 昨日私は友達に会って、一緒に映画を見ました。
-          prompt: |-
-            ## 输入
-            选中文本：{{selection}}
-            段落内容：{{paragraphs}}
-            目标语言：{{targetLanguage}}
-          fieldErrorAnalysis: 错误分析
-          fieldErrorAnalysisDescription: 用 {{targetLanguage}} 解释选中文本中的语法、拼写、标点和用词问题。
-          fieldImprovedVersion: 改进版本
-          fieldImprovedVersionDescription: 基于原文语言给出的选中文本修正与改进版本。
-        blank:
-          name: 空白
-          description: 创建无预设内容的 AI 指令。
-      errors:
-        nameRequired: 名称不能为空
-        duplicateName: '重复的指令名称 "$1"'
-        invalidIcon: Iconify 图标字符串格式无效
-        providerRequired: 请选择一个已启用的 LLM 提供商
-        outputSchemaRequired: 至少需要一个输出字段
-        fieldKeyRequired: 字段名不能为空
-        duplicateFieldKey: 字段名不能重复
+      missingSelection: 未检测到选中文本
+      providerDisabled: 所选服务商已停用
+      providerUnavailable: 所选服务商不可用
   contextMenu:
     title: 右键菜单
-    pageDescription: 浏览器右键菜单中的网页翻译入口。
-    demoImageAlt: 右键菜单演示
+    pageDescription: 管理浏览器右键菜单中的网页翻译入口。
+    demoImageAlt: 右键菜单预览
     enable:
       title: 启用右键翻译
-      description: 在浏览器右键菜单中显示“翻译为目标语言”。
+      description: 于浏览器右键菜单中呈现「翻译为目标语言」入口。
   translation:
     title: 网页翻译
-    pageDescription: 网页翻译的显示方式、内容范围与请求策略。
+    pageDescription: 设定整页翻译的阅读模式、内容范围、排版样式与请求策略。
     preference:
-      title: 基础设置
+      title: 基础配置
       translationMode:
         title: 翻译模式
-        description: 译文显示方式：双语对照或仅译文。
+        description: 设定网页译文呈现方式：双语对照或仅显译文。
         mode:
           bilingual: 双语对照
-          translationOnly: 仅显示翻译
+          translationOnly: 仅显译文
         switched: 翻译模式：$1
       translateRange:
         title: 翻译范围
-        description: 网页翻译范围：主要内容或全部内容。
+        description: 界定译制区域：聚焦正文或覆盖全页。
         range:
-          main: 主要内容
+          main: 正文区域
           all: 全部内容
     hoverTranslation:
-      title: 悬停翻译
+      title: 悬停译段
       enable:
-        title: 启用
-        description: 悬停或长按时翻译当前段落。
+        title: 启用悬停译段
+        description: 指针悬停或长按时即时转译所在段落。
       forceRetranslation:
-        title: 始终重新翻译
-        description: 悬停翻译时忽略已有缓存，重新请求译文并更新缓存。
+        title: 忽略缓存重译
+        description: 悬停译段时跳过本地缓存，重新请求并覆写结果。
     translationStyle:
-      title: 翻译显示样式
-      description: 译文颜色、字体与视觉样式。
-      useCustomStyle: 高级自定义样式
-      useCustomStyleDescription: 使用 CSS 精细调整字体、间距、动画或不同语言的显示效果。
-      textColor: 译文颜色
-      textColorDescription: 网页译文颜色，修改后立即应用于当前页面。
+      title: 译文排版与样式
+      description: 定制译文字体、色值与呈现样式。
+      useCustomStyle: 自定义 CSS 样式
+      useCustomStyleDescription: 通过 CSS 精细控制译文字体、行距、动效及分语种排版。
+      textColor: 译文色值
+      textColorDescription: 设定译文色值，变更实时生效于已译页面。
       fontFamily: 中文译文字体
-      fontFamilyDescription: 中文译文字体，不影响原文及其他语言。
-      colorPicker: 自选颜色
+      fontFamilyDescription: 指定中文译文字体，不改变原文与其他语种排版。
+      colorPicker: 自选色值
       resetColor: 恢复默认
-      readingControl: 翻译状态悬浮框
-      readingControlDescription: 网页右下角的翻译进度与阅读模式控件。关闭后不影响翻译。
-      presetStyle: 预设样式
+      readingControl: 网页悬浮窗
+      readingControlDescription: 位于页面角落的进度与阅读模式控件；关闭后不影响整页翻译。
+      readingControlStudio:
+        title: 悬浮窗外观定制
+        subtitle: 自定义尺寸、徽标样式与不透明度；预览区支持实时交互。
+        size: 悬浮窗尺寸
+        sizes:
+          compact: 精巧
+          standard: 标准
+          large: 舒展
+        iconStyle: 悬浮窗徽标
+        iconStyles:
+          seal: 朱砂印
+          orb: 青玉纹
+          minimal: 极简文
+          mascot: 汪凝眉
+        opacity: 不透明度
+        collapsed: 收起态
+        expanded: 展开态
+        hiddenNotice: 悬浮窗已隐藏，整页翻译不受影响
+        reopen: 启用悬浮窗
+      presetStyle: 译文修饰样式
       cssEditor: CSS 编辑器
-      cssEditorDescription: 自定义译文 CSS 与效果预览。
-      preview: 预览
+      cssEditorDescription: 编写自定义译文样式并实时预览。
+      preview: 效果预览
       previewOriginal: 原文
       previewTranslation: 译文
       colors:
-        black: 黑色
+        black: 墨黑
         pine: 松青
         indigo: 靛青
         cinnabar: 朱砂
@@ -991,18 +675,18 @@ options:
           title: 仿宋
         lisu:
           title: 隶书
-      stylePreviewLanguage: 语言
-      stylePreviewDirection: 方向
-      stylePreviewTranslatedText: 翻译的文本
+      stylePreviewLanguage: 语种
+      stylePreviewDirection: 排向
+      stylePreviewTranslatedText: 示例译文
       style:
         default: 清简
-        blur: 模糊效果
+        blur: 模糊遮罩
         blockquote: 引用
         weakened: 弱化
         dashedLine: 虚线
         border: 边框
-        textColor: 文字颜色
-        background: 背景
+        textColor: 纯色文字
+        background: 淡色底纹
       customCSS:
         editor:
           placeholder: |
@@ -1023,108 +707,108 @@ options:
             tooLong: CSS 过长
             saved: 所有更改已保存
     personalizedPrompts:
-      title: 自定义网页提示词
-      description: AI 网页翻译提示词的创建与管理。
+      title: 自定义提示词
+      description: 编排与管理 AI 网页翻译专属提示词。
       managePrompts: 管理 Prompt
-      communityPrompts: 获取或分享社区 Prompt
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/820
-      addPrompt: 添加 Prompt
+      communityPrompts: 探索或分享社区 Prompt
+      communityPromptsUrl: ""
+      addPrompt: 新增 Prompt
       default: 通用
-      importSuccess: 导入成功
+      importSuccess: 已导入
       import: 导入
       export: 导出
-      current: 正在使用
+      current: 当前启用
       editPrompt:
         title: 编辑 Prompt
         name: 标题
         systemPrompt: 系统提示词
         prompt: 提示词
         promptCellInput:
-          input: 需要翻译的文本内容
+          input: 待译文本内容
           targetLanguage: 目标语言
           webTitle: 网页标题
-          webDescription: 页面元信息中的网页描述
-          webContent: 网页正文内容（截断到前 2000 个字符）
-          webSummary: 网页摘要（需启用 AI 智能上下文）
+          webDescription: 页面元信息描述
+          webContent: 网页正文（截取前 2000 字符）
+          webSummary: 网页摘要（需启用 AI 上下文）
         save: 保存
         close: 取消
       deletePrompt:
         title: 删除 Prompt
-        description: 删除后无法恢复。
-        confirm: 确认
+        description: 此操作不可撤销。
+        confirm: 确认删除
         cancel: 取消
       exportPrompt:
         exportSelected: 导出所选
         cancel: 取消
     translationControl:
-      title: 翻译控制
-      description: 自动翻译、语言跳过与文本过滤规则。
-      manageControls: 管理控制规则
+      title: 翻译策略
+      description: 管理自动翻译、语种跳过与短文本过滤规则。
+      manageControls: 管理策略
       autoTranslateWebsite:
-        title: 基于网站自动翻译
-        description: 进入匹配网站时自动翻译页面。
-        urlPattern: URL 模式
-        enterUrlPattern: 输入 URL 模式
+        title: 自动翻译站点
+        description: 访问匹配站点时自动启动整页翻译。
+        urlPattern: 站点模式
+        enterUrlPattern: 输入站点匹配模式
       neverAutoTranslateWebsite:
-        title: 基于网站永不自动翻译
-        description: 匹配网站不执行自动翻译，优先级高于语言规则。
-        urlPattern: URL 模式
-        enterUrlPattern: 输入 URL 模式
+        title: 免自动翻译站点
+        description: 所列站点豁免自动翻译，优先级高于语种规则。
+        urlPattern: 站点模式
+        enterUrlPattern: 输入站点匹配模式
       autoTranslateLanguages:
-        title: 基于语言的自动翻译
-        description: 检测到指定语言时自动翻译页面。
-        selectLanguages: 选择语言
+        title: 按语种自动翻译
+        description: 识别到指定源语种时自动启动整页翻译。
+        selectLanguages: 选择语种
       skipLanguages:
-        title: 基于语言的自动跳过
-        description: 检测到指定语言时跳过相关段落。
-        targetLanguageSkipDescription: 跳过已经使用目标语言的段落，不发送翻译请求。
-        selectLanguages: 选择语言
+        title: 按语种自动跳过
+        description: 识别到指定语种时跳过对应段落。
+        targetLanguageSkipDescription: 自动跳过已是目标语言的段落，避免冗余请求。
+        selectLanguages: 选择语种
       smallParagraphFilter:
-        title: 小段落过滤
-        description: 按字符数或词数过滤短文本。站点规则优先于全局设置；0 表示不限制。
+        title: 短文本过滤
+        description: 依字数或词数忽略过短片段；站点规则优先，设为 0 则不限。
         minCharacters:
-          description: 少于该字符数的文本不翻译；设为 0 表示不限制。
+          description: 低于此字符数的片段不予翻译；0 为不限。
         minWords:
-          description: 少于该词数的文本不翻译；设为 0 表示不限制。
-        error: 数值必须在 $1 到 $2 之间
+          description: 低于此词数的片段不予翻译；0 为不限。
+        error: 数值须介于 $1 至 $2 之间
     translationQueue:
-      title: 翻译队列
-      description: 请求速率、批量规模与预翻译范围。
-      manageQueue: 管理队列
+      title: 请求调度
+      description: 调节并发速率、批量合并与预载纵深。
+      manageQueue: 管理调度
       requestQueueConfig:
-        title: 翻译速率
+        title: 请求速率
         capacity:
-          description: 短时间内允许并发发送的最大请求数。
+          description: 短时允许并发发出的最大请求数。
         rate:
-          description: 稳定状态下的每秒请求数。支持小数；0.25 表示每 4 秒一次。
+          description: 稳态每秒请求速率，支持小数（如 0.25 即每 4 秒一次）。
       batchQueueConfig:
-        title: 批量翻译
-        description: 将多个段落合并为单次请求，适用于 AI 服务及支持批量请求的翻译服务。
+        title: 批量合并
+        description: 将相邻段落合批请求，适用于大语言模型及支持批处理的翻译引擎。
         maxCharactersPerBatch:
-          description: 单次请求包含的最大字符数。
+          description: 单批请求允许的最大字符数。
         maxItemsPerBatch:
-          description: 单次请求合并的最大段落数。
+          description: 单批请求允许合并的最大段落数。
       preloadConfig:
-        title: 预翻译范围
-        description: 阅读位置下方内容的提前翻译范围。
+        title: 预译范围
+        description: 视口下方内容的提前译制范围。
         margin:
-          description: 视口下方的预翻译距离。数值越小，请求范围越小。
+          description: 视口下方提前译制的纵深距离；数值越小，预载越克制。
         threshold:
-          description: 段落进入视口后触发翻译的可见比例，取值为 0 至 1。
+          description: 段落进入视口后触发译制的可见比例（0 至 1）。
     cache:
-      title: 缓存
+      title: 译文缓存
       clearCache:
-        title: 清理缓存
-        description: 删除当前浏览器中的全部翻译缓存。
+        title: 清空缓存
+        description: 清空当前浏览器内留存的全部译文缓存。
         clearing: 清理中…
-        success: 翻译缓存已清理
-        failed: 无法清理翻译缓存，请重试
+        success: 译文缓存已清空
+        failed: 清理失败，请重试
         dialog:
-          title: 清理缓存
-          trigger: 清理缓存
-          confirm: 确认
+          title: 清空译文缓存
+          trigger: 清空缓存
+          confirm: 确认清空
           cancel: 取消
-          description: 此操作将清理所有翻译缓存。此操作无法撤销。
+          description: 将清空全部本地译文缓存，此操作不可撤销。
   siteRules:
     title: 站点规则
     description: 针对特定网站调整翻译行为的规则。
@@ -1150,122 +834,6 @@ options:
       searchPlaceholder: 按 id、描述或网址模式搜索
       showMore: 显示更多
       count: 显示 $1 / $2 条规则
-  tts:
-    title: 文本转语音
-    pageDescription: 选中文本的朗读语音与参数。
-    voice:
-      title: 语音
-      selectPlaceholder: 请选择一个声音
-      noVoicesFound: 未找到语音
-      language:
-        title: 语言语音
-        description: 各语言使用的朗读语音。重置后恢复默认语音。
-        reset: 重置
-        previewSample: 你好，这是当前语音的朗读效果。
-      fallback:
-        title: 兜底语音
-        description: 未单独配置语音的语言使用此项设置。
-    speech:
-      title: 朗读
-      rate:
-        title: 语速
-        description: 相对默认语速的调整幅度，取值为 -100% 至 100%。
-      pitch:
-        title: 音高
-        description: 相对默认音高的调整幅度，取值为 -100 至 100 赫兹。
-      volume:
-        title: 音量
-        description: 相对默认音量的调整幅度，取值为 -100% 至 100%。
-      error: 请输入 $1 到 $2 之间的整数
-  videoSubtitles:
-    title: 视频字幕
-    pageDescription: 视频字幕翻译的提供商、显示样式与请求参数。
-    preference:
-      title: 基础设置
-      enable:
-        title: 开启视频字幕
-        description: 在受支持的视频播放器中显示字幕翻译入口。目前支持 YouTube。
-      autoStart:
-        title: 自动开始翻译
-        description: 视频加载完成后自动开始翻译字幕。
-      aiSegmentation:
-        title: AI 智能断句
-        description: 使用 AI 将字幕重组为完整语句并重新匹配时间轴。结果可能出现时间偏差，需要配置 LLM 翻译服务。
-    aiQuota:
-      title: AI 字幕额度
-      description: 显示当前账户本月的 AI 字幕转写额度。
-      loginRequired: 登录后查看 AI 字幕额度
-      logIn: 登录
-      betaRequired: AI 字幕处于内测阶段，当前账号尚未获得使用资格
-      betaApply: 申请资格
-      loadError: 无法加载额度，请稍后重试。
-      summary: 已用 $1 分钟 / 共 $2 分钟，剩余 $3 分钟
-    style:
-      title: 字幕样式
-      description: 字幕显示模式、位置、字体、颜色与背景，支持实时预览。
-      customizeStyle: 自定义样式
-      displayMode:
-        title: 显示模式
-        bilingual: 双语模式
-        originalOnly: 仅原文
-        translationOnly: 仅译文
-      translationPosition:
-        title: 译文位置
-        above: 上方
-        below: 下方
-      generalSettings: 通用设置
-      mainSubtitle: 主字幕
-      translationSubtitle: 翻译字幕
-      fontFamily: 字体
-      fontScale: 字体大小
-      color: 颜色
-      fontWeight: 字体粗细
-      backgroundOpacity: 背景透明度
-      reset: 重置为默认
-    customPrompts:
-      title: 自定义字幕提示词
-      description: 字幕翻译专用提示词，与网页翻译提示词独立管理。
-      managePrompts: 管理 Prompt
-      editPrompt:
-        promptCellInput:
-          input: 要翻译的字幕文本
-          targetLanguage: 目标语言
-          webTitle: 网页标题
-          webDescription: 页面元信息中的网页描述
-          videoSummary: 视频摘要（需启用 AI 智能上下文）
-    subtitlesQueue:
-      title: 字幕队列
-      description: 字幕翻译的请求速率与单次请求规模。
-      manageQueue: 管理队列
-      requestQueueConfig:
-        title: 翻译速率
-        capacity:
-          description: 短时间内允许并发发送的最大请求数。
-        rate:
-          description: 稳定状态下的每秒请求数。支持小数；0.25 表示每 4 秒一次。
-      batchQueueConfig:
-        title: 批量翻译
-        description: 批量翻译的字符数与字幕条数限制，仅适用于 LLM 翻译服务。
-        maxCharactersPerBatch:
-          description: 单次 AI 请求包含的最大字符数。
-        maxItemsPerBatch:
-          description: 单次请求合并的最大字幕条数。非 AI 翻译服务不受此项限制。
-    cache:
-      title: 缓存
-      clearCache:
-        title: 清除 AI 断句缓存
-        description: 已保存的 AI 断句结果；清除后需重新处理相关视频。
-        clearing: 清除中…
-        dialog:
-          title: 清除 AI 断句缓存
-          trigger: 清除缓存
-          confirm: 确认
-          cancel: 取消
-          description: 删除全部 AI 断句缓存。再次播放相关视频时将重新处理字幕。
-  whatsNew:
-    title: 最近更新
-  rateUs:
-    title: 好评支持
   configMigration:
     versionTooNew: 导入文件的配置版本较新，请先将扩展升级到最新版本。
     validationError: 配置验证失败
@@ -1285,31 +853,19 @@ translateService:
 translatePrompt:
   title: AI 翻译风格
   description: 翻译使用的 Prompt，可在设置页新增或编辑。
-languageLevel: 来源语言水平
-languageLevels:
-  beginner: 初级
-  intermediate: 中级
-  advanced: 高级
 noAPIKeyConfig:
-  warning: 如果想要使用 AI 模型，请先在选项页设置 API Key
+  warning: 如需启用大语言模型，请先于设置页配置 API 密钥
   warningWithLink:
-    youMust: 您必须先
-    setTheAPIKey: 设置 API Key
-    firstOnThe: 在
-    optionsPage: 选项
+    youMust: 请先
+    setTheAPIKey: 配置 API 密钥
+    firstOnThe: 于
+    optionsPage: 设置
     page: 页
 languageDetection:
   llmFailed: LLM 语言检测失败，已回退到基础检测
 translation:
   sameLanguage: 源语言和目标语言必须不同
   autoModeSameLanguage: 检测到的语言 '$1' 与目标语言相同
-speak:
-  fetchingAudio: 正在获取音频…
-  playingAudio: 正在播放音频…
-  failedToGenerateSpeech: 语音生成失败
-  noTextSelected: 未选择文本
-  openaiNotConfigured: OpenAI 提供商未配置或未启用
-  openaiApiKeyNotConfigured: OpenAI API Key 未配置
 action:
   copy: 复制
   copied: 已复制
@@ -1318,47 +874,13 @@ action:
   regenerate: 重新生成
   viewContextDetails: 上下文
   customizeCustomAction: 定制“$1”动作
-  saveToNotebase: 保存到笔记库
-  saveToNotebaseSaving: 保存中…
-  saveToNotebaseSuccess: 已保存到笔记库
-  saveToNotebaseFailed: 保存到笔记库失败
-  saveToNotebaseLoginRequired: 请先在 readfrog.app 登录后再保存到笔记库
-  saveToNotebaseAccessDenied: 当前账号无法访问选中的笔记库
-  saveToNotebaseLimitExceeded: 需要升级后才能保存更多笔记库内容
-  saveToNotebaseTableUnavailable: 选中的笔记库已不可用
-  saveToNotebaseConnectionInvalid: 当前笔记库连接已经过期，请到 Custom AI Actions 中刷新并修复映射
-  saveToNotebaseNoMappings: 至少添加一个有效映射后才能保存
-  saveToNotebaseCreateTitle: 创建笔记库？
-  saveToNotebaseCreateDescription: 创建一个与此 Custom Action 输出字段匹配的笔记库，并将当前结果保存为第一条笔记。
-  saveToNotebaseCreateAndSave: 直接创建并保存
-  saveToNotebaseCreateAndSaveShort: 创建并保存
-  saveToNotebaseLoginAndCreate: 登录并自动创建
-  saveToNotebaseLoginAndSave: 登录并保存
-  saveToNotebaseConnectExisting: 连接现有笔记库
-  saveToNotebaseGoConfigure: 去配置
-  saveToNotebaseLoginConnectedTitle: 登录后继续保存？
-  saveToNotebaseLoginConnectedDescription: 此 Custom Action 已关联下方账号。登录关联账号后优先保存至原笔记库；无访问权限时将创建新笔记库。
-  saveToNotebaseConnectionUnavailableTitle: 当前笔记库连接不可用
-  saveToNotebaseMissingNotebaseDescription: 原笔记库不存在或当前账号无权访问。可创建新笔记库并保存，或在 Custom AI Actions 中重新连接。
-  saveToNotebaseAccountUnavailableDescription: 当前账号与连接账号不一致。创建并保存将替换原连接配置与字段映射；也可在 Custom AI Actions 中重新连接。
-  saveToNotebasePendingLogin: 登录后继续保存
-  saveToNotebasePendingLoginDescription: 登录完成后自动创建笔记库并保存当前结果。
-  saveToNotebasePendingConnectedLoginDescription: 登录完成后优先保存至已连接的笔记库；无访问权限时将创建新笔记库。
   upgrade: 升级
   openCustomActions: 打开 Custom AI Actions
-  openNotebase: 打开笔记库
   contextDetailsTitleLabel: 标题
   contextDetailsParagraphsLabel: 段落内容
   translation: 翻译
   speak: 朗读
   playing: 播放中
-saveSuggestion:
-  title: 保存建议
-  description: 将以下词条保存到笔记库，以便后续复习。
-  save: 保存
-  saved: 已保存
-  staleSuggestion: 该建议已过期
-  toggleLabel: 显示保存建议
 thinking:
   label: 思考中
   complete: 思考完成
@@ -1366,50 +888,6 @@ thinking:
   collapse: 收起思考
 shortcutKeySelector:
   placeholder: 请输入快捷键
-subtitles:
-  loadingAiSubtitles: 正在加载 AI 字幕中（预计 3 分钟）
-  requestAiSubtitles: 请求 AI 字幕（Beta）
-  usingAiSubtitles: 正在使用 AI 字幕中
-  toggle:
-    enabled: 字幕翻译已开启
-    disabled: 字幕翻译已关闭
-  actions:
-    downloadTranslated: 下载翻译字幕
-    downloadTranslatedPreparing: 正在准备字幕，长视频可能需要更久
-    downloadTranslatedTranslating: 正在翻译字幕
-    downloadTranslatedComplete: 翻译字幕已下载
-    downloadSource: 下载原字幕
-  state:
-    loading: 字幕加载中
-    translating: 翻译中…
-    error: 发生错误
-  errors:
-    http429: 429 youtube 字幕接口请求次数过多，请稍后再试
-    http404: 404 未找到 youtube 字幕
-    http403: 403 youtube 字幕访问被拒绝
-    http500: 500 youtube 服务器错误
-    httpUnknown: HTTP 错误 $1
-    invalidResponse: youtube 字幕响应格式无效
-    networkError: 获取字幕时发生网络错误
-    fetchSubTimeout: 获取 youtube 字幕超时
-    buttonNotFound: 字幕按钮未找到
-    noSubtitlesFound: 当前视频没有字幕
-    videoNotFound: 视频元素未找到
-    controlsBarNotFound: 控制栏未找到
-    aiRateLimited: 请求过于频繁，请稍后再试
-    aiAuthFailed: API 认证失败，请检查 API 密钥。
-    aiServiceUnavailable: 翻译服务暂时不可用
-    aiQuotaExceeded: 本月 AI 字幕额度已用完
-    aiRequestFailed: AI 字幕请求失败，请稍后重试
-    aiNoResponse: AI 服务未响应，使用原文显示
-    translatedExportFailed: 生成翻译字幕失败
-    translatedExportIncomplete: 未能翻译所有字幕行
-    translatedExportSameLanguage: 源语言和目标语言相同
-hostedAi:
-  errors:
-    rateLimited: 请求过于频繁，请稍后再试
-    guestRateLimited: 请求过于频繁，请登录以获取更多免费额度
-    userRateLimited: 请求过于频繁，超过免费额度限制，请稍后再试
 hotkey:
   control: Ctrl
   alt: Option

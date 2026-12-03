@@ -1,11 +1,9 @@
-import type { LangCodeISO6393 } from "@read-frog/definitions"
+import type { LangCodeISO6393 } from "@/types/languages"
 import type { LanguageItem } from "@/components/language-combobox-options"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
-import { Icon } from "@iconify/react"
-import { langCodeISO6393Schema } from "@read-frog/definitions"
 import { IconChevronDown } from "@tabler/icons-react"
 import { useAtom, useAtomValue } from "jotai"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { filterLanguage } from "@/components/language-combobox-options"
 import { Button } from "@/components/ui/base-ui/button"
 import {
@@ -16,6 +14,8 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/base-ui/combobox"
+import { Icon } from "@/components/ui/icon"
+import { langCodeISO6393Schema } from "@/types/languages"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { detectedCodeAtom } from "@/utils/atoms/detected-code"
 import { i18n } from "@/utils/i18n"
@@ -67,6 +67,8 @@ function LanguageComboboxTrigger({
 export default function LanguageOptionsSelector() {
   const [language, setLanguage] = useAtom(configFieldsAtomMap.language)
   const detectedCode = useAtomValue(detectedCodeAtom)
+  const [swapFlip, setSwapFlip] = useState(false)
+
   const targetLanguageItems = useMemo(
     () => langCodeISO6393Schema.options.map(createLanguageItem),
     [],
@@ -102,6 +104,19 @@ export default function LanguageOptionsSelector() {
   const handleTargetLangChange = (item: LanguageItem | null) => {
     if (!item || item.value === "auto" || item.value === language.targetCode) return
     void setLanguage({ targetCode: item.value })
+  }
+
+  const effectiveSourceCode: LangCodeISO6393 =
+    language.sourceCode === "auto" ? detectedCode : language.sourceCode
+  const canSwapLanguages = effectiveSourceCode !== language.targetCode
+
+  const handleSwapLanguages = () => {
+    if (!canSwapLanguages) return
+    setSwapFlip((prev) => !prev)
+    void setLanguage({
+      sourceCode: language.targetCode,
+      targetCode: effectiveSourceCode,
+    })
   }
 
   const sourceLangLabel =
@@ -143,9 +158,17 @@ export default function LanguageOptionsSelector() {
           <ComboboxEmpty>{i18n.t("translationHub.noLanguagesFound")}</ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
-      <span className="language-arrow" aria-hidden="true">
-        <Icon icon="tabler:arrow-right" className="size-4" />
-      </span>
+      <button
+        type="button"
+        className="language-arrow"
+        data-flipped={swapFlip || undefined}
+        disabled={!canSwapLanguages}
+        aria-label={i18n.t("popup.languageDirection")}
+        title={i18n.t("popup.languageDirection")}
+        onClick={handleSwapLanguages}
+      >
+        <Icon icon="tabler:arrows-exchange" className="language-arrow-icon size-4" />
+      </button>
       <Combobox
         value={currentTargetItem}
         onValueChange={handleTargetLangChange}
@@ -179,7 +202,7 @@ export default function LanguageOptionsSelector() {
 
 function AutoLangCell() {
   return (
-    <span className="flex items-center rounded-full bg-neutral-200 px-1 text-xs dark:bg-neutral-800">
+    <span className="flex items-center rounded-full bg-neutral-200 px-1.5 text-[11px] dark:bg-neutral-800">
       auto
     </span>
   )

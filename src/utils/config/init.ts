@@ -14,18 +14,9 @@ import { logger } from "../logger"
 import { runMigration } from "./migration"
 
 export interface InitializeConfigResult {
-  /**
-   * The config was built from defaults in this run — a first install, or a rebuild after an
-   * unparseable config. Callers use it to run one-time setup that only makes sense on top of
-   * untouched defaults (see `promoteGoogleTranslateDefaultIfReachable`).
-   */
   isFreshInstall: boolean
 }
 
-/**
- * Initialize the config, this function should only be called once in the background script
- * @returns The extension config
- */
 export async function initializeConfig(): Promise<InitializeConfigResult> {
   const [storedConfig, configMeta] = await Promise.all([
     storage.getItem<Config>(`local:${CONFIG_STORAGE_KEY}`),
@@ -38,7 +29,6 @@ export async function initializeConfig(): Promise<InitializeConfigResult> {
   let isFreshInstall = false
 
   if (!storedConfig) {
-    // Initialize locale before building defaults used by this browser context.
     await initI18n(DEFAULT_CONFIG.uiLanguage)
     config = buildFreshDefaultConfig()
     currentVersion = CONFIG_SCHEMA_VERSION
@@ -74,10 +64,6 @@ export async function initializeConfig(): Promise<InitializeConfigResult> {
     const apiKeyResult = applyAPIKeysFromEnv(config)
     config = apiKeyResult.config
     didConfigChange = didConfigChange || apiKeyResult.changed
-
-    const betaResult = applyDevBetaExperience(config)
-    config = betaResult.config
-    didConfigChange = didConfigChange || betaResult.changed
   }
 
   const didMetaNeedUpdate =
@@ -126,23 +112,6 @@ function applyAPIKeysFromEnv(config: Config): { config: Config; changed: boolean
     config: {
       ...config,
       providersConfig,
-    },
-    changed: true,
-  }
-}
-
-function applyDevBetaExperience(config: Config): { config: Config; changed: boolean } {
-  if (config.betaExperience.enabled) {
-    return { config, changed: false }
-  }
-
-  return {
-    config: {
-      ...config,
-      betaExperience: {
-        ...config.betaExperience,
-        enabled: true,
-      },
     },
     changed: true,
   }

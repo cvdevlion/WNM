@@ -1,5 +1,5 @@
 import type { InputTranslationLang } from "@/types/config/config"
-import { langCodeISO6393Schema } from "@read-frog/definitions"
+import { langCodeISO6393Schema } from "@/types/languages"
 import {
   Select,
   SelectContent,

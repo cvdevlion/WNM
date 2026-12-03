@@ -1,12 +1,6 @@
 name: Wang Ningmei
 extName: Wang Ningmei - Web Çevirisi
 extDescription: Web sayfalarını rahatça çevirmek için açık kaynaklı, çok dilli bir tarayıcı uzantısıdır.
-uninstallSurveyUrl: https://tally.so/r/nPK6Ob
-account:
-  login: Giriş yap
-  webApp: Web uygulaması
-  logout: Çıkış yap
-  logoutError: Çıkış yapılamadı. Lütfen tekrar deneyin.
 dataTypes:
   string: Metin
   number: Sayı
@@ -17,10 +11,6 @@ contextMenu:
   showOriginal: Orijinali göster
   alwaysTranslateSite: Bu siteyi her zaman çevir
   stopAlwaysTranslateSite: Bu siteyi otomatik çevirmeyi durdur
-sidePanel:
-  firefoxUserActionHint: Firefox'ta Read Frog'u tarayıcının kenar çubuğundan açın.
-  firefoxUserActionHelpText: Firefox kenar çubuğunu açmayı öğrenin
-  firefoxUserActionHelpUrl: https://support.mozilla.org/tr/kb/use-sidebar-access-tools-and-vertical-tabs
 popup:
   pageRules: Sayfa kuralları
   theme: Tema
@@ -59,26 +49,7 @@ popup:
       translationOnly:
         current: "Geçerli mod: Yalnızca çeviri"
         action: İki dilli moda geçmek için tıklayın
-  hub:
-    tooltip: Birden fazla çeviri modeliyle aynı anda metin çevirin
-  discord:
-    tooltip: Geliştiricilerle bağlantı kurmak ve yeni özelliklere erken erişim sağlamak için Discord'a katılın
-  blog:
-    notification: Read Frog'da yenilikler
-  aiSmartContext: AI Akıllı Bağlam
   aiSmartContextDescription: Çeviri kalitesini artırmak için web sayfası bağlamını kullanır. LLM çeviri sağlayıcısı gerektirir.
-  more:
-    title: Daha Fazla
-    help: Yardım
-    tutorial: Rehber
-    emailUs: Bize e-posta gönderin
-    featureRequest: Özellik önerisi
-    bugReport: Hata bildir
-    community: Topluluk
-    joinDiscord: Discord'a Katıl
-    joinWechat: WeChat Grubuna Katıl
-    starGithub: Github'da Yıldız Ver
-    rateUs: Bizi Değerlendirin
 errorRecovery:
   title: Bir sorun oluştu
   description: Kurtarma modu etkin. Geçerli ayarlarınızı yedek olarak dışa aktarabilir, ardından ayarları sıfırlayıp tekrar deneyebilirsiniz.
@@ -115,36 +86,6 @@ options:
     settings: Ayarlar
     features: Özellikler
     product: Ürün
-  tools:
-    translationHub: Çeviri Merkezi
-  product:
-    roadmap: Yol Haritası
-  helpAndCommunity:
-    title: Yardım ve topluluk
-    pageDescription: Read Frog'u nasıl kullanacağınızı öğrenin, ekipten yardım alın ya da toplulukta diğer kullanıcılara katılın.
-    help:
-      title: Yardım
-    tutorial:
-      title: Rehber
-      description: Belgeleri okuyun ve Read Frog'u nasıl kullanacağınızı öğrenin
-    email:
-      title: Bize e-posta gönderin
-      description: Ekibe doğrudan contact@readfrog.app adresinden ulaşın
-    featureRequest:
-      title: Özellik önerisi
-      description: Bir fikir önerin ve ekibin sırada ne geliştireceğini oylayın
-    bugReport:
-      title: Hata bildir
-      description: Destek talebi açın ve çözülene kadar takip edin
-    community:
-      title: Topluluk
-    discord:
-      title: Discord
-      description: Ekiple ve diğer kullanıcılarla anlık olarak sohbet edin
-    wechat:
-      title: WeChat grubu
-      description: WeChat tartışma grubuna katılmak için QR kodu tarayın
-      qrCodeAlt: WeChat QR kodu
   apiProviders:
     title: API Sağlayıcıları
     pageDescription: Web çevirisinde kullanılacak hizmeti ayarlayın. API anahtarları bu tarayıcıda kalır.
@@ -186,7 +127,7 @@ options:
         confirm: Sil
         cancel: İptal
       atLeastOneLLMProvider: En az bir LLM çeviri sağlayıcısı gereklidir.
-      duplicateProviderName: 'Yinelenen sağlayıcı adı "$1"'
+      duplicateProviderName: Yinelenen sağlayıcı adı "$1"
       defaultProvider:
         translate: Varsayılan çeviri sağlayıcısı olarak ayarla
       models:
@@ -230,7 +171,6 @@ options:
       invalidJson: Geçersiz JSON formatı
     providers:
       name:
-        builtInAi: Yerleşik AI
         customChatComplete: Özel Chat Complete
         customResponses: Özel Responses
       attribution:
@@ -283,12 +223,10 @@ options:
         translate: Sayfa çevirisi
         selectionToolbar_translate: Seçim araç çubuğu çevirisi
         inputTranslation: Giriş çevirisi
-        videoSubtitles: Video altyazıları
       descriptions:
         translate: Sayfanın tamamını iki dilli ya da değiştirme modunda çevirir.
         selectionToolbar_translate: Seçim araç çubuğundan, seçtiğiniz metni çevirir.
         inputTranslation: Bir metin kutusuna yazdıklarınızı göndermeden önce çevirir.
-        videoSubtitles: Video oynatıcıda görünen altyazıları çevirir.
     languageDetection:
       title: Dil algılama
       description: Otomatik çeviri dil algılama, atlama dil algılama ve Konuşma ses seçimi doğruluğunu etkiler.
@@ -328,7 +266,7 @@ options:
         auto: Otomatik (tarayıcıyı izle)
     extensionActivation:
       title: Uzantı etkinleştirme
-      description: Read Frog listelediğiniz siteler dışında her yerde mi, yoksa yalnızca listelediğiniz sitelerde mi çalışsın
+      description: Wang Ningmei listelediğiniz siteler dışında her yerde mi, yoksa yalnızca listelediğiniz sitelerde mi çalışsın
       manageSites: Siteleri yönet
       mode:
         title: Etkinleştirme modu
@@ -447,8 +385,8 @@ options:
         description: Henüz kararsız olabilecek deneysel özellikleri açın
       analytics:
         title: Kullanıcı deneyimini geliştirmemize yardımcı ol
-        tooltip: Açık olduğunda Read Frog, hataları yakalamak, özelliklerin güvenilir çalıştığını doğrulamak, performansı ve UX ayrıntılarını iyileştirmek ve sıradaki önceliklerimizi belirlemek için anonim kullanım sinyalleri gönderir.
-        description: Hataları bulmamıza, arayüzü iyileştirmemize ve daha fazlasına yardım ederek Read Frog'u geliştirin
+        tooltip: Açık olduğunda Wang Ningmei, hataları yakalamak, özelliklerin güvenilir çalıştığını doğrulamak, performansı ve UX ayrıntılarını iyileştirmek ve sıradaki önceliklerimizi belirlemek için anonim kullanım sinyalleri gönderir.
+        description: Hataları bulmamıza, arayüzü iyileştirmemize ve daha fazlasına yardım ederek Wang Ningmei'u geliştirin
   shortcuts:
     title: Kısayollar
     pageDescription: Okurken çeviriyi başlatan tuşları belirleyin.
@@ -468,8 +406,6 @@ options:
     nodeTranslation:
       title: Paragraf çevirisi
       description: Bir paragrafın üzerine gelin veya uzun basın; yalnızca o paragraf çevrilir.
-  overlayTools:
-    title: Kaplama Araçları
   inputTranslation:
     title: Giriş Alanı Çevirisi
     pageDescription: Yazmayı bitirdikten sonra tüm alanı çevirmek için Boşluk tuşuna hızlıca üç kez basın.
@@ -508,40 +444,6 @@ options:
       cycle:
         title: Her seferinde yönü değiştir
         description: Her tetikleme iki dili yer değiştirir; tekrar tetiklediğinizde metin yazdığınız dile geri döner.
-  floatingButton:
-    title: Yüzen Buton
-    pageDescription: Yüzen düğmenin hangi tarafta duracağını, tıklamanın ne yapacağını ve nerede gizleneceğini ayarlayın.
-    demoImageAlt: Yüzen buton demosu
-    enable:
-      title: Yüzen butonu etkinleştir
-      description: Read Frog özelliklerine hızlı erişim için web sayfalarında yüzen butonu görüntüle
-    display:
-      title: Görünüm
-      side:
-        title: Düğme tarafı
-        description: Yüzen düğmenin sayfanın hangi kenarına sabitleneceğini seçin
-        left: Sol
-        right: Sağ
-      disabledSites:
-        title: Devre dışı siteler
-        description: Yüzen butonun devre dışı bırakılması gereken web sitelerini yapılandırın
-        enterUrlPattern: URL kalıbı girin
-        urlPattern: URL kalıbı
-    clickAction:
-      title: Tıklama eylemi
-      description: Yüzen butona tıklandığında gerçekleştirilecek eylemi seçin
-      panel: Yan paneli aç
-      translate: Sayfa çevirisini aç/kapat
-    closeMenu:
-      disableForSite: Bu site için devre dışı bırak
-      disableGlobally: Genel olarak devre dışı bırak
-    tooltips:
-      togglePageTranslation: Sayfa çevirisini aç/kapat
-      floatingButtonOptions: Kayan düğme seçenekleri
-      lockPosition: Konumu kilitle
-      unlockPosition: Konum kilidini aç
-      settings: Ayarlar
-      feedback: Geri bildirim gönder
   selectionToolbar:
     focusedDescription: Seçili metin çevirisini, kullanılacak hizmeti ve gizleneceği siteleri ayarlayın.
     title: Seçim Araç Çubuğu
@@ -555,14 +457,6 @@ options:
       translate:
         title: Çeviri
         description: Araç çubuğunda çeviri düğmesini göster
-      speak:
-        title: Sesli okuma
-        description: Seçili metni sesli okuyan seslendirme düğmesini araç çubuğunda göster
-      saveSuggestion:
-        title: Kaydetme önerileri
-        description: Bir yapay zekâ sağlayıcısıyla seçim çevirisinden sonra Notebase'inize kaydedilecek kelimeler önerilir
-        action: Eylem
-        actionDescription: Öneriyi üreten eylem
     display:
       title: Görünüm
       opacity:
@@ -583,123 +477,6 @@ options:
       missingSelection: Seçili metin yok
       providerDisabled: Seçilen sağlayıcı devre dışı
       providerUnavailable: Seçilen sağlayıcı kullanılamıyor
-    customActions:
-      title: Özel AI Eylemleri
-      pageDescription: Kendi istemlerinizi yazın ve seçim araç çubuğundan seçili metin üzerinde çalıştırın.
-      description: Seçilen metin için kendi yapılandırılmış AI eylemlerinizi ekleyin
-      configTitle: Eylem yapılandırması
-      builtIn: Yerleşik
-      add: AI eylemi ekle
-      edit: AI eylemini düzenle
-      empty: Henüz özel AI eylemi yok
-      noEnabledLlmProvider: Özel AI eylemleri oluşturmadan önce en az bir LLM sağlayıcısını etkinleştirin
-      form:
-        name: Ad
-        customize: Özelleştir
-        customizeTooltip: Yerleşik eylemin istemleri değiştirilemez. Düzenlenebilir bir kopya oluşturup istemleri değiştirmek için bu düğmeye tıklayın.
-        icon: Simge
-        iconField:
-          chooseAriaLabel: Simge seç
-          chooseTitle: Bir simge seçin
-          inputPlaceholder: Simge adını girin
-          helpAriaLabel: Daha fazla simge yardımı
-          helpTitle: Aradığınız simgeyi bulamadınız mı?
-          helpStepBrowsePrefix: ""
-          helpStepBrowseSuffix: üzerinde simgelere göz atın
-          helpStepCopyPrefix: "Örneğin "
-          helpStepCopySuffix: " simge adını kopyalayıp alana yapıştırın."
-        provider: Sağlayıcı (yapılandırılmış çıktı desteği gerekir)
-        selectProvider: Sağlayıcı seçin
-        systemPrompt: Sistem promptu
-        prompt: Prompt
-        outputSchema: Çıkış şeması
-        addField: Alan ekle
-        fieldName: Alan adı
-        fieldType: Alan türü
-        fieldDescription: Açıklama
-        fieldDescriptionPlaceholder: Bu alanın ne içermesi gerektiğini açıklayın...
-        fieldSpeaking: Sesli okumayı etkinleştir
-        actions: İşlemler
-        cancel: İptal
-        save: Kaydet
-        defaultFieldName: sonuç
-        fieldNamePlaceholder: alan_adı
-        autoFieldPrefix: alan
-        addFieldDialog:
-          title: Çıktı alanı ekle
-        editFieldDialog:
-          title: Çıktı alanını düzenle
-          save: Kaydet
-        deleteFieldDialog:
-          title: Çıktı alanı silinsin mi?
-          description: Bu çıktı alanı kaldırılacaktır.
-          confirm: Sil
-          cancel: İptal
-        notebase:
-          title: Notebase bağlantısı
-          description: Bu eylemin yapılandırılmış sonuçlarını uzak bir Notebase'e kaydedin.
-          loginRequiredTitle: Notebase yapılandırmak için giriş yapın
-          loginRequiredDescription: notebase seçmeden veya eşlemeleri düzenlemeden önce readfrog.app'te oturum açın.
-          loginRequiredConnectedDescription: Bu bağlantı aşağıdaki hesapla oluşturuldu. Aynı hesapla giriş yaparsanız alan eşlemeleri geri yüklenir. Başka bir hesapla giriş yaparsanız Notebase oluştururken veya bağlarken önceki eşlemeler temizlenir.
-          loginAction: Giriş yap
-          connectedAccountLabel: Bağlı hesap
-          currentAccountLabel: Geçerli hesap
-          unknownConnectedAccount: Bilinmeyen hesap
-          tableLabel: Notebase
-          tablePlaceholder: Bir notebase seçin
-          tableClearOption: Notebase bağlama
-          clearConnectionAction: Bağlantıyı temizle
-          refreshAction: Yenile
-          emptyTitle: Henüz Notebase yok
-          emptyDescription: readfrog.app'te bir notebase oluşturun, sonra alanları eşlemek için buraya dönün.
-          openNotebaseAction: Notebase'i aç
-          accessDeniedTitle: Notebase'e erişilemiyor
-          accessDeniedDescription: Bu hesabın Notebase verilerini yükleme izni yok.
-          listErrorTitle: Notebase listesi yüklenemedi
-          listErrorDescription: Biraz sonra Notebase listesini yeniden yenilemeyi deneyin.
-          accountMismatchTitle: Notebase bağlantısı başka bir hesaba ait
-          accountMismatchDescription: Bu bağlantı aşağıdaki bağlı hesaba aittir. Bağlantıyı temizleyin veya geçerli hesabın erişebildiği bir Notebase seçin.
-          tableUnavailableTitle: Seçilen notebase artık kullanılamıyor
-          tableUnavailableDescription: Bu Notebase artık yok veya açılamıyor. Bağlantıyı temizleyin veya başka bir Notebase seçin.
-          tableUnavailableOption: kullanılamıyor
-          schemaErrorTitle: notebase şeması yüklenemedi
-          schemaErrorDescription: Kısa süre sonra yeniden yenilemeyi deneyin.
-          schemaLoading: notebase şeması yükleniyor...
-          mappingsLabel: Alan eşlemeleri
-          mappingsEmpty: Henüz eşleme yok. Alanları kaydetmeye hazır olduğunuzda bir tane ekleyin.
-          addMappingAction: Eşleme ekle
-          removeMappingAction: Eşlemeyi kaldır
-          localFieldLabel: Eylem alanı
-          localFieldPlaceholder: Bir eylem alanı seçin
-          remoteFieldLabel: Notebase alanı
-          remoteFieldPlaceholder: Bir notebase alanı seçin
-          columnUnavailableOption: silinmiş
-          invalidMappingsTitle: Bazı eşlemeler ilgi gerektiriyor
-          invalidMappingsDescription: Geçersiz eşlemeler korunur. Notebase'e kaydetmeden önce düzeltin.
-          mappingMissingLocal: Eşlenen eylem alanı artık yok.
-          mappingMissingRemote: Eşlenen notebase alanı artık yok.
-          mappingMissingSchema: Bu eşlemeyi doğrulamak için notebase şemasını yenileyin.
-          mappingIncompatible: Alan türleri artık eşleşmiyor.
-        tokens:
-          selection: Seçilen metin içeriği
-          paragraphs: Seçimle kesişen paragraf metni; boş satırlarla birleştirilir ve özel AI eylemlerine gönderilirken ilk 2000 karaktere kısaltılır
-          targetLanguage: Kullanıcının hedef dili
-          webTitle: Web sayfası başlığı
-          webContent: Geçerli sayfadan çıkarılan ve ilk 2000 karaktere kısaltılan web sayfası içeriği
-        delete: Sil
-        deleteDialog:
-          title: Özel eylem silinsin mi?
-          description: Bu işlem geri alınamaz.
-          confirm: Sil
-          cancel: İptal
-      errors:
-        nameRequired: Ad gerekli
-        duplicateName: 'Yinelenen eylem adı "$1"'
-        invalidIcon: Geçersiz Iconify simge metni
-        providerRequired: Etkin bir LLM sağlayıcısı seçin
-        outputSchemaRequired: En az bir çıktı alanı ekleyin
-        fieldKeyRequired: Alan adı gerekli
-        duplicateFieldKey: Alan adları benzersiz olmalıdır
   contextMenu:
     title: Bağlam Menüsü
     pageDescription: Tarayıcının sağ tık menüsündeki Wang Ningmei seçeneğini yönetin.
@@ -784,7 +561,7 @@ options:
       description: Farklı türde Promptları özelleştirmek, çeviri sırasında Prompt türünü kendiniz ayarlamanıza olanak tanır. Prompt, kullanıcının LLM'ye gönderdiği metni temsil eder.
       managePrompts: Promptları yönet
       communityPrompts: Topluluktan prompt al veya paylaş
-      communityPromptsUrl: https://github.com/mengxi-ream/read-frog/discussions/821
+      communityPromptsUrl: ""
       addPrompt: Prompt ekle
       default: Varsayılan
       importSuccess: İçe aktarma başarılı
@@ -905,124 +682,8 @@ options:
       searchPlaceholder: id, açıklama veya URL kalıbına göre ara
       showMore: Daha fazla göster
       count: $2 kuraldan $1 tanesi gösteriliyor
-  tts:
-    title: Metinden Konuşmaya
-    pageDescription: Seçtiğiniz metni doğal bir sesle okutun.
-    voice:
-      title: Ses
-      selectPlaceholder: Bir ses seçin
-      noVoicesFound: Ses bulunamadı
-      language:
-        title: Dil sesi
-        description: Bir dil seçin, ardından o dili okuyacak sesi belirleyin. Sıfırlamak, Read Frog'un o dil için seçtiği sesi geri getirir.
-        reset: Sıfırla
-        previewSample: Read Frog'dan merhaba! Yüksek sesle okurken böyle ses çıkaracağım.
-      fallback:
-        title: Yedek ses
-        description: Kendine ait bir ses atamadığınız diller bu sesle okunur.
-    speech:
-      title: Okuma
-      rate:
-        title: Hız
-        description: Sesin kendi hızına göre ne kadar hızlı ya da yavaş okuduğu, -100 ile 100 yüzde arasında.
-      pitch:
-        title: Perde
-        description: Sesin kendi perdesine göre ne kadar tiz ya da pes konuştuğu, -100 ile 100 hertz arasında.
-      volume:
-        title: Ses düzeyi
-        description: Sesin kendi düzeyine göre ne kadar yüksek ya da alçak okuduğu, -100 ile 100 yüzde arasında.
-      error: $1 ile $2 arasında bir tam sayı girin
-  videoSubtitles:
-    title: Video Altyazıları
-    pageDescription: İzlerken altyazıları çevirin; sağlayıcı, stil ve istek ayarları ayrı tutulur.
-    preference:
-      title: Temel ayarlar
-      enable:
-        title: Video altyazılarını aç
-        description: Oynatıcı kontrollerine bir çeviri düğmesi ekler. Şimdilik yalnızca YouTube destekleniyor.
-      autoStart:
-        title: Video açılınca çevir
-        description: Video yüklenir yüklenmez, düğmeye basmadan altyazıları çevirmeye başlar.
-      aiSegmentation:
-        title: AI akıllı bölümlendirme
-        description: Yapay zekâ altyazıları cümle gibi okunan satırlara yeniden böler. Zamanlamayı da kendisi belirlediği için satırlar kayabilir. LLM çeviri sağlayıcısı gerekir.
-    aiQuota:
-      title: Yapay zekâ altyazı kotası
-      description: Yapay zeka altyazı deşifre kotanızın aylık kullanımı
-      loginRequired: Yapay zeka altyazı kotanızı görmek için giriş yapın
-      logIn: Giriş yap
-      betaRequired: Yapay zeka altyazıları beta aşamasında ve hesabınız için henüz etkin değil
-      betaApply: Erişim başvurusu yap
-      loadError: Kotanız yüklenemedi. Lütfen daha sonra tekrar deneyin.
-      summary: $2 dakikanın $1 dakikası kullanıldı, $3 kaldı
-    style:
-      title: Altyazı stili
-      description: Görüntüleme modu, konum, yazı tipleri, renkler ve arka plan — canlı önizlemeye bakarak ayarlanır
-      customizeStyle: Stili özelleştir
-      displayMode:
-        title: Görüntüleme modu
-        bilingual: İki dilli
-        originalOnly: Sadece orijinal
-        translationOnly: Sadece çeviri
-      translationPosition:
-        title: Çeviri konumu
-        above: Üstte
-        below: Altta
-      generalSettings: Genel
-      mainSubtitle: Ana altyazı
-      translationSubtitle: Çeviri altyazısı
-      fontFamily: Yazı tipi
-      fontScale: Yazı boyutu
-      color: Renk
-      fontWeight: Yazı kalınlığı
-      backgroundOpacity: Arka plan şeffaflığı
-      reset: Varsayılana sıfırla
-    customPrompts:
-      title: Özel altyazı istemleri
-      description: Yalnızca altyazı çevirisi için istem şablonları; web sayfası çeviri istemlerinden ayrı tutulur
-      managePrompts: Promptları yönet
-      editPrompt:
-        promptCellInput:
-          input: Çevrilecek altyazı metni
-          targetLanguage: Hedef dil
-          webTitle: Web sayfası başlığı
-          webDescription: Sayfa meta verilerinden web sayfası açıklaması
-          videoSummary: Video özeti (AI akıllı bağlam gerektirir)
-    subtitlesQueue:
-      title: Altyazı kuyruğu
-      description: Altyazı isteklerinin ne kadar hızlı gittiği ve her birinin kaç satır taşıdığı
-      manageQueue: Kuyruğu yönet
-      requestQueueConfig:
-        title: Çeviri hızı
-        capacity:
-          description: "Maksimum ani istek: aynı anda kaç istek gönderilebilir"
-        rate:
-          description: "Saniyedeki istek: sonrasındaki sabit hız. Ondalık da olur, 0.25 her 4 saniyede bir istek demek"
-      batchQueueConfig:
-        title: Toplu çeviri
-        description: Toplu çeviri için karakter limitleri ve maksimum altyazı satırı sayısını yapılandırın (yalnızca LLM çevirisi için geçerlidir)
-        maxCharactersPerBatch:
-          description: "Maksimum karakter: tek bir yapay zekâ isteği ne kadar metin taşır"
-        maxItemsPerBatch:
-          description: "Maksimum altyazı satırı: tek istekte kaç satır birleşir. Yapay zekâ olmayan sağlayıcılar ikisini de yok sayar"
-    cache:
-      title: Önbellek
-      clearCache:
-        title: AI bölümlendirme önbelleğini temizle
-        description: Kaydedilmiş bölümlendirme sonuçları; izlediğiniz bir video yeniden bölünmez
-        clearing: Temizleniyor...
-        dialog:
-          title: AI bölümlendirme önbelleğini temizle
-          trigger: Önbelleği temizle
-          confirm: Onayla
-          cancel: İptal
-          description: Tüm önbelleğe alınmış AI bölümlendirme sonuçları silinecektir. AI bölümlendirme etkinleştirilmiş bir video oynatıldığında altyazılar yeniden işlenecektir.
-  whatsNew:
-    title: Yenilikler
-  rateUs:
-    title: Bizi Değerlendirin
   configMigration:
-    versionTooNew: İçe aktarılan yapılandırma sürümü daha yeni, lütfen Read Frog'u en son sürüme yükseltin
+    versionTooNew: İçe aktarılan yapılandırma sürümü daha yeni, lütfen Wang Ningmei'u en son sürüme yükseltin
     validationError: Yapılandırma doğrulaması başarısız
 side:
   sourceLang: Kaynak Dil
@@ -1040,11 +701,6 @@ translateService:
 translatePrompt:
   title: AI Çeviri Stili
   description: Çeviri sırasında kullanılacak bir Prompt seçin. Seçenekler sayfasında özel Promptlar ekleyin veya değiştirin.
-languageLevel: Kaynak Dil Seviyeniz
-languageLevels:
-  beginner: Başlangıç
-  intermediate: Orta
-  advanced: İleri
 noAPIKeyConfig:
   warning: AI modelleri kullanmak istiyorsanız, lütfen önce seçenekler sayfasında API anahtarını ayarlayın
   warningWithLink:
@@ -1058,13 +714,6 @@ languageDetection:
 translation:
   sameLanguage: Kaynak ve hedef diller farklı olmalıdır
   autoModeSameLanguage: Algılanan dil '$1' hedef dille aynı
-speak:
-  fetchingAudio: Ses oluşturuluyor...
-  playingAudio: Ses çalınıyor...
-  failedToGenerateSpeech: Konuşma oluşturulamadı
-  noTextSelected: Metin seçilmedi
-  openaiNotConfigured: OpenAI sağlayıcısı yapılandırılmadı veya etkinleştirilmedi
-  openaiApiKeyNotConfigured: OpenAI API anahtarı yapılandırılmadı
 action:
   copy: Kopyala
   copied: Kopyalandı
@@ -1073,47 +722,13 @@ action:
   regenerate: Yeniden oluştur
   viewContextDetails: Bağlam
   customizeCustomAction: $1 eylemini özelleştir
-  saveToNotebase: Notebase'e Kaydet
-  saveToNotebaseSaving: Kaydediliyor...
-  saveToNotebaseSuccess: Notebase'e kaydedildi
-  saveToNotebaseFailed: Notebase'e kaydetme başarısız oldu
-  saveToNotebaseLoginRequired: Notebase'e kaydetmek için readfrog.app'te oturum açın
-  saveToNotebaseAccessDenied: Bu hesap seçilen Notebase'e erişemiyor
-  saveToNotebaseLimitExceeded: Daha fazla Notebase notu kaydetmek için yükseltme gerekir
-  saveToNotebaseTableUnavailable: Seçilen Notebase artık kullanılamıyor
-  saveToNotebaseConnectionInvalid: Bu Notebase bağlantısı güncel değil. Custom AI Actions içinde yenileyin ve eşlemeleri düzeltin.
-  saveToNotebaseNoMappings: Kaydetmeden önce en az bir geçerli eşleme ekleyin
-  saveToNotebaseCreateTitle: Bir Notebase oluşturulsun mu?
-  saveToNotebaseCreateDescription: Bu Custom Action çıktı alanlarıyla eşleşen sütunlara sahip bir Notebase oluşturur ve bu sonucu ilk not olarak kaydeder.
-  saveToNotebaseCreateAndSave: Oluştur ve kaydet
-  saveToNotebaseCreateAndSaveShort: Oluştur ve kaydet
-  saveToNotebaseLoginAndCreate: Giriş yap ve otomatik oluştur
-  saveToNotebaseLoginAndSave: Giriş yap ve kaydet
-  saveToNotebaseConnectExisting: Mevcut Notebase'e bağlan
-  saveToNotebaseGoConfigure: Yapılandır
-  saveToNotebaseLoginConnectedTitle: Giriş yapıp kaydedilsin mi?
-  saveToNotebaseLoginConnectedDescription: Bu Custom Action aşağıdaki hesaba bağlı. Girişten sonra mümkünse mevcut Notebase'e kaydedilir; kullanılamazsa giriş yapılan hesap için yeni bir Notebase oluşturulur.
-  saveToNotebaseConnectionUnavailableTitle: Notebase bağlantısı kullanılamıyor
-  saveToNotebaseMissingNotebaseDescription: Eski Notebase artık yok veya bu hesapla açılamıyor. Yeni bir Notebase oluşturup kaydedin ya da Custom AI Actions içinde mevcut bir Notebase bağlayın.
-  saveToNotebaseAccountUnavailableDescription: Giriş yapılan hesap aşağıdaki bağlı hesapla eşleşmiyor. Oluşturup kaydetmek önceki bağlantıyı ve alan eşlemelerini değiştirir. Custom AI Actions içinde mevcut bir Notebase de bağlayabilirsiniz.
-  saveToNotebasePendingLogin: Kaydetmeyi tamamlamak için giriş yapın
-  saveToNotebasePendingLoginDescription: Giriş yaptıktan sonra Read Frog Notebase'i oluşturur ve bu sonucu otomatik olarak kaydeder.
-  saveToNotebasePendingConnectedLoginDescription: Girişten sonra Read Frog mümkünse bağlı Notebase'e kaydeder. Bu hesap onu kullanamazsa yeni bir Notebase oluşturup kaydeder.
   upgrade: Yükselt
   openCustomActions: Custom AI Actions'ı aç
-  openNotebase: Notebase'i aç
   contextDetailsTitleLabel: Başlık
   contextDetailsParagraphsLabel: Paragraflar
   translation: Çeviri
   speak: Oku
   playing: Çalınıyor
-saveSuggestion:
-  title: Kaydetmek isteyebilirsiniz
-  description: Bu kelimeleri Notebase'inize kaydedin, istediğiniz zaman tekrar edin.
-  save: Kaydet
-  saved: Kaydedildi
-  staleSuggestion: Bu öneri güncelliğini yitirdi
-  toggleLabel: Kaydetme önerilerini göster
 thinking:
   label: Düşünüyor
   complete: Düşünme tamamlandı
@@ -1121,50 +736,6 @@ thinking:
   collapse: Düşünmeyi daralt
 shortcutKeySelector:
   placeholder: Lütfen kısayolu girin
-subtitles:
-  loadingAiSubtitles: Yapay zeka altyazıları yükleniyor… (tahmini 3 dk)
-  requestAiSubtitles: Yapay zeka altyazısı iste (Beta)
-  usingAiSubtitles: Yapay zeka altyazısı kullanılıyor
-  toggle:
-    enabled: Altyazı çevirisi açık
-    disabled: Altyazı çevirisi kapalı
-  actions:
-    downloadTranslated: Çevrilmiş altyazıları indir
-    downloadTranslatedPreparing: Altyazılar hazırlanıyor, uzun videolar daha uzun sürebilir
-    downloadTranslatedTranslating: Altyazılar çevriliyor
-    downloadTranslatedComplete: Çevrilmiş altyazılar indirildi
-    downloadSource: Kaynak altyazıları indir
-  state:
-    loading: Read Frog altyazılar yükleniyor
-    translating: Çevriliyor…
-    error: Bir hata oluştu
-  errors:
-    http429: 429 YouTube altyazı API'sine çok fazla istek gönderildi. Lütfen biraz bekleyip tekrar deneyin.
-    http404: 404 YouTube altyazı bulunamadı.
-    http403: 403 YouTube altyazı erişimi reddedildi.
-    http500: 500 YouTube sunucu hatası oluştu.
-    httpUnknown: HTTP hatası $1
-    invalidResponse: YouTube altyazı yanıt biçimi geçersiz
-    networkError: YouTube altyazılar alınırken ağ hatası oluştu.
-    fetchSubTimeout: YouTube altyazılar alınırken zaman aşımı oluştu.
-    buttonNotFound: Altyazı butonu bulunamadı
-    noSubtitlesFound: Bu video için altyazı bulunmuyor
-    videoNotFound: Video öğesi bulunamadı
-    controlsBarNotFound: Kontrol çubuğu bulunamadı
-    aiRateLimited: Çok fazla istek, lütfen daha sonra tekrar deneyin
-    aiAuthFailed: API kimlik doğrulaması başarısız, lütfen API anahtarınızı kontrol edin
-    aiServiceUnavailable: Çeviri hizmeti geçici olarak kullanılamıyor
-    aiQuotaExceeded: Aylık yapay zeka altyazı kotanız doldu
-    aiRequestFailed: Yapay zeka altyazı isteği başarısız oldu, lütfen daha sonra tekrar deneyin
-    aiNoResponse: AI hizmeti yanıt vermedi, orijinal metin gösteriliyor
-    translatedExportFailed: Çevrilmiş altyazılar oluşturulamadı
-    translatedExportIncomplete: Tüm altyazı satırları çevrilemedi
-    translatedExportSameLanguage: Kaynak ve hedef diller aynı
-hostedAi:
-  errors:
-    rateLimited: Çok fazla istek, lütfen daha sonra tekrar deneyin.
-    guestRateLimited: Misafir sınırına ulaşıldı. Daha fazla ücretsiz AI isteği için giriş yapın.
-    userRateLimited: Çok fazla istek. Ücretsiz kullanım sınırını aştınız, lütfen daha sonra tekrar deneyin.
 hotkey:
   control: Ctrl
   alt: Option

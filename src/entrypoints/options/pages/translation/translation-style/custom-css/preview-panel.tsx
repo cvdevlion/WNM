@@ -1,4 +1,4 @@
-import { LANG_CODE_ISO6391_OPTIONS } from "@read-frog/definitions"
+import { LANG_CODE_ISO6391_OPTIONS } from "@/types/languages"
 import { useState } from "react"
 import { Field, FieldLabel } from "@/components/ui/base-ui/field"
 import {

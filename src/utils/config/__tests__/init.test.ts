@@ -41,8 +41,6 @@ vi.mock("@/utils/logger", () => ({
 
 function buildStableConfig(): Config {
   const config = structuredClone(DEFAULT_CONFIG)
-  // In DEV mode, beta experience is enabled. Keep it true so no extra write is introduced.
-  config.betaExperience.enabled = true
   config.providersConfig = config.providersConfig.map((providerConfig) => {
     if (!isAPIProviderConfig(providerConfig)) {
       return providerConfig
@@ -76,7 +74,6 @@ describe("initializeConfig", () => {
       config.translate.providerId,
       config.selectionToolbar.features.translate.providerId,
       config.inputTranslation.providerId,
-      config.videoSubtitles.providerId,
     ]
   }
 
@@ -131,7 +128,6 @@ describe("initializeConfig", () => {
     expect(isFreshInstall).toBe(true)
     const freshConfig = setItemMock.mock.calls[0]?.[1] as Config
     expect(translateProviderIdsOf(freshConfig)).toEqual([
-      MICROSOFT_TRANSLATE_PROVIDER_ID,
       MICROSOFT_TRANSLATE_PROVIDER_ID,
       MICROSOFT_TRANSLATE_PROVIDER_ID,
       MICROSOFT_TRANSLATE_PROVIDER_ID,

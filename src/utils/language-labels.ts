@@ -1,5 +1,5 @@
-import type { LangCodeISO6393 } from "@read-frog/definitions"
-import { LANG_CODE_TO_LOCALE_NAME } from "@read-frog/definitions"
+import type { LangCodeISO6393 } from "@/types/languages"
+import { LANG_CODE_TO_LOCALE_NAME } from "@/types/languages"
 import { camelCase } from "case-anything"
 import { i18n } from "@/utils/i18n"
 

@@ -6,22 +6,22 @@ import { CONFIG_STORAGE_KEY } from "@/utils/constants/config"
 
 let configPromise: Promise<InitializeConfigResult> | null = null
 
-// To avoid background script initialize config simultaneously and avoid race condition
-export async function ensureInitializedConfig() {
+function getOrStartInit(): Promise<InitializeConfigResult> {
   if (!configPromise) {
-    configPromise = initializeConfig()
+    configPromise = initializeConfig().catch((error) => {
+      // Never permanently pin a rejected promise; allow subsequent calls to retry.
+      configPromise = null
+      throw error
+    })
   }
-  await configPromise
+  return configPromise
+}
+
+export async function ensureInitializedConfig() {
+  await getOrStartInit()
   return storage.getItem<Config>(`local:${CONFIG_STORAGE_KEY}`)
 }
 
-/**
- * Whether the config was created from defaults in this run, rather than loaded from storage.
- * Shares the memoized initialization above, so it never triggers a second init.
- */
 export async function isFreshInstalledConfig() {
-  if (!configPromise) {
-    configPromise = initializeConfig()
-  }
-  return (await configPromise).isFreshInstall
+  return (await getOrStartInit()).isFreshInstall
 }

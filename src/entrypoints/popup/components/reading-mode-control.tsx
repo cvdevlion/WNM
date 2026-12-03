@@ -1,11 +1,10 @@
+import type { KeyboardEvent } from "react"
 import type { TranslationMode } from "@/types/config/translate"
 import type { TranslationState } from "@/types/translation-state"
-import { Icon } from "@iconify/react"
 import { useAtom, useAtomValue } from "jotai"
 import { useEffect, useState } from "react"
 import { storage } from "#imports"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext } from "@/utils/analytics"
+import { Icon } from "@/components/ui/icon"
 import { configFieldsAtomMap } from "@/utils/atoms/config"
 import { getTranslationStateKey } from "@/utils/constants/storage-keys"
 import { i18n } from "@/utils/i18n"
@@ -62,6 +61,10 @@ export default function ReadingModeControl() {
   const isCurrentSiteInBlacklist = useAtomValue(isCurrentSiteInBlacklistAtom)
 
   const activeMode: ReadingMode = isPageTranslated ? translateConfig.mode : "original"
+  const activeModeIndex = Math.max(
+    0,
+    MODES.findIndex((mode) => mode.value === activeMode),
+  )
   const isSiteBlocked =
     siteControlMode === "whitelist" ? !isCurrentSiteInWhitelist : isCurrentSiteInBlacklist
   const isDisabled = isIgnoreTab || isSiteBlocked
@@ -72,7 +75,10 @@ export default function ReadingModeControl() {
     : 0
   const progressPercent = progress?.total
     ? Math.min(100, Math.round((successfulParagraphs / progress.total) * 100))
-    : 0
+    : status === "completed"
+      ? 100
+      : 0
+  const showPercent = status !== "idle"
 
   useEffect(() => {
     if (!activeTabId) return () => {}
@@ -112,11 +118,19 @@ export default function ReadingModeControl() {
       await sendMessage("tryToSetEnablePageTranslationByTabId", {
         tabId: activeTabId,
         enabled: true,
-        analyticsContext: createFeatureUsageContext(
-          ANALYTICS_FEATURE.PAGE_TRANSLATION,
-          ANALYTICS_SURFACE.POPUP,
-        ),
       })
+    }
+  }
+
+  const handleSegmentKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isDisabled) return
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+    event.preventDefault()
+    const delta = event.key === "ArrowRight" ? 1 : -1
+    const nextIndex = (activeModeIndex + delta + MODES.length) % MODES.length
+    const nextMode = MODES[nextIndex]
+    if (nextMode) {
+      void setReadingMode(nextMode.value)
     }
   }
 
@@ -147,7 +161,10 @@ export default function ReadingModeControl() {
 
       <div className="translation-console" data-status={status}>
         <div className="translation-console-copy">
-          <span className="translation-console-kicker">PAGE / TRANSLATION</span>
+          <span className="translation-console-kicker">
+            <span className="translation-console-dot" aria-hidden="true" />
+            PAGE / TRANSLATION
+          </span>
           <strong>{i18n.t(STATUS_LABEL_KEYS[status])}</strong>
           <small>
             {progress && progress.total > 0
@@ -155,17 +172,28 @@ export default function ReadingModeControl() {
               : i18n.t("popup.readingMode.progressWaiting")}
           </small>
         </div>
-        <div className="translation-console-number" aria-label={`${progressPercent}%`}>
-          {progressPercent.toString().padStart(2, "0")}
-          <span>%</span>
+        <div
+          className={cn("translation-console-number", !showPercent && "is-idle")}
+          aria-label={showPercent ? `${progressPercent}%` : i18n.t("popup.readingMode.status.idle")}
+        >
+          {showPercent ? (
+            <>
+              {progressPercent.toString().padStart(2, "0")}
+              <span>%</span>
+            </>
+          ) : (
+            <span className="translation-console-idle-mark" aria-hidden="true">
+              ——
+            </span>
+          )}
         </div>
         <div className="translation-progress-track" aria-hidden="true">
-          <span style={{ width: `${progressPercent}%` }} />
+          <span style={{ width: `${showPercent ? progressPercent : 0}%` }} />
         </div>
         {progress && progress.failed > 0 ? (
           <div className="translation-failure-panel">
             <div className="translation-failure-copy">
-              <Icon icon="tabler:alert-triangle" className="size-4" />
+              <Icon icon="tabler:alert-triangle" className="size-4 shrink-0" />
               <span>
                 <strong>{i18n.t("popup.readingMode.failed", [progress.failed])}</strong>
                 {translationState.error ? (
@@ -181,7 +209,7 @@ export default function ReadingModeControl() {
             >
               <Icon
                 icon={isRetrying ? "tabler:loader-2" : "tabler:refresh"}
-                className={cn("size-4", isRetrying && "animate-spin")}
+                className={cn("size-3.5", isRetrying && "animate-spin")}
               />
               {i18n.t(isRetrying ? "translationError.retrying" : "translationError.retryAll")}
             </button>
@@ -193,7 +221,13 @@ export default function ReadingModeControl() {
         className="reading-mode-segments"
         role="radiogroup"
         aria-label={i18n.t("popup.readingMode.title")}
+        onKeyDown={handleSegmentKeyDown}
       >
+        <span
+          className="reading-mode-indicator"
+          aria-hidden="true"
+          style={{ transform: `translateX(${activeModeIndex * 100}%)` }}
+        />
         {MODES.map((mode) => {
           const selected = activeMode === mode.value
           const label = i18n.t(mode.labelKey as "popup.readingMode.original")
@@ -207,7 +241,7 @@ export default function ReadingModeControl() {
               className={cn("reading-mode-option", selected && "is-selected")}
               onClick={() => void setReadingMode(mode.value)}
             >
-              <Icon icon={mode.icon} className="size-4" strokeWidth={1.7} />
+              <Icon icon={mode.icon} className="size-4 shrink-0" strokeWidth={1.75} />
               <span>{label}</span>
             </button>
           )

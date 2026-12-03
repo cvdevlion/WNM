@@ -1,10 +1,7 @@
-import type { LangCodeISO6393 } from "@read-frog/definitions"
-import type { FeatureUsageContext } from "@/types/analytics"
+import type { LangCodeISO6393 } from "@/types/languages"
 import type { Config } from "@/types/config/config"
 import type { TranslationState } from "@/types/translation-state"
 import { browser, storage } from "#imports"
-import { ANALYTICS_FEATURE, ANALYTICS_SURFACE } from "@/types/analytics"
-import { createFeatureUsageContext } from "@/utils/analytics"
 import { normalizeDetectedCode } from "@/utils/config/languages"
 import { CONFIG_STORAGE_KEY, DEFAULT_DETECTED_CODE } from "@/utils/constants/config"
 import { getDetectedCodeStateKey, getTranslationStateKey } from "@/utils/constants/storage-keys"
@@ -30,13 +27,9 @@ function notifyPageTranslationStateChanged(tabId: number, state: TranslationStat
   )
 }
 
-function requestManagerToTogglePageTranslation(
-  tabId: number,
-  enabled: boolean,
-  analyticsContext?: FeatureUsageContext,
-) {
-  void sendMessage("askManagerToTogglePageTranslation", { enabled, analyticsContext }, tabId).catch(
-    (error) => logger.warn("Failed to ask page translation manager to toggle", error),
+function requestManagerToTogglePageTranslation(tabId: number, enabled: boolean) {
+  void sendMessage("askManagerToTogglePageTranslation", { enabled }, tabId).catch((error) =>
+    logger.warn("Failed to ask page translation manager to toggle", error),
   )
 }
 
@@ -147,14 +140,7 @@ export function translationMessage() {
         const state = await getPageTranslationState(tabId)
         if (isAutoTranslationSuppressed(state, url)) return
 
-        requestManagerToTogglePageTranslation(
-          tabId,
-          true,
-          createFeatureUsageContext(
-            ANALYTICS_FEATURE.PAGE_TRANSLATION,
-            ANALYTICS_SURFACE.PAGE_AUTO,
-          ),
-        )
+        requestManagerToTogglePageTranslation(tabId, true)
       }
       return
     }
@@ -177,7 +163,7 @@ export function translationMessage() {
   })
 
   onMessage("tryToSetEnablePageTranslationByTabId", async (msg) => {
-    const { tabId, enabled, analyticsContext } = msg.data
+    const { tabId, enabled } = msg.data
     if (!enabled) {
       // Record the user's refusal before asking the manager to stop, so a
       // concurrent tab-activation re-detection cannot re-enable in between.
@@ -191,12 +177,12 @@ export function translationMessage() {
         (await getPageTranslationState(tabId)) ?? { enabled: false },
       )
     }
-    requestManagerToTogglePageTranslation(tabId, enabled, analyticsContext)
+    requestManagerToTogglePageTranslation(tabId, enabled)
   })
 
   onMessage("tryToSetEnablePageTranslationOnContentScript", async (msg) => {
     const tabId = msg.sender?.tab?.id
-    const { enabled, analyticsContext } = msg.data
+    const { enabled } = msg.data
     if (typeof tabId === "number") {
       logger.info("sending tryToSetEnablePageTranslationOnContentScript to manager", {
         enabled,
@@ -209,7 +195,7 @@ export function translationMessage() {
           (await getPageTranslationState(tabId)) ?? { enabled: false },
         )
       }
-      requestManagerToTogglePageTranslation(tabId, enabled, analyticsContext)
+      requestManagerToTogglePageTranslation(tabId, enabled)
     } else {
       logger.error("tabId is not a number", msg)
     }
