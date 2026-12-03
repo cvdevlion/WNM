@@ -71,8 +71,8 @@
 ### 本地构建
 
 ```bash
-git clone https://github.com/cvdevlion/wzw.git
-cd wzw
+git clone https://github.com/cvdevlion/WNM.git
+cd WNM
 pnpm install --frozen-lockfile
 
 # 构建对应浏览器版本
