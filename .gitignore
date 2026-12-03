@@ -3,23 +3,35 @@ logs
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & Build Outputs
 node_modules
 .output
+.wxt
 stats.html
 stats-*.html
 stats-*.json
-.wxt
 web-ext.config.ts
+coverage/
+.tmp/
+.turbo/
+.nx/
+scripts/output/
+artifacts/
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea
+# Environment & Local Configs
+.env
+.env.*
+!.env.example
+!.env.local.example
+tsconfig.local.json
+
+# Personal IDE & Editor Configs
+.vscode/
+.zed/
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
@@ -27,27 +39,21 @@ web-ext.config.ts
 *.sln
 *.sw?
 
-.env
-.env.*
-!.env.example
-!.env.local.example
-
-coverage/
-.tmp/
-.turbo/
-.nx/
-.claude/worktrees/
-
-tsconfig.local.json
-
-docs/
-
-/repos
-
-scripts/output/
-
-# Generated browser-test screenshots and reports
-artifacts/
-
-reference/
+# AI Coding Agents & Local Tooling
+.agents/
+.claude/
+.codex/
+.cursor/
+.zcode/
+.hallmark/
+.playwright-mcp/
 .gstack/
+.worktreeinclude
+skills-lock.json
+AGENTS.md
+CLAUDE.md
+
+# Local Scratch & Reference Directories
+docs/
+reference/
+/repos

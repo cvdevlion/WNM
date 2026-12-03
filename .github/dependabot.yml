@@ -1,5 +1,0 @@
-# Dependabot is disabled on this fork. The inherited weekly/monthly
-# update jobs were opening unused branches on cvdevlion/wzw.
-version: 2
-updates: []
-
